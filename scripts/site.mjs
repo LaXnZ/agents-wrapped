@@ -4,6 +4,7 @@
 //    what's new and who helped. They are read from GitHub here, at build time, so a visitor's browser never asks
 //    GitHub for anything. Without the internet the page keeps what it had.
 import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { demoDays } from '../skills/agents-wrapped/scripts/demo.mjs';
 import { tell } from '../skills/agents-wrapped/scripts/story.mjs';
@@ -61,6 +62,9 @@ if (people) {
   }
   html = fill(html, 'people', humans.map((p) => `<li><a href="${esc(p.html_url)}"><img src="people/${esc(p.login.toLowerCase())}.png" width="48" height="48" alt="" loading="lazy"><span>${esc(p.login)}</span></a></li>`).join(''));
 }
+// Each file the page loads carries a fingerprint of its content, so a browser or GitHub Pages never pairs
+// a new page with an old stylesheet.
+for (const f of ['site.css', 'site.js', 'story.js']) html = html.replace(new RegExp(`(["'])${f.replace('.', '\\.')}(\\?v=\\w+)?\\1`, 'g'), `$1${f}?v=${createHash('sha256').update(readFileSync(doc(f))).digest('hex').slice(0, 10)}$1`);
 writeFileSync(doc('index.html'), html);
 writeFileSync(doc('sitemap.xml'), readFileSync(doc('sitemap.xml'), 'utf8').replace(/<lastmod>[^<]*<\/lastmod>/, `<lastmod>${new Date().toISOString().slice(0, 10)}</lastmod>`));
 console.log(`site: ${repo ? plural(repo.stargazers_count, 'star') : 'stars kept'}, ${issues ? plural(issues.length, 'idea') : 'roadmap kept'}, ${rel ? plural(rel.length, 'release') : 'news kept'}, ${people ? plural(people.length, 'person') : 'people kept'}`);
