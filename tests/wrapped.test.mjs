@@ -54,6 +54,15 @@ test('the plugin, the package and the website say the same version', () => {
   assert.match(readFileSync(new URL('../docs/index.html', import.meta.url), 'utf8'), new RegExp(`"softwareVersion": "${v}"`), 'run npm run site');
 });
 
+test('any dates, and chapters left out before sharing', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'wrapped-range-')), r = run(home, '--demo', '--out', dir, '--from', '2026-03-01', '--to', '2026-05-31', '--hide', 'note,typos,open');
+  assert.equal(r.status, 0, r.stderr);
+  const html = readFileSync(join(dir, 'agents-wrapped-2026-03-01-to-2026-05-31.html'), 'utf8');
+  assert.match(html, /"label":"92 days"/); assert.match(html, /"hide":\["note","typos"\]/, 'the opening can never be hidden');
+  for (const bad of [['--from', '2026-02-30'], ['--from', '2026-03-01', '--to', '2026-03-03'], ['--from', '2022-01-01', '--to', '2022-06-01']]) assert.equal(run(home, '--demo', '--out', dir, ...bad).status, 1, bad.join(' '));
+  rmSync(dir, { recursive: true, force: true });
+});
+
 test('the story adds up', () => {
   const s = JSON.parse(readFileSync(join(out, 'stats-2025.json'), 'utf8'));
   assert.equal(s.prompts, s.daily.reduce((a, b) => a + b)); assert.equal(s.prompts, s.agents.reduce((a, b) => a + b.prompts, 0)); assert.equal(s.prompts, s.clock.reduce((a, b) => a + b));

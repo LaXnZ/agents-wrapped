@@ -44,7 +44,7 @@ const another = (g) => { const all = [...g.children], x = all[(all.findIndex((o)
 const share = (arr, max) => { const t = arr.reduce((a, x) => a + x.v, 0) || 1; let left = max; return arr.map((x, i) => { const n = i === arr.length - 1 ? left : Math.max(6, Math.round((x.v / t) * max)); left -= n; return { ...x, n: Math.max(4, n) }; }); };
 const label = (ctx, text, x, y, size, colour, align = 'center', weight = 600) => { ctx.font = `${weight} ${size}px "Wrapped Sans",system-ui,sans-serif`; ctx.textAlign = align; ctx.textBaseline = 'middle'; ctx.fillStyle = colour; ctx.fillText(text, x, y); };
 
-const YEAR = /^\d{4}$/.test(S.label), PERIOD = YEAR ? S.label : S.label.toLowerCase(), FILE = PERIOD.replace(/\s+/g, '-');
+const YEAR = /^\d{4}$/.test(S.label), PERIOD = YEAR ? S.label : S.label.replace(/^Last\b/, 'last'), FILE = PERIOD.replace(/\s+/g, '-');
 const COUNTED = S.coverage.workFrom === null ? '' : S.coverage.partial ? `Counted on the ${S.coverage.workDays} days whose sessions are still on this computer.` : '';
 const perDay = Math.max(1, Math.round(S.prompts / Math.max(1, S.active)));
 
@@ -446,4 +446,4 @@ const CHAPTERS = [
     },
     begin: (api, q) => q.draw(),
   },
-].filter((c) => c && (!c.when || c.when()));
+].filter((c) => c && (!c.when || c.when()) && !(S.hide || []).includes(c.id));

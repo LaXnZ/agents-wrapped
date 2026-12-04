@@ -24,6 +24,8 @@ const HELP = `Agents Wrapped: your year with your coding agents, as an interacti
 
   --year 2026          The year to show. The default is this year, or last year in January.
   --days 90            Show the last 90 days instead of a year.
+  --from 2026-03-01 --to 2026-05-31
+                       Show any dates instead, up to a year. A sprint, a quarter, a launch.
   --name "Nilu"        Your first name, for the cover and the share card.
   --only "Codex,Cursor"  Use only these agents. Or --skip to leave some out.
   --chat <file>        Add a claude.ai or ChatGPT data export (zip, folder or conversations.json).
@@ -31,6 +33,9 @@ const HELP = `Agents Wrapped: your year with your coding agents, as an interacti
   --also <folder>      Add a .claude folder copied from another computer or a backup.
   --git                Count commits that credit Claude, in folders where you used it.
   --note <file>        A short note to show near the end (plain text).
+  --hide note,typos    Leave chapters out of the page, video and pictures before you share.
+                       Names: first count guess year words typos talk weather curious clock squares rest
+                       kinds crew models hands helpers stop plan juggler cowrote peak travel then bond you note next
   --out <folder>       Where to save. The default is ~/agents-wrapped.
   --no-diary           Don't keep the diary of daily numbers.
   --no-video           Make the page only, without the video and the pictures.
@@ -42,7 +47,7 @@ const HELP = `Agents Wrapped: your year with your coding agents, as an interacti
 const list = { type: 'string', multiple: true, default: [] };
 let o;
 try {
-  o = parseArgs({ options: { year: { type: 'string' }, days: { type: 'string' }, name: { type: 'string', default: '' }, only: { type: 'string' }, skip: { type: 'string' }, chat: list, import: list, also: list, git: { type: 'boolean' }, note: { type: 'string' }, again: { type: 'boolean' }, look: { type: 'boolean' }, out: { type: 'string' }, 'no-diary': { type: 'boolean' }, 'no-open': { type: 'boolean' }, 'no-video': { type: 'boolean' }, demo: { type: 'boolean' }, help: { type: 'boolean', short: 'h' } } }).values;
+  o = parseArgs({ options: { year: { type: 'string' }, days: { type: 'string' }, from: { type: 'string' }, to: { type: 'string' }, hide: { type: 'string' }, name: { type: 'string', default: '' }, only: { type: 'string' }, skip: { type: 'string' }, chat: list, import: list, also: list, git: { type: 'boolean' }, note: { type: 'string' }, again: { type: 'boolean' }, look: { type: 'boolean' }, out: { type: 'string' }, 'no-diary': { type: 'boolean' }, 'no-open': { type: 'boolean' }, 'no-video': { type: 'boolean' }, demo: { type: 'boolean' }, help: { type: 'boolean', short: 'h' } } }).values;
 } catch (e) { stop(`${e.message}\n\n${HELP}`); }
 if (o.help) { console.log(HELP); process.exit(0); }
 
@@ -74,6 +79,14 @@ const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
 const to = back ? today : o.demo ? new Date(year, 11, 31) : new Date(Math.min(+today, +new Date(year, 11, 31)));
 const from = back ? new Date(today.getFullYear(), today.getMonth(), today.getDate() - back + 1) : new Date(year, 0, 1);
 const label = back ? `Last ${back} days` : String(year);
+// Any dates: --from and --to win over --year and --days.
+const day = (x, n) => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(x || ''), d = m && new Date(+m[1], m[2] - 1, +m[3]); if (!d || d.getDate() !== +m[3]) stop(`${n} should be a date like 2026-03-01.`); return d; };
+const range = o.from || o.to ? [day(o.from || o.to, `--from`), day(o.to || dayKeyOf(today), `--to`)] : null;
+function dayKeyOf(d) { return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
+if (range) { const n = Math.round((range[1] - range[0]) / 864e5) + 1; if (range[0].getFullYear() < 2023 || range[1] > today) stop('--from and --to should be between 2023 and today.'); if (n < 7 || n > 366) stop('--from and --to should be 7 to 366 days apart.'); }
+const FROM = range ? range[0] : from, TO = range ? range[1] : to, LABEL = range ? `${Math.round((range[1] - range[0]) / 864e5) + 1} days` : label;
+// Chapters to leave out. The opening and the share card always stay.
+const hide = [...new Set((o.hide || '').split(',').map((x) => x.trim().toLowerCase()).filter((x) => x && x !== 'open'))];
 
 const names = (x) => new Set((x || '').split(',').map((n) => n.trim().toLowerCase()).filter(Boolean));
 const only = names(o.only), skip = names(o.skip), use = (n) => (!only.size || only.has(n.toLowerCase())) && !skip.has(n.toLowerCase());
@@ -123,14 +136,14 @@ if (o.again) {
 
 // The look: what was found, in a table short enough to read at a glance.
 if (o.look) {
-  const a = `${from.getFullYear()}-${String(from.getMonth() + 1).padStart(2, '0')}-${String(from.getDate()).padStart(2, '0')}`, inRange = (k) => k >= a && k <= `${to.getFullYear()}-12-31`;
+  const a = dayKeyOf(FROM), inRange = (k) => k >= a && k <= (range ? dayKeyOf(TO) : `${TO.getFullYear()}-12-31`);
   const nice = (k) => new Date(k + 'T12:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }), num = (n) => n.toLocaleString('en');
   const rows = Object.entries(byAgent).map(([n, d]) => { const ks = Object.keys(d).filter((k) => d[k].p?.n).sort(), yr = ks.filter(inRange); return { n, all: ks.reduce((t, k) => t + d[k].p.n, 0), yr: yr.reduce((t, k) => t + d[k].p.n, 0), days: yr.length, first: ks[0], last: ks.at(-1) }; }).filter((r) => r.all).sort((x, y) => y.yr - x.yr || y.all - x.all);
   if (!rows.length) stop('I found no history on this computer. Use --chat to add a claude.ai or ChatGPT export, or --import for another agent.');
-  console.log(`| Agent | Prompts in ${label} | Days | All prompts found | From | To |\n|---|---:|---:|---:|---|---|`);
+  console.log(`| Agent | Prompts in ${LABEL} | Days | All prompts found | From | To |\n|---|---:|---:|---:|---|---|`);
   for (const r of rows) console.log(`| ${r.n} | ${num(r.yr)} | ${r.days} | ${num(r.all)} | ${nice(r.first)} | ${nice(r.last)} |`);
-  const s = tell(joinAgents(byAgent), { from, to, label }), gap = s.coverage;
-  console.log(`\nTogether in ${label}: ${num(s.prompts)} prompts, ${s.active} days, about ${num(s.hours)} hours.`);
+  const s = tell(joinAgents(byAgent), { from: FROM, to: TO, label: LABEL }), gap = s.coverage;
+  console.log(`\nTogether in ${LABEL}: ${num(s.prompts)} prompts, ${s.active} days, about ${num(s.hours)} hours.`);
   const years = [...new Set(Object.values(byAgent).flatMap((d) => Object.keys(d).filter((k) => d[k].p).map((k) => k.slice(0, 4))))].sort();
   if (years.length > 1) console.log(`Years with history: ${years.join(', ')}.`);
   console.log(`Models, tools and replies are known for ${gap.workDays} of those ${s.active} days${gap.partial ? '. Older session files have been deleted, so those chapters cover less of the year.' : '.'}`);
@@ -142,11 +155,11 @@ if (o.look) {
 
 const days = o.demo ? demoDays(year) : joinAgents(byAgent);
 const note = o.note ? readFileSync(path(o.note), 'utf8').trim().slice(0, 900) : '';
-const s = tell(days, { from, to, name: o.name.trim().slice(0, 24), label, note });
-if (!back) s.before = o.demo ? [{ year: year - 1, prompts: 1204, days: 88, agent: 'Cursor', kind: 'fix' }] : yearsBefore(days, year);
-if (s.prompts < 5) stop(`I only found ${s.prompts} messages for ${label}, which isn't enough for a story. Try another --year, or add a claude.ai export with --chat.`);
+const s = tell(days, { from: FROM, to: TO, name: o.name.trim().slice(0, 24), label: LABEL, note }); s.hide = hide;
+if (!back && !range) s.before = o.demo ? [{ year: year - 1, prompts: 1204, days: 88, agent: 'Cursor', kind: 'fix' }] : yearsBefore(days, year);
+if (s.prompts < 5) stop(`I only found ${s.prompts} messages for ${LABEL}, which isn't enough for a story. Try another --year, or add a claude.ai export with --chat.`);
 
-const id = back ? `last-${back}-days` : o.demo ? `${year}-demo` : year;
+const id = range ? `${dayKeyOf(FROM)}-to-${dayKeyOf(TO)}` : back ? `last-${back}-days` : o.demo ? `${year}-demo` : year;
 save(`stats-${id}.json`, JSON.stringify(s, null, 1));
 const file = save(`agents-wrapped-${id}.html`, page(s));
 for (const n of notes) say('Note: ' + n);
