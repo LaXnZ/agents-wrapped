@@ -2,11 +2,11 @@
 
 Your year with Claude Code, Codex, Cursor, Copilot and every other coding agent, as one interactive story. It is made on your computer and it stays there.
 
-![The story playing: the cursor stirs a parcel like water, it unwraps, colours flood in, the year turns into a spark, a pack of model cards opens](docs/story.webp)
+![The story playing: someone pulls the bow, the parcel opens, colours pour in, the year turns into a spark, a pack of model cards opens](docs/story.webp)
 
 Every day of your year is one strip of paper. The same 366 strips become a parcel, a heap, a spark, a shelf of books, a clock, tally marks, a pack of cards and, at the end, a picture of who you are. The shape of your spark comes from your own days, so no two look the same.
 
-Some of the pictures are water. Touch the parcel, the sunrise or the books and they swirl, then settle again. The words and the charts stay still, so they are easy to read. Every chapter's colour floods in from where you pressed.
+Everything is paper, so it behaves like paper. Pull the bow and the parcel opens. Run your cursor over the books and one slides up, brush the engraved pictures and the lines vibrate like strings, push the loose strips aside and they fall back. Only the colour is liquid: every chapter pours in from where you pressed.
 
 **Want a look first?** Download [docs/demo.html](docs/demo.html) and open it. It shows a made up year.
 
@@ -160,7 +160,7 @@ skills/agents-wrapped/
   assets/
     strips.js              the 366 strips and every picture they make
     chapters.js            the chapters
-    water.js               the liquid: a small fluid simulation on the graphics card
+    touch.js               how the paper answers, and how the colour pours
     sound.js               the music, made in the browser
     app.js, style.css      moving around, saving pictures, the look
     icons.json             one set of line icons, for buttons and artwork
@@ -170,7 +170,7 @@ tests/                     npm test
 
 There is nothing to install and nothing to build. To add an agent, write a reader in `agents.mjs` (most are 10 to 30 lines) and add a sample to `tests/home.mjs`.
 
-If someone's device asks for less motion, the water and the flooding are switched off. Without WebGL 2 the same pictures are shown without the water, and slower computers get fewer pixels instead of a stutter.
+If someone's device asks for less motion, the pouring and the springs are switched off. Slower computers get fewer pixels instead of a stutter.
 
 ## Credits
 

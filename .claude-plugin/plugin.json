@@ -1,6 +1,6 @@
 {
   "name": "agents-wrapped",
-  "version": "1.2.1",
+  "version": "1.3.0",
   "description": "Your year with Claude and every other coding agent, as a private interactive story.",
   "author": { "name": "LaXnZ", "url": "https://github.com/LaXnZ" },
   "homepage": "https://github.com/LaXnZ/agents-wrapped",

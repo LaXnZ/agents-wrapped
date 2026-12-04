@@ -17,13 +17,13 @@ const dateOf = (i) => new Date(FROM.getFullYear(), FROM.getMonth(), FROM.getDate
 
 const A = {
   /** A parcel tied with ribbon. */
-  parcel(i, b, t) {
-    const s = Math.min(b.w, b.h) * 0.8, w = Math.min(b.w * 0.94, s * 1.16), h = s * 0.82, x = b.cx - w / 2, y = b.cy - h / 2 + s * 0.09, sway = Math.sin(t * 1.4) * 0.03;
+  parcel(i, b, t, q = {}) {
+    const s = Math.min(b.w, b.h) * 0.8, w = Math.min(b.w * 0.94, s * 1.16), h = s * 0.82, x = b.cx - w / 2, y = b.cy - h / 2 + s * 0.09, sway = Math.sin(t * 1.4) * 0.03 + Math.max(0, Math.sin(t * 1.15) - 0.86) * Math.sin(t * 21) * 0.5; // a small wiggle now and then, asking to be pulled
     if (i < 280) { const k = i / 280, yy = y + k * h; return [x + noise(i) * 3, yy, x + w - noise(i + 9) * 3, yy, h / 130, h / 130, mix(C.kraft, C.oat, noise(i) * 0.4), 1]; }
     if (i < 304) { const k = (i - 280) / 24; return [b.cx - w * 0.055 + k * w * 0.11, y - 2, b.cx - w * 0.055 + k * w * 0.11, y + h + 2, 4, 4, mix(C.clay, C.rust, noise(i) * 0.25), 1]; }
     if (i < 324) { const k = (i - 304) / 20, yy = y + h * 0.36 + k * h * 0.12; return [x - 2, yy, x + w + 2, yy, 4, 4, mix(C.clay, C.rust, noise(i) * 0.25), 1]; }
-    const k = (i - 324) / 42, side = k < 0.5 ? -1 : 1, kk = (k % 0.5) * 2, a = -PI / 2 + side * (0.25 + kk * 1.15) + sway * side;
-    return ray(b.cx, y + h * 0.4, a, s * 0.03, s * (0.2 + 0.17 * Math.sin(kk * PI)), 3, s * 0.03, mix(C.clay, C.rust, noise(i) * 0.3));
+    const k = (i - 324) / 42, side = k < 0.5 ? -1 : 1, kk = (k % 0.5) * 2, pull = q.pull || 0, a = -PI / 2 + side * (0.25 + kk * 1.15) * (1 - pull * 0.55) + sway * side + (q.lean || 0) * 0.16;
+    return ray(b.cx, y + h * 0.4, a, s * 0.03, s * (0.2 + 0.17 * Math.sin(kk * PI)) * (1 + pull * 0.75), 3, s * 0.03 * (1 - pull * 0.45), mix(C.clay, C.rust, noise(i) * 0.3));
   },
   // One huge day shouldn't flatten the rest, so most of the length comes from a normal busy day.
   /** The year as a spark: each ray is a day, and its length is how much you said. */

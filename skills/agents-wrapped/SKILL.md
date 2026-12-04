@@ -6,7 +6,7 @@ argument-hint: "[--year 2026] [--name Nilu] [path to a chat export]"
 
 # Agents Wrapped
 
-Makes one HTML page that tells someone the story of their year with their coding agents: 366 strips of paper, one for each day, that turn into a spark, a clock, a pack of cards and a picture of who they are. It is a tall 9:16 story, and some of its pictures swirl like water when touched.
+Makes one HTML page that tells someone the story of their year with their coding agents: 366 strips of paper, one for each day, that turn into a spark, a clock, a pack of cards and a picture of who they are. It is a tall 9:16 story, and its paper pictures answer when touched.
 
 A script does all the reading. You only ever see a short table and a file of numbers, so a year of history costs almost no tokens. Keep it that way: don't open session files, `history.jsonl` or exports yourself. Those are private, and the script already has what the page needs.
 
@@ -43,7 +43,7 @@ node "SKILL/scripts/wrapped.mjs" --again --name "Nilu" --skip "Cursor"
 
 Leave out the options they don't need. If they added a source after the look, run `--look` once more with it first, then `--again`.
 
-The page opens in their browser and its path is printed. Tell them to turn the sound on and to touch the pictures. Give a teaser of one or two lines, and don't spoil the big reveals (the guess, the top model, the chapters only they get, who they are).
+The page opens in their browser and its path is printed. Tell them to turn the sound on and to pull the bow. Give a teaser of one or two lines, and don't spoil the big reveals (the guess, the top model, the chapters only they get, who they are).
 
 ### The note from Claude
 

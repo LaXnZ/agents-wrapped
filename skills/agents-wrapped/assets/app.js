@@ -13,10 +13,9 @@ function size() {
   VW = innerWidth; VH = innerHeight; framed = VW / VH > 0.6; const gap = framed && VH > 700 ? 20 : 0, d = Math.min(sharp, devicePixelRatio || 1, Math.sqrt(5.2e6 / (VW * VH)));
   H = VH - gap * 2; W = framed ? Math.round((H * 9) / 16) : VW; zoom = framed && H < 568 ? H / 568 : 1; FX = (VW - W) / 2; FY = (VH - H) / 2; W /= zoom; H /= zoom;
   const px = phone.style; px.width = W + 'px'; px.height = H + 'px'; px.transform = `translate(${FX}px,${FY}px) scale(${zoom})`; document.body.classList.toggle('framed', framed);
-  art.width = Math.round(VW * d); art.height = Math.round(VH * d); ctx.setTransform(d, 0, 0, d, 0, 0); Water.size(VW, VH, art.width, art.height, still);
+  art.width = Math.round(VW * d); art.height = Math.round(VH * d); ctx.setTransform(d, 0, 0, d, 0, 0);
   box = place(CHAPTERS[at]); const s = document.documentElement.style; s.setProperty('--fw', W * zoom + 'px'); s.setProperty('--fh', H * zoom + 'px');
   for (const [k, v] of [['ax', box.x], ['ay', box.y], ['aw', box.w], ['ah', box.h], ['ar', box.r]]) s.setProperty('--' + k, v + 'px');
-  Water.pool(FX + 2, FY + 34 * zoom, FX + W * zoom - 2, FY + (box.y + box.h + 8) * zoom);
 }
 /** Your year again, enormous, behind the frame. It only moves when a chapter turns. */
 function behind(bg, dark, t, ms) {
@@ -27,11 +26,9 @@ function behind(bg, dark, t, ms) {
 const frameClip = () => { ctx.beginPath(); framed ? ctx.roundRect(FX, FY, W * zoom, H * zoom, 8) : ctx.rect(0, 0, VW, VH); };
 /** The empty page in one colour: the sides, then the frame. */
 function ground(bg, dark, t, ms) { if (framed) behind(bg, dark, t, ms); ctx.fillStyle = rgb(bg); frameClip(); ctx.fill(); }
-/** A new colour spreads from where you pressed, with an edge like spilled water. */
+/** A new colour pours in from where you pressed. */
 function flooding(f, t, ms) {
-  const k = clamp((ms - f.t0) / 1250), R = Math.hypot(Math.max(f.x, VW - f.x), Math.max(f.y, VH - f.y)) * 1.25 * (1 - (1 - k) ** 2.4); ctx.save(); ctx.beginPath();
-  for (let i = 0; i <= 90; i++) { const a = (i / 90) * TAU, w = 1 + (Math.sin(a * 3 + f.seed + t * 2.1) * 0.07 + Math.sin(a * 5 - t * 2.7 + f.seed) * 0.045 + Math.sin(a * 9 + t * 3.3) * 0.018) * (1 - k * 0.5), x = f.x + Math.cos(a) * R * w, y = f.y + Math.sin(a) * R * w; i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
-  ctx.clip(); ground(f.c, f.dark, t, ms); ctx.restore(); return k >= 1;
+  const k = clamp((ms - f.t0) / 1500); ctx.save(); ctx.clip(pour(f, k, VW, VH)); ground(f.c, f.dark, t, ms); ctx.restore(); return k >= 1;
 }
 
 const strip = (i, t) => {
@@ -45,14 +42,14 @@ let then = 0, slow = 0;
 function frame(now) {
   const ms = now - clock0, t = (still ? 4000 : ms) / 1000, dt = (ms - then) / 1000; then = ms;
   // If the computer can't keep up, draw fewer pixels before anything starts to stutter.
-  slow = slow * 0.97 + Math.min(dt, 0.2) * 0.03; if (slow > 0.023 && ms > 2500) { const now_ = Math.min(sharp, devicePixelRatio || 1); if (now_ > 1) { sharp = Math.max(1, now_ * 0.75); size(); } else if (slow > 0.03) Water.stop(); slow = 0.016; }
+  slow = slow * 0.97 + Math.min(dt, 0.2) * 0.03; if (slow > 0.023 && ms > 2500 && Math.min(sharp, devicePixelRatio || 1) > 1) { sharp = Math.max(1, Math.min(sharp, devicePixelRatio || 1) * 0.75); slow = 0.016; size(); }
   for (const j of tasks) { const k = still ? 1 : clamp((ms - j.t0) / j.len); j.fn(ease(k)); if (j.beeps && Math.floor(k * (j.beeps / 80)) !== j.b && k < 1) { j.b = Math.floor(k * (j.beeps / 80)); Sound.count(k); } if (k >= 1) { tasks.delete(j); j.done(true); } }
   const dark = document.body.classList.contains('dark'); if (!floods.length) bgNow = still ? bgTo : mix(bgNow, bgTo, 0.09);
   ground(bgNow, floods[0] ? floods[0].was : dark, t, ms); for (const f of [...floods]) if (flooding(f, t, ms)) { bgNow = f.c.slice(); floods.splice(0, floods.indexOf(f) + 1); if (floods[0]) floods[0].was = f.dark; }
   ctx.save(); frameClip(); ctx.clip(); ctx.translate(FX, FY); ctx.scale(zoom, zoom);
-  paint(ctx, (i) => (still ? CHAPTERS[at].art(i, box, t, q) : strip(i, ms / 1000)));
-  const o = CHAPTERS[at].over, a = still ? 1 : clamp((ms - changed - 900) / 400); if (o && a) { ctx.globalAlpha = a; o(ctx, box, q, fg()); } ctx.restore();
-  if (Water.on) Water.draw(art, dt);
+  const ch = CHAPTERS[at], m = pointer(dt, ch);
+  paint(ctx, (i) => (still ? ch.art(i, box, t, q) : Touch.move(ch.touch, i, strip(i, ms / 1000), m, box, q, Math.min(dt, 1 / 40))));
+  const o = ch.over, a = still ? 1 : clamp((ms - changed - 900) / 400); if (o && a) { ctx.globalAlpha = a; o(ctx, box, q, fg()); } ctx.restore();
   requestAnimationFrame(frame);
 }
 
@@ -65,8 +62,6 @@ const api = {
     if (still || soft || !started) { if (soft) floods.length = 0; return; }
     const [x, y] = hand || [VW / 2, FY + (box.y + box.h) * zoom]; floods.push({ c, dark, was, x, y, t0: ms, seed: noise(turn) * 9 }); if (floods.length > 4) { bgNow = floods[0].c.slice(); floods.shift(); }
   },
-  /** A drop in the middle of the picture. */
-  splash(s = 1) { Water.drop(FX + box.cx * zoom, FY + box.cy * zoom, s); },
   start() { started = true; Sound.start(); document.body.classList.add('going'); go(1); },
   save(canvas, name) {
     canvas.toBlob(async (blob) => {
@@ -109,14 +104,19 @@ function show(n, first = false) {
   stage.classList.toggle('grab', !!ch.drag); if (!first) { Sound.turn(); stage.focus({ preventScroll: true }); } hand = null;
   if (ch.begin) setTimeout(() => id === turn && ch.begin(api, q), still ? 0 : 60);
 }
-/** The ink changes slowly through the colours of the story, and is never the colour of the page. */
-const INKS = [C.clay, C.heather, C.fig, C.kraft, C.sky, C.cactus, C.coral], inkNow = () => { const t = performance.now() / 2600, pool = INKS.filter((c) => Math.abs(c[0] - bgTo[0]) + Math.abs(c[1] - bgTo[1]) + Math.abs(c[2] - bgTo[2]) > 90); return mix(pool[Math.floor(t) % pool.length], pool[(Math.floor(t) + 1) % pool.length], t % 1); };
 /** Remembers where you pressed, so the colour starts there. */
 addEventListener('pointerdown', (e) => { hand = [e.clientX, e.clientY]; }, true);
 addEventListener('click', (e) => { if (e.clientX || e.clientY) hand = [e.clientX, e.clientY]; }, true);
-// Only chapters that are pictures can be stirred. Charts stay still, so they can be read.
-let held = null, last = null; addEventListener('pointermove', (e) => { if (last) { const dx = e.clientX - last[0], dy = e.clientY - last[1], d = Math.hypot(dx, dy), f = Math.min(d, 40) / (d || 1) * 0.0055, [x, y] = spot(e), near = x > box.x - 30 && x < box.x + box.w + 30 && y > box.y - 10 && y < box.y + box.h + 10; if (d > 0.5 && near && CHAPTERS[at].liquid) Water.push(e.clientX, e.clientY, dx * f, dy * f, inkNow()); } last = [e.clientX, e.clientY]; }, { passive: true });
-addEventListener('pointerup', (e) => { if (e.pointerType !== 'mouse') last = null; });
+// Where the pointer is, in the picture's own measure. A finger counts only while it is down.
+const seen = { x: 0, y: 0, on: false }, m_ = { x: 0, y: 0, px: 0, py: 0, on: 0, book: -1 }; let held = null;
+addEventListener('pointermove', (e) => { [seen.x, seen.y] = spot(e); seen.on = !e.target.closest?.('button,input,dialog'); }, { passive: true });
+addEventListener('pointerdown', (e) => { [seen.x, seen.y] = spot(e); if (!m_.on) { m_.x = m_.px = seen.x; m_.y = m_.py = seen.y; } seen.on = true; });
+for (const n of ['pointerup', 'pointercancel']) addEventListener(n, (e) => { if (e.pointerType !== 'mouse') seen.on = false; }); document.addEventListener('pointerleave', () => (seen.on = false));
+function pointer(dt, ch) {
+  const inside = seen.on && ch.touch && seen.x > box.x - 24 && seen.x < box.x + box.w + 24 && seen.y > box.y - 10 && seen.y < box.y + box.h + 12, k = 1 - Math.exp(-dt * 16);
+  if (inside && m_.on < 0.02) { m_.x = seen.x; m_.y = seen.y; } m_.px = m_.x; m_.py = m_.y; m_.x += (seen.x - m_.x) * k; m_.y += (seen.y - m_.y) * k; m_.on += ((inside ? 1 : 0) - m_.on) * (1 - Math.exp(-dt * 9));
+  m_.book = ch.book ? ch.book(q, box, m_.x) : -1; ch.tick?.(q, box, m_, dt); return m_;
+}
 
 const go = (d) => { if (!started && d > 0) return api.start(); const n = at + d; if (n < 0) return; show(n >= CHAPTERS.length ? 0 : n); };
 
@@ -138,11 +138,11 @@ let wheel = 0; addEventListener('wheel', (e) => { const el = e.target.closest?.(
 const spot = (e) => { const r = phone.getBoundingClientRect(); return [(e.clientX - r.left) / zoom, (e.clientY - r.top) / zoom]; };
 stage.addEventListener('pointerdown', (e) => {
   if (e.target.closest('button,input,a')) return; const [x, y] = spot(e), d = Math.hypot(x - box.cx, y - box.cy), ch = CHAPTERS[at], inArt = ch.drag && (ch.id === 'kinds' ? x > box.x && x < box.x + box.w && y > box.y && y < box.y + box.h : d < box.r * 1.1);
-  held = { x: e.clientX, y: e.clientY, art: inArt, id: e.pointerId, touch: e.pointerType !== 'mouse' }; if (inArt) { stage.setPointerCapture(e.pointerId); ch.drag(q, box, x, y); }
+  held = { x: e.clientX, y: e.clientY, art: inArt, id: e.pointerId, touch: e.pointerType !== 'mouse' }; if (inArt) { stage.setPointerCapture(e.pointerId); ch.drag(q, box, x, y, api); }
 });
-stage.addEventListener('pointermove', (e) => { if (held?.art && e.pointerId === held.id) CHAPTERS[at].drag(q, box, ...spot(e)); });
-stage.addEventListener('pointerup', (e) => { if (held && !held.art && held.touch) { const dy = e.clientY - held.y, dx = e.clientX - held.x, el = e.target.closest?.('.words'), scrolls = el && el.scrollHeight > el.clientHeight + 4; if (Math.abs(dx) > 56 && Math.abs(dx) > Math.abs(dy)) go(dx < 0 ? 1 : -1); else if (!scrolls && Math.abs(dy) > 56) go(dy < 0 ? 1 : -1); } held = null; });
-stage.addEventListener('pointercancel', () => (held = null));
+stage.addEventListener('pointermove', (e) => { if (held?.art && e.pointerId === held.id) CHAPTERS[at].drag?.(q, box, ...spot(e), api); });
+stage.addEventListener('pointerup', (e) => { if (held?.art) CHAPTERS[at].drop?.(q); if (held && !held.art && held.touch) { const dy = e.clientY - held.y, dx = e.clientX - held.x, el = e.target.closest?.('.words'), scrolls = el && el.scrollHeight > el.clientHeight + 4; if (Math.abs(dx) > 56 && Math.abs(dx) > Math.abs(dy)) go(dx < 0 ? 1 : -1); else if (!scrolls && Math.abs(dy) > 56) go(dy < 0 ? 1 : -1); } held = null; });
+stage.addEventListener('pointercancel', () => { if (held?.art) CHAPTERS[at].drop?.(q); held = null; });
 
 addEventListener('resize', size);
 $('track').append(...CHAPTERS.map(() => h('i')));
