@@ -1,6 +1,7 @@
 // The whole recap is a list of days. Each day holds numbers only, in two halves:
 //   p = what the person typed, a = what Claude did.
 // The halves are kept apart because the prompt history lasts far longer than the session files.
+// No text is ever stored here: prompts and replies arrive, become numbers in text.mjs, and are dropped.
 import { createHash, randomBytes } from 'node:crypto';
 import { readPrompt, wordCount, modelName, toolName, langOf } from './text.mjs';
 

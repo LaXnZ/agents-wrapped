@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Agents Wrapped. Reads the history your coding agents keep on this computer and writes one HTML page.
 // It opens history for reading only, makes no network requests, and writes only to the output folder.
+// It never opens your code, .env files or keys. Every file it writes is readable only by you. See SECURITY.md.
 import { chmodSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
 import { isAbsolute, join, relative, resolve } from 'node:path';

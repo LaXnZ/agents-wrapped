@@ -1,5 +1,7 @@
 // Every other coding agent. Each reader finds its own history, reads it, and hands over prompts and replies.
 // A reader that fails is skipped: one broken file should never cost someone their whole year.
+// Safety: readers only read. Databases open in SQLite's immutable mode, links are skipped, and every prompt goes
+// straight to days.mjs, which keeps counts and throws the words away. See SECURITY.md.
 import { execFileSync } from 'node:child_process';
 import { existsSync, lstatSync, readdirSync, readFileSync } from 'node:fs';
 import { homedir } from 'node:os';

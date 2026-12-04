@@ -79,6 +79,8 @@ test('the code has no way to reach the network and writes in one place', () => {
     if (f !== 'wrapped.mjs') assert.ok(!/writeFile|appendFile|createWriteStream|unlink|rmSync|rename|mkdir|utimes|chmod/.test(t), `${f} should not write`);
   }
   for (const f of ['app.js', 'chapters.js', 'strips.js', 'sound.js', 'touch.js', 'film.js']) assert.ok(!/\bfetch\(|XMLHttpRequest|WebSocket|innerHTML|sendBeacon|https?:\/\//.test(readFileSync(join(SKILL, 'assets', f), 'utf8')), f);
+  // The scripts that read your history have no way to reach the internet either.
+  for (const f of readdirSync(join(SKILL, 'scripts'))) assert.ok(!/\bfetch\(|XMLHttpRequest|WebSocket|sendBeacon|node:https?\b|node:net\b|node:dgram\b|node:tls\b|https?:\/\//.test(readFileSync(join(SKILL, 'scripts', f), 'utf8')), `scripts/${f} must not reach the network`);
 });
 
 test('it will not save inside an agent folder, even through a link', () => {
