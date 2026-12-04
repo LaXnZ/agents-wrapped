@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-mi99Xq5gy+ISzB4/jullcz1cLW1IcRHiGamDxINpXo8='; style-src 'sha256-SCjK3YH3TvO1maHomcaISUHxmJuInpWB9DyZf0vEaNk='; font-src data:; img-src data: blob:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-nJ8JrJGzVOELcU0vmVGOxu82bJXYsnq1Q6in532vI60='; style-src 'sha256-NguMsJWzk9wLfs34iQ+p7g/uSIcz9ssdXmLiLPhel5I='; font-src data:; img-src data: blob:; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex">
@@ -59,22 +59,23 @@ footer #next{min-width:112px;margin-left:auto;background:var(--fg);border-color:
 #stage{position:fixed;inset:64px 0 calc(84px + env(safe-area-inset-bottom));touch-action:none;user-select:none;-webkit-user-select:none}
 .note,.tips{user-select:text;-webkit-user-select:text}
 #stage.grab{cursor:grab}#stage.grab:active{cursor:grabbing}
-.words{--pad:clamp(16px,5cqw,40px);position:absolute;left:0;right:0;top:calc(var(--ay) + var(--ah) - 64px + clamp(8px,1.6cqh,16px));bottom:0;display:flex;flex-direction:column;justify-content:flex-start;gap:clamp(6px,1.2cqh,12px);overflow-y:auto;overflow-x:hidden;scrollbar-width:none;padding:2px var(--pad)}
+.words{--pad:clamp(16px,5cqw,40px);position:absolute;left:0;right:0;bottom:0;display:flex;flex-direction:column;gap:clamp(6px,1.2cqh,12px);overflow-y:auto;overflow-x:hidden;scrollbar-width:none;padding:2px var(--pad)}
+body:not(.going) .is-open{bottom:-64px}
+.words>*{flex:none}
 .words::-webkit-scrollbar{display:none}
 .words.scrolls{touch-action:pan-y}
 .words>*{animation:in .7s calc(var(--i)*70ms + .25s) var(--out) both}
 @keyframes in{from{opacity:0;transform:translateY(18px)}}
 .lead{font-size:clamp(1.0625rem,2.3cqh,1.5rem);line-height:1.3}
-.big{font:600 clamp(2.25rem,min(12.5cqw,7.4cqh),6rem)/.98 var(--serif);letter-spacing:-.022em;text-wrap:balance;overflow-wrap:anywhere;font-feature-settings:"lnum","tnum"}
-.big.one{white-space:nowrap;overflow-wrap:normal;font-size:clamp(1.75rem,min(calc(168cqw/var(--n)),13.5cqh),9rem);line-height:1.08;letter-spacing:-.03em}
-.is-open .big{font-size:clamp(2.1rem,min(11.5cqw,6.1cqh),5.5rem)}
-.is-clock .big.one{font-size:clamp(1.75rem,min(calc(168cqw/var(--n)),11.5cqh),8rem)}
+.big{font:600 3rem/.98 var(--serif);letter-spacing:-.025em;text-wrap:balance;display:grid;align-content:end;font-feature-settings:"lnum","tnum"}
+.big.one{display:block;white-space:nowrap;line-height:1.06}
+.ruler{position:absolute;left:0;top:0;visibility:hidden;width:max-content;font-size:100px;animation:none!important}
 .is-clock .act{gap:2px}
 .big .line{display:block}
 .mediumbig{font:600 clamp(1.75rem,min(8cqw,5cqh),3.25rem)/1.05 var(--serif);letter-spacing:-.015em}
-.tail{font-size:clamp(1rem,2.2cqh,1.3125rem);line-height:1.42;max-width:34em;text-wrap:pretty}
+.tail{font-size:clamp(1rem,2.25cqh,1.375rem);line-height:1.4;max-width:34em;text-wrap:balance}
 .small{font-size:.875rem;line-height:1.4}
-.act{display:flex;flex-direction:column;align-items:flex-start;gap:10px;margin-top:auto;padding:6px 0 4px}
+.act{display:flex;flex-direction:column;align-items:flex-start;gap:10px;margin-top:auto;padding:clamp(8px,1.6cqh,18px) 0 4px}
 .main{background:var(--fg);border-color:var(--fg);padding:0 22px;font-weight:600}
 .row{flex-direction:row;align-items:center;gap:14px;width:100%}
 .row button{flex:none}
@@ -98,7 +99,7 @@ input:disabled{opacity:.35;cursor:default}
 
 .table{position:fixed;left:var(--ax);top:var(--ay);width:var(--aw);height:var(--ah);display:grid;place-items:center;perspective:1200px}
 .table>*{grid-area:1/1}
-.pack,.card{--h:min(calc(var(--ar)*2 - 12px),560px);height:var(--h);width:calc(var(--h)*.72);padding:0;border:0;color:var(--ink);text-align:left}
+.pack,.card{--h:min(calc(var(--ah) - 46px),calc(var(--aw)*1.16),620px);height:var(--h);width:calc(var(--h)*.72);padding:0;border:0;color:var(--ink);text-align:left}
 .pack{position:relative;background:none!important;transition:transform .7s .15s cubic-bezier(.6,0,.9,.4),opacity .3s .6s}
 .pack .sheet{position:absolute;inset:8% 0 0;display:flex;flex-direction:column;justify-content:flex-end;gap:4px;padding:7%;overflow:hidden;background:#d97757;border-radius:0 0 4px 4px}
 .pack canvas,.card canvas{position:absolute;left:0;top:0;width:100%;height:auto}
@@ -107,7 +108,7 @@ input:disabled{opacity:.35;cursor:default}
 .pack .strip{position:absolute;z-index:1;inset:0 0 91.4%;background:#96462d;border-radius:4px 4px 0 0;transform-origin:100% 100%;transition:transform .55s var(--out),opacity .3s .35s}
 .pack.torn .strip{transform:translate(18%,-160%) rotate(14deg);opacity:0}
 .pack.torn{transform:translateY(130%) rotate(-5deg);opacity:0;pointer-events:none}
-.deck{display:grid;place-items:center}
+.deck{display:grid;place-items:center;transform:translate(16px,18px)}
 .card{grid-area:1/1;position:relative;background:none!important;transform-style:preserve-3d;transform:translate(calc(var(--d)*-9px),calc(var(--d)*-9px));transition:transform .7s var(--out),opacity .35s;visibility:hidden}
 .out .card{visibility:visible}
 .card.over{transform:rotateY(180deg)}
@@ -121,11 +122,11 @@ input:disabled{opacity:.35;cursor:default}
 .frame{height:calc(var(--ah) - 8px);aspect-ratio:9/16;max-width:100%}
 .frame canvas{display:block;width:100%;height:100%;border-radius:8px;box-shadow:0 0 0 1px rgb(20 20 19/.2)}
 
-.note{display:grid;gap:.7em;font:400 clamp(1.125rem,2.5cqh,1.5rem)/1.45 var(--serif);max-width:32em}
+.note{display:grid;gap:.7em;font:400 clamp(1.125rem,2.75cqh,1.6875rem)/1.42 var(--serif);max-width:32em}
 .tips{list-style:none;padding:0;display:grid;gap:clamp(10px,2cqh,20px);max-width:36em}
 .tips li{border-top:1.5px solid currentColor;padding-top:clamp(8px,1.4cqh,14px)}
-.tips h2{font:600 clamp(1.1875rem,2.8cqh,1.625rem)/1.15 var(--serif);margin-bottom:4px}
-.tips p{font-size:clamp(.9375rem,1.95cqh,1.0625rem);line-height:1.42}
+.tips h2{font:600 clamp(1.1875rem,3cqh,1.8125rem)/1.15 var(--serif);margin-bottom:4px}
+.tips p{font-size:clamp(.9375rem,2.1cqh,1.1875rem);line-height:1.42}
 
 dialog{margin:auto;width:calc(var(--fw) - 32px);max-height:calc(var(--fh) - 32px);padding:20px;border:0;border-radius:8px;background:#fffdf8;color:var(--ink);--fg:var(--ink);overscroll-behavior:contain}
 dialog::backdrop{background:rgb(20 20 19/.6)}
@@ -141,8 +142,8 @@ dialog .top h2{margin:0}
 #say{position:fixed;z-index:6;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%);padding:10px 16px;border-radius:6px;background:var(--fg);color:var(--ivory);opacity:0;visibility:hidden;transition:opacity .2s,visibility .2s;white-space:nowrap}
 .dark #say{color:var(--ink)}#say.on{opacity:1;visibility:visible}
 @container phone (max-width:359px){footer #next{padding:0 14px}}
-@container phone (max-height:640px){.tail{font-size:.9375rem;line-height:1.36}.small{font-size:.8125rem;line-height:1.32}.big{font-size:min(11cqw,2.5rem)}}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important;transition-delay:0s!important}}
+@container phone (max-height:640px){.tail{font-size:.9375rem;line-height:1.36}.small{font-size:.8125rem;line-height:1.32}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -232,12 +233,12 @@ const dateOf = (i) => new Date(FROM.getFullYear(), FROM.getMonth(), FROM.getDate
 const A = {
   /** A parcel tied with ribbon. */
   parcel(i, b, t, q = {}) {
-    const s = Math.min(b.w, b.h) * 0.8, w = Math.min(b.w * 0.94, s * 1.16), h = s * 0.82, x = b.cx - w / 2, y = b.cy - h / 2 + s * 0.09, sway = Math.sin(t * 1.4) * 0.03 + Math.max(0, Math.sin(t * 1.15) - 0.86) * Math.sin(t * 21) * 0.5; // a small wiggle now and then, asking to be pulled
+    const w = Math.min(b.w * 0.97, b.h * 1.2), h = Math.min(w * 0.92, b.h * 0.84), s = w * 0.9, x = b.cx - w / 2, y = b.cy - h / 2 + s * 0.03, sway = Math.sin(t * 1.4) * 0.03 + Math.max(0, Math.sin(t * 1.15) - 0.86) * Math.sin(t * 21) * 0.5; // a small wiggle now and then, asking to be pulled
     if (i < 280) { const k = i / 280, yy = y + k * h; return [x + noise(i) * 3, yy, x + w - noise(i + 9) * 3, yy, h / 130, h / 130, mix(C.kraft, C.oat, noise(i) * 0.4), 1]; }
     if (i < 304) { const k = (i - 280) / 24; return [b.cx - w * 0.055 + k * w * 0.11, y - 2, b.cx - w * 0.055 + k * w * 0.11, y + h + 2, 4, 4, mix(C.clay, C.rust, noise(i) * 0.25), 1]; }
     if (i < 324) { const k = (i - 304) / 20, yy = y + h * 0.36 + k * h * 0.12; return [x - 2, yy, x + w + 2, yy, 4, 4, mix(C.clay, C.rust, noise(i) * 0.25), 1]; }
     const k = (i - 324) / 42, side = k < 0.5 ? -1 : 1, kk = (k % 0.5) * 2, pull = q.pull || 0, a = -PI / 2 + side * (0.25 + kk * 1.15) * (1 - pull * 0.55) + sway * side + (q.lean || 0) * 0.16;
-    return ray(b.cx, y + h * 0.4, a, s * 0.03, s * (0.2 + 0.17 * Math.sin(kk * PI)) * (1 + pull * 0.75), 3, s * 0.03 * (1 - pull * 0.45), mix(C.clay, C.rust, noise(i) * 0.3));
+    return ray(b.cx, y + h * 0.42, a, s * 0.03, s * (0.2 + 0.17 * Math.sin(kk * PI)) * (1 + pull * 0.75), 3, s * 0.03 * (1 - pull * 0.45), mix(C.clay, C.rust, noise(i) * 0.3));
   },
   // One huge day shouldn't flatten the rest, so most of the length comes from a normal busy day.
   /** The year as a spark: each ray is a day, and its length is how much you said. */
@@ -249,7 +250,7 @@ const A = {
     return ray(b.cx, b.cy, a, r0, r0 + len * (mine ? 1.06 : 1), w * 0.16, n ? w * (mine ? 1.9 : 0.86) : w * 0.24, mine ? (o.hot || C.white) : c, i >= DAYS ? 0.4 : lit ? 1 : 0.14);
   },
   dawn(i, b, t, p) {
-    const R = Math.min(b.w * 0.5, b.h * 0.94), cy = b.y + b.h - 24 + R * 0.6 * (1 - out(p)), a = PI + ((i + 0.5) / STRIPS) * PI, l = 0.78 + 0.22 * Math.sin(i * 0.9 + t * 0.7) * Math.sin(i * 0.23 - t * 0.4);
+    const R = Math.min(b.w * 0.86, b.h * 0.96), cy = b.y + b.h - 8 + R * 0.6 * (1 - out(p)), a = PI + ((i + 0.5) / STRIPS) * PI, l = 0.78 + 0.22 * Math.sin(i * 0.9 + t * 0.7) * Math.sin(i * 0.23 - t * 0.4);
     return ray(b.cx, cy, a, R * 0.42, R * l, 1.5, R * 0.011, mix(C.white, C.kraft, noise(i) * 0.75));
   },
   /** Strips drop onto a heap as the count goes up. */
@@ -265,16 +266,16 @@ const A = {
     return ray(b.cx, b.cy, a, b.r * 0.66, b.r * (near ? 1 : on ? 0.93 : 0.74), w * 0.5, w * 0.8, on ? (q.locked && i >= q.guess ? C.clay : C.ink) : C.kraft, on ? 1 : 0.75);
   },
   books(i, b, t, q) {
-    const n = q.spines.length, gap = 5, per = STRIPS / n, s = Math.min(n - 1, (i / per) | 0), k = (i - s * per) / per, all = q.spines.reduce((x, z) => x + z.w, 0), W = Math.min(b.w, b.h * 1.5), u = (W - gap * (n - 1)) / all;
-    const x0 = b.cx - W / 2 + q.spines.slice(0, s).reduce((x, z) => x + z.w * u + gap, 0), w = q.spines[s].w * u, h = b.h * q.spines[s].h, lean = s === n - 1 && n > 2 ? h * 0.14 : 0, x = x0 + (k + 0.5 / per) * w, base = b.y + b.h - 6;
+    const n = q.spines.length, gap = 5, per = STRIPS / n, s = Math.min(n - 1, (i / per) | 0), k = (i - s * per) / per, all = q.spines.reduce((x, z) => x + z.w, 0), W = Math.min(b.w, b.h * 1.5), tilt = b.h * q.spines[n - 1].h * 0.11, u = (W - tilt - gap * (n - 1)) / all;
+    const x0 = b.cx - W / 2 + q.spines.slice(0, s).reduce((x, z) => x + z.w * u + gap, 0), w = q.spines[s].w * u, h = b.h * q.spines[s].h, lean = s === n - 1 ? tilt : 0, x = x0 + (k + 0.5 / per) * w + lean, base = b.y + b.h - 6;
     const band = k > 0.14 && k < 0.2;
     return [x, base, x - lean, base - h, w / per + 0.9, w / per + 0.9, band ? C.ivory : mix(q.spines[s].c, C.ink, noise(i) * 0.07), 1];
   },
   /** A knot that straightens into lines of text. */
   knot(i, b, t, p) {
     const row = i % 12, col = (i / 12) | 0, cols = 31, w = b.w * 0.94, x = b.cx - w / 2 + (col / cols) * w, y = b.y + b.h * (0.1 + (row / 12) * 0.86), L = (w / cols) * (0.45 + noise(i) * 0.45), end = row % 4 === 3 && col > 12 + noise(row) * 12;
-    const a = noise(i) * TAU + t * 0.1 * (noise(i + 3) - 0.5), r = Math.min(b.w, b.h) * 0.46 * Math.sqrt(noise(i + 50)), a2 = a + 2 + noise(i + 9) * 2.2, k = ease(clamp(p * 1.5 - noise(i + 70) * 0.5));
-    const m = [b.cx + Math.cos(a) * r * 1.15, b.cy + Math.sin(a) * r, b.cx + Math.cos(a2) * r * 1.15, b.cy + Math.sin(a2) * r];
+    const a = noise(i) * TAU + t * 0.1 * (noise(i + 3) - 0.5), r = Math.sqrt(noise(i + 50)), rx = b.w * 0.5, ry = Math.min(b.h * 0.47, b.w * 0.56), a2 = a + 2 + noise(i + 9) * 2.2, k = ease(clamp(p * 1.5 - noise(i + 70) * 0.5));
+    const m = [b.cx + Math.cos(a) * r * rx, b.cy + Math.sin(a) * r * ry, b.cx + Math.cos(a2) * r * rx, b.cy + Math.sin(a2) * r * ry];
     return [lerp(m[0], x, k), lerp(m[1], y, k), lerp(m[2], x + L, k), lerp(m[3], y, k), lerp(4, 7, k), lerp(5, 7, k), noise(i + 8) > 0.5 ? C.ivory : mix(C.plum, C.fig, noise(i) * 0.3), end ? 1 - k : 1];
   },
   /** Counting by hand: four strokes and one across. */
@@ -323,13 +324,21 @@ const A = {
   /** A picture engraved in upright lines. */
   engrave(i, b, t, q) {
     const g = q.lines[i]; if (!g) return gone(b.cx, b.cy, C.ivory);
-    const s = Math.min(b.w, b.h) / 100, x = b.cx + (g[0] - 50) * s, k = out(q.p * 1.8 - g[0] / 130), mid = (g[1] + g[2]) / 2, sway = Math.sin(t * 0.9 + g[0] * 0.1) * 0.5 * s;
+    const s = b.r / 50, x = b.cx + (g[0] - 50) * s, k = out(q.p * 1.8 - g[0] / 130), mid = (g[1] + g[2]) / 2, sway = Math.sin(t * 0.9 + g[0] * 0.1) * 0.5 * s;
     return [x, b.cy + (lerp(mid, g[1], k) - 50) * s + sway, x, b.cy + (lerp(mid, g[2], k) - 50) * s + sway, g[3] * s, g[3] * s, q.ink || C.ivory, k > 0 ? 1 : 0];
   },
   /** Two rings that sit close together or far apart. */
   rings(i, b, t, q) {
-    const side = i % 2, j = (i / 2) | 0, r = b.r * 0.58, far = r * (1.9 * (1 - q.close) + 0.28) * out(q.p * 1.3), x = b.cx + (side ? 1 : -1) * (far / 2), a = (j / 183) * TAU + (side ? -1 : 1) * t * 0.05, wave = 0.86 + 0.14 * noise(j * 7 + side);
-    return ray(x, b.cy, a, r * 0.64, r * wave, 1.4, r * 0.026, side ? C.clay : C.ink, 0.94);
+    const side = i % 2, j = (i / 2) | 0, f = 1.9 * (1 - q.close) + 0.28, fits = (z) => Math.min(b.w / (2 + f * Math.cos(z)), b.h / (2 + f * Math.sin(z)));
+    let tip = 0, r = 0; for (let z = 0; z < 1.1; z += 0.05) if (fits(z) > r) { r = fits(z); tip = z; } // the slope that leaves the most room for both
+    const far = r * f * out(q.p * 1.3), x = b.cx + (side ? 1 : -1) * Math.cos(tip) * (far / 2), y = b.cy + (side ? 1 : -1) * Math.sin(tip) * (far / 2), a = (j / 183) * TAU + (side ? -1 : 1) * t * 0.05, wave = 0.86 + 0.14 * noise(j * 7 + side);
+    return ray(x, y, a, r * 0.64, r * wave, 1.4, r * 0.026, side ? C.clay : C.ink, 0.94);
+  },
+  /** The tunnel of the time machine, with the days of the month you are in at its end. */
+  month(i, b, t, q) {
+    const m = q.month, n = m ? m.len : 0; if (i >= n) return A.warp(i, b, t, q);
+    const c = Math.min(b.w / 7.6, b.h / (m.rows + 1.4)), k = i + m.skip, v = STORY.daily[m.from + i] || 0, r = v ? c * (0.12 + 0.3 * Math.min(1, Math.sqrt(v / BUSY))) : c * 0.05, x = b.cx + ((k % 7) - 3) * c, y = b.cy + (((k / 7) | 0) - (m.rows - 1) / 2) * c;
+    return [x - 0.5, y, x + 0.5, y, r * 2, r * 2, v ? C.ivory : C.kraft, v ? 1 : 0.7];
   },
   lines(i, b, t) {
     const R = Math.min(b.w, b.h) / 2, k = i % 12, g = (i / 12) | 0;
@@ -368,6 +377,13 @@ function engraving(name, sky) {
   return segs.slice(0, STRIPS);
 }
 
+
+/** Moves and grows a round picture until its real outline, and not its circle, fills the space. */
+function fill(ch, b, st) {
+  if (!ch.fit) return b; let x0 = 9, x1 = -9, y0 = 9, y1 = -9; const unit = { ...b, cx: 0, cy: 0, r: 1 };
+  for (let i = 0; i < STRIPS; i++) { const s = ch.art(i, unit, 0, { ...st, ...('p' in st && { p: 1 }) }); if (s[7] > 0) { x0 = Math.min(x0, s[0], s[2]); x1 = Math.max(x1, s[0], s[2]); y0 = Math.min(y0, s[1], s[3]); y1 = Math.max(y1, s[1], s[3]); } }
+  const r = Math.min(b.w / (x1 - x0), b.h / (y1 - y0), (b.w / 2) * 1.35) * 0.97; return { ...b, r, cx: b.x + b.w / 2 - (r * (x0 + x1)) / 2, cy: b.y + b.h / 2 - (r * (y0 + y1)) / 2 };
+}
 
 /** Draws strips with a soft shadow and rounded ends. */
 function paint(ctx, get, scale = 1) {
@@ -505,9 +521,12 @@ const drawIcon = (ctx, n, x, y, size, colour) => { ctx.save(); ctx.translate(x, 
 const say = (button, n, text) => button.replaceChildren(icon(n), text);
 const DID = { 'Ran commands': 'terminal', 'Read files': 'file', 'Edited files': 'write', 'Searched the code': 'explore', 'Searched the web': 'globe', 'Called in helpers': 'people', 'Used skills': 'star', 'Kept the to-do list': 'list', 'Made plans': 'plan', 'Used a browser': 'globe', 'Used connected apps': 'plug', 'Published pages': 'ship', 'Asked you questions': 'chat' };
 const b_ = (x) => h('b', null, String(x)), lead = (...x) => h('p', { class: 'lead' }, x), big = (...x) => h('h1', { class: 'big' }, x), 
-  /** A headline that stays on one line, sized for the longest text it will ever hold. */
-  one = (n, ...x) => { const e = big(...x); e.classList.add('one'); e.style.setProperty('--n', String(Math.max(5, n))); return e; },
-  tail = (...x) => h('p', { class: 'tail' }, x), small = (...x) => h('p', { class: 'small' }, x), longest = (a) => Math.max(...a.map((x) => x.length));
+  /** A headline that stays on one line. It gets the size at which the longest text it will ever hold still fits. */
+  one = (can, ...x) => { const e = big(...x); e.classList.add('one'); e.can = [].concat(can); return e; },
+  two = (e) => { e.lines = 2; return e; },
+  tail = (...x) => h('p', { class: 'tail' }, x), small = (...x) => h('p', { class: 'small' }, x),
+  /** Keeps room for the longest of these, so nothing moves when the words change. */
+  room = (e, can) => { e.can = can; return e; }, EVERY = Array.from({ length: DAYS }, (_, i) => i);
 /** A slider that looks the same everywhere and works with a finger, a mouse or the arrow keys. */
 const slider = (label, max, value, oninput, text) => { const r = h('input', { type: 'range', min: '0', max: String(max), value: String(value), 'aria-label': label, oninput: () => { oninput(+r.value); r.setAttribute('aria-valuetext', text(+r.value)); } }); r.setAttribute('aria-valuetext', text(value)); return r; };
 /** A row of choices. */
@@ -548,12 +567,18 @@ function dealt(x, b, k) {
   }
 }
 
+/** Where a month sits in the year: its first day, how long it is, and the weekday it starts on (Monday first). */
+const monthOf = (key) => { const [y, m] = key.split('-').map(Number), first = new Date(y, m - 1, 1, 12), from = Math.round((first - FROM) / 864e5), len = new Date(y, m, 0).getDate(), skip = (first.getDay() + 6) % 7; return { from, len, skip, rows: Math.ceil((skip + len) / 7) }; };
+/** In a tall space the agents hang at a slant, so both corners are used. */
+const SLANT = { 2: [[0.385, 0.36, 0.385], [0.79, 0.79, 0.19]], 3: [[0.37, 0.33, 0.36], [0.81, 0.69, 0.18], [0.3, 0.84, 0.14]] };
+const crewAt = (q, b) => { const s = b.h > b.w * 0.92 && SLANT[q.crew.length]; if (!s) return q; return (q.tall ||= { ...q, crew: q.crew.map((g, i) => ({ ...g, x: s[i][0], y: s[i][1], r: s[i][2] })) }), (q.tall.on = q.on), q.tall; };
+
 /** A chapter that only some people get, about what stands out most in their year. */
 const quirkChapter = (n) => {
   const k = S.quirks[n]; if (!k) return null; const said = k.tail.replace('{day}', k.day >= 0 ? dayName(k.day) : '');
   return {
-    id: `only${n + 1}`, icon: 'star', title: n ? 'Also very you' : 'Very you', bg: MINE.bold(n + 4), touch: 'string', mood: { root: n ? 5 : 2, level: 2 }, q: () => ({ p: 0, lines: engraving(k.picture), ink: n ? C.ink : C.ivory }), art: A.engrave,
-    body: () => [lead(k.lead), one(k.big.length, k.big), tail(said)], begin: (api, q) => api.run(1900, (x) => (q.p = x), 30),
+    id: `only${n + 1}`, fit: true, icon: 'star', title: n ? 'Also very you' : 'Very you', bg: MINE.bold(n + 4), touch: 'string', mood: { root: n ? 5 : 2, level: 2 }, q: () => ({ p: 0, lines: engraving(k.picture), ink: n ? C.ink : C.ivory }), art: A.engrave,
+    body: () => [lead(k.lead), one(k.big, k.big), tail(said)], begin: (api, q) => api.run(1900, (x) => (q.p = x), 30),
     card: () => ({ lead: k.lead.replace(/\bYou\b/, 'I').replace(/\byou\b/g, 'I').replace(/\byour\b/g, 'my').replace('I don\u2019t ask. You', 'I don\u2019t ask. I'), big: k.big, tail: 'in my year with agents', q: { p: 1 } }),
   };
 };
@@ -574,24 +599,25 @@ const CHAPTERS = [
   },
   {
     id: 'first', icon: 'sunrise', touch: 'light', title: 'The first message', bg: MINE.bold(0), mood: { root: 0, level: 0 }, when: () => S.first, art: (i, b, t, q) => A.dawn(i, b, t, q.p), q: () => ({ p: 0 }),
-    body(api, q) { q.out = h('span', null, dayName(0)); q.time = h('span', null, '12:00 am'); return [lead('Let’s start where you started'), one(dayName(S.first.day).length + 1, h('span', { class: 'line' }, q.out), h('span', { class: 'line' }, q.time)), q.tail = tail(`${dateOf(S.first.day).toLocaleDateString('en', { weekday: 'long' })}. Your first message of ${YEAR ? S.label : 'these days'}. ${S.first.day < 1 ? 'Not even a day off.' : S.first.minute < 300 ? 'Yes, at that hour.' : S.first.minute < 540 ? 'Bright and early.' : S.first.minute >= 1260 ? 'The day was almost over.' : S.first.day > 30 ? 'Better late than never.' : 'And off you went.'}`)]; },
+    body(api, q) { q.out = h('span', null, dayName(0)); q.time = h('span', null, '12:00 am'); return [lead('Let’s start where you started'), two(one([...EVERY.slice(0, S.first.day + 1).map(dayName), '12:00 am'], h('span', { class: 'line' }, q.out), h('span', { class: 'line' }, q.time))), q.tail = tail(`${dateOf(S.first.day).toLocaleDateString('en', { weekday: 'long' })}. Your first message of ${YEAR ? S.label : 'these days'}. ${S.first.day < 1 ? 'Not even a day off.' : S.first.minute < 300 ? 'Yes, at that hour.' : S.first.minute < 540 ? 'Bright and early.' : S.first.minute >= 1260 ? 'The day was almost over.' : S.first.day > 30 ? 'Better late than never.' : 'And off you went.'}`)]; },
     begin: (api, q) => api.run(2600, (k) => { const m = Math.round((S.first.day * 1440 + S.first.minute) * k); q.p = k; q.out.textContent = dayName((m / 1440) | 0); q.time.textContent = clockTime(m % 1440); }, 2600),
     card: () => ({ lead: 'My first message', big: dayName(S.first.day), tail: `at ${clockTime(S.first.minute)}` }),
   },
   {
     id: 'count', icon: 'chat', touch: 'push', title: 'Messages sent', bg: C.heather, mood: { root: 0, level: 1 }, art: (i, b, t, q) => A.pile(i, b, t, q.p), q: () => ({ p: 0 }),
-    body(api, q) { q.word = lead('You said hello'); q.n = one(fmt(S.prompts).length, '0'); return [q.word, q.n, tail(`messages on ${s_(S.active, 'day')}. That is about ${fmt(perDay)} on a day you showed up${S.images > 20 ? `, with ${fmt(S.images)} pictures along the way` : ''}.`)]; },
+    body(api, q) { q.word = lead('You said hello'); q.n = one(fmt(S.prompts), '0'); return [q.word, q.n, tail(`messages on ${s_(S.active, 'day')}. That is about ${fmt(perDay)} on a day you showed up${S.images > 20 ? `, with ${fmt(S.images)} pictures along the way` : ''}.`)]; },
     begin(api, q) { api.run(3400, (k) => { const n = S.prompts * k * k, s = talked(n); q.p = k; q.n.textContent = fmt(n); if (q.word.textContent !== s[1]) { q.word.textContent = s[1]; api.bg(s[2], false, true); } }, 40); },
     card: () => ({ lead: 'This year I sent', big: fmt(S.prompts), tail: `messages on ${s_(S.active, 'day')}` }),
   },
   {
-    id: 'guess', icon: 'calendar', title: 'Guess your days', bg: C.oat, mood: { root: 2, level: 1 }, when: () => DAYS >= 28, art: A.dial, q: () => ({ guess: Math.round(DAYS / 2), shown: undefined, locked: false }),
+    id: 'guess', icon: 'calendar', title: 'Guess your days', bg: C.oat, mood: { root: 2, level: 1 }, when: () => DAYS >= 28, art: A.dial,
+    poster: (x, b, k) => { x.font = `600 ${b.r * 0.46}px "Wrapped Serif",Georgia,serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = rgb(C.ink); x.fillText(pct((S.active / ROUND) * ease(clamp(k * 1.6))), b.cx, b.cy + b.r * 0.02); }, q: () => ({ guess: Math.round(DAYS / 2), shown: undefined, locked: false }),
     body(api, q) {
-      q.mid = h('p', { class: 'mid', 'aria-hidden': 'true' }, fmt(q.guess)); q.say = big('How many days did you show up?'); q.tail = tail(`Out of ${ROUND}${ROUND > DAYS ? `, with ${ROUND - DAYS} still to come` : ''}. Turn the dial, then lock it in.`);
+      q.mid = h('p', { class: 'mid', 'aria-hidden': 'true' }, fmt(q.guess)); q.say = big('How many days did you show up?'); q.tail = tail(`Out of ${ROUND}${ROUND > DAYS ? `, with ${ROUND - DAYS} still to come` : ''}. Turn the dial, then lock it in.`); room(q.tail, [`You said ${ROUND}. You were there more than you think.`]);
       q.r = slider('Your guess in days', ROUND, q.guess, (v) => { q.guess = v; q.mid.textContent = fmt(v); }, (v) => s_(v, 'day'));
       q.btn = h('button', { class: 'main', type: 'button', onclick: () => {
         if (q.locked) return; q.locked = true; q.r.disabled = true; q.btn.disabled = true; const from = q.guess, off = Math.abs(S.active - from); q.shown = 0;
-        api.run(2000, (k) => { q.shown = S.active * k; q.mid.textContent = fmt(S.active * k); }, 2000).then((done) => { if (!done) return; Sound.land(); q.say.textContent = s_(S.active, 'day'); q.tail.textContent = off === 0 ? 'Exactly right. That is a little suspicious.' : off <= 7 ? `You were only ${s_(off, 'day')} off. You know yourself.` : `You said ${from}. You were there ${S.active > from ? 'more' : 'less'} than you think.`; });
+        api.run(2000, (k) => { q.shown = S.active * k; q.mid.textContent = fmt(S.active * k); }, 2000).then((done) => { if (!done) return; Sound.land(); api.head(q.say, s_(S.active, 'day')); q.tail.textContent = off === 0 ? 'Exactly right. That is a little suspicious.' : off <= 7 ? `You were only ${s_(off, 'day')} off. You know yourself.` : `You said ${from}. You were there ${S.active > from ? 'more' : 'less'} than you think.`; });
       } }, icon('lock'), 'Lock it in');
       return [q.mid, q.say, q.tail, h('div', { class: 'act row' }, q.r, q.btn)];
     },
@@ -599,23 +625,24 @@ const CHAPTERS = [
     card: () => ({ lead: 'I showed up on', big: s_(S.active, 'day'), tail: `out of ${ROUND}`, q: { guess: S.active, shown: S.active, locked: true } }),
   },
   {
-    id: 'year', icon: 'spark', title: 'Every single day', bg: C.ink, dark: true, mood: { root: 2, level: 2 }, q: () => ({ pick: -1, range: null }),
+    id: 'year', fit: true, icon: 'spark', title: 'Every single day', bg: C.ink, dark: true, mood: { root: 2, level: 2 }, q: () => ({ pick: -1, range: null }),
     art: (i, b, t, q) => A.spark(i, b, t, q),
     body(api, q) {
-      const st = S.streak, show = (i) => { q.pick = i; q.range = null; const n = S.daily[i]; q.say.textContent = dayName(i); q.tail.textContent = n ? `${s_(n, 'message')}${S.dayKind[i] ? `, mostly ${DOING[S.dayKind[i]]}` : ''}.` : 'Nothing. You had a day off.'; };
+      const st = S.streak, show = (i) => { q.pick = i; q.range = null; q.say.textContent = dayName(i); q.tail.textContent = about(i); };
       q.show = (i) => { show(i); q.r.value = i; };
-      q.say = one(15, YEAR ? 'Every day of it' : 'Every day'); q.tail = tail('Long strips are busy days. Drag around the spark to read them.');
+      const about = (i) => { const n = S.daily[i]; return n ? `${s_(n, 'message')}${S.dayKind[i] ? `, mostly ${DOING[S.dayKind[i]]}` : ''}.` : 'Nothing. You had a day off.'; }, run = `Your longest run, from ${dayName(st.from)} to ${dayName(st.from + st.days - 1)}.`;
+      q.say = one([YEAR ? 'Every day of it' : 'Every day', `${st.days} days in a row`, ...EVERY.map(dayName)], YEAR ? 'Every day of it' : 'Every day'); q.tail = room(tail('Long strips are busy days. Drag around the spark to read them.'), [run, ...EVERY.map(about)]);
       q.r = slider('Pick a day', DAYS - 1, 0, show, (i) => `${dayName(i)}, ${s_(S.daily[i], 'message')}`);
-      return [q.say, q.tail, h('div', { class: 'act row' }, q.r, st.days > 1 && h('button', { type: 'button', onclick: () => { q.pick = -1; q.range = [st.from, st.from + st.days]; q.say.textContent = `${st.days} days in a row`; q.tail.textContent = `Your longest run, from ${dayName(st.from)} to ${dayName(st.from + st.days - 1)}.`; } }, icon('flame'), 'Longest run'))];
+      return [q.say, q.tail, h('div', { class: 'act row' }, q.r, st.days > 1 && h('button', { type: 'button', onclick: () => { q.pick = -1; q.range = [st.from, st.from + st.days]; q.say.textContent = `${st.days} days in a row`; q.tail.textContent = run; } }, icon('flame'), 'Longest run'))];
     },
     drag(q, b, x, y) { const a = (Math.atan2(y - b.cy, x - b.cx) + PI / 2 + TAU) % TAU; q.show(Math.min(DAYS - 1, ((a / TAU) * ROUND) | 0)); },
     card: () => ({ lead: 'My year as a spark', big: `${s_(S.streak.days, 'day')} in a row`, tail: `was my longest run` }),
   },
   {
     id: 'words', icon: 'book', touch: 'pick', title: 'Words you wrote', bg: MINE.bold(1), mood: { root: -3, level: 1 }, when: () => S.words > 500,
-    q() { const n = 13, cs = [C.ivory, C.ink, C.clay, C.oat, C.pine, C.kraft, C.fig, C.cactus]; return { spines: Array.from({ length: n }, (_, i) => ({ w: 0.6 + noise(i * 7 + 2) * 1.2, h: 0.62 + noise(i * 5 + 1) * 0.36, c: cs[(i * 3) % 8] })) }; },
-    art: A.books, book(q, b, x) { const n = q.spines.length, all = q.spines.reduce((t, z) => t + z.w, 0), w = Math.min(b.w, b.h * 1.5), u = (w - 5 * (n - 1)) / all; let p = b.cx - w / 2; for (let i = 0; i < n; i++) { p += q.spines[i].w * u + 5; if (x < p) return x > b.cx - w / 2 - 6 ? i : -1; } return -1; },
-    body() { const k = likeBooks(S.words); return [lead('You wrote'), big(`${fmt(S.words)} words`), tail(k.c ? `That is as long as ${k.c === 1 ? '' : `${COUNT[k.c] || fmt(k.c)} copies of `}${k.t}. Your longest message alone had ${fmt(S.longest)}.` : `Your longest message had ${fmt(S.longest)} of them.`), S.work.words > S.words && small(`The answers came to ${fmt(S.work.words)} words. ${COUNTED}`)]; },
+    q() { const n = 13, cs = [C.ivory, C.ink, C.clay, C.oat, C.pine, C.kraft, C.fig, C.cactus].map((c) => (c === MINE.bold(1) ? C.navy : c)); return { spines: Array.from({ length: n }, (_, i) => ({ w: 0.6 + noise(i * 7 + 2) * 1.2, h: 0.62 + noise(i * 5 + 1) * 0.36, c: cs[(i * 3) % 8] })) }; },
+    art: A.books, book(q, b, x) { const n = q.spines.length, all = q.spines.reduce((t, z) => t + z.w, 0), w = Math.min(b.w, b.h * 1.5), u = (w - b.h * q.spines[n - 1].h * 0.11 - 5 * (n - 1)) / all; let p = b.cx - w / 2; for (let i = 0; i < n; i++) { p += q.spines[i].w * u + 5; if (x < p) return x > b.cx - w / 2 - 6 ? i : -1; } return -1; },
+    body() { const k = likeBooks(S.words); return [lead('You wrote'), one(`${fmt(S.words)} words`, `${fmt(S.words)} words`), tail(k.c ? `That is as long as ${k.c === 1 ? '' : `${COUNT[k.c] || fmt(k.c)} copies of `}${k.t}. Your longest message alone had ${fmt(S.longest)}.` : `Your longest message had ${fmt(S.longest)} of them.`), S.work.words > S.words && small(`The answers came to ${fmt(S.work.words)} words. ${COUNTED}`)]; },
     card: () => { const k = likeBooks(S.words); return { lead: 'I wrote', big: `${fmt(S.words)} words`, tail: k.c ? `as long as ${k.c === 1 ? '' : `${COUNT[k.c] || fmt(k.c)} copies of `}${k.t}` : 'to my agents' }; },
   },
   quirkChapter(0),
@@ -623,34 +650,33 @@ const CHAPTERS = [
     id: 'typos', icon: 'shuffle', touch: 'push', title: 'Words you scrambled', bg: MINE.bold(2), mood: { root: -3, level: 2 }, when: () => S.typos.total >= 15, q: () => ({ p: 0, on: 0, fixed: false }), art: (i, b, t, q) => A.knot(i, b, t, q.p),
     body(api, q) {
       const words = S.typos.top.map((x) => x[0]).filter((w) => w.length > 3).slice(0, 5);
-      q.word = one(longest(words)); q.word.classList.add('word'); q.tail = tail('You type fast. Sometimes the letters arrive in the wrong order.');
+      q.word = one([...words, ...words.map(scramble)]); q.word.classList.add('word'); q.tail = room(tail('You type fast. Sometimes the letters arrive in the wrong order.'), [`You scrambled ${s_(S.typos.total, 'common word')}. It knew what you meant every time you kept going.`]);
       const write = (w, good) => { const bad = scramble(w); q.word.setAttribute('aria-label', good ? w : bad); if (q.word.dataset.w !== w) { q.word.dataset.w = w; q.word.replaceChildren(...[...bad].map((c) => h('span', { 'aria-hidden': 'true' }, c))); } const ls = [...q.word.children], k = [...w].findIndex((c, i) => c !== bad[i]); ls.forEach((l) => (l.style.transform = '')); if (good && k >= 0) { const d = ls[k + 1].offsetLeft - ls[k].offsetLeft; ls[k].style.transform = `translateX(${ls[k + 1].offsetWidth}px)`; ls[k + 1].style.transform = `translateX(${-d}px)`; } };
       q.btn = h('button', { class: 'main', type: 'button', onclick: () => {
         if (!q.fixed) { q.fixed = true; write(words[q.on], true); Sound.land(); const p0 = q.p; api.run(900, (k) => (q.p = lerp(p0, (q.on + 1) / words.length, k))); q.tail.textContent = `You scrambled ${s_(S.typos.total, 'common word')}. It knew what you meant every time you kept going.`; say(q.btn, words.length > 1 ? 'shuffle' : 'check', words.length > 1 ? 'Another one' : 'Understood'); } else { q.on = (q.on + 1) % words.length; q.fixed = false; write(words[q.on], false); if (!q.on) q.p = 0; say(q.btn, 'eye', 'Read it like your agent'); }
       } }, icon('eye'), 'Read it like your agent');
-      q.init = () => write(words[0], false);
+      write(words[0], false);
       return [lead('You wrote'), q.word, q.tail, h('div', { class: 'act' }, q.btn)];
     },
-    begin: (api, q) => q.init(),
     card: () => ({ lead: 'I scrambled', big: `${fmt(S.typos.total)} words`, tail: `like “${scramble(S.typos.top[0][0])}”, and was understood anyway`, q: { p: 0.55 } }),
   },
   {
     id: 'talk', icon: 'quote', title: 'Things you said a lot', bg: C.kraft, mood: { root: 5, level: 2 }, when: () => S.phrases.length > 1, q: () => ({ on: 0, count: S.phrases[0][1], each: Math.max(1, Math.ceil(S.phrases[0][1] / 330)) }), art: A.tally,
     body(api, q) {
       const nice = { please: 'Very polite.', 'thank you': 'It can’t drink tea, but it noticed.', sorry: 'It never held it against you.', 'make sure': 'It made sure. Mostly.', properly: 'You have standards.', better: 'Good was never enough.', 'not working': 'And then, eventually, it was.', 'try again': 'And it did.', why: 'A fair question, every time.', wait: 'It was already halfway through.', 'are you sure': 'It was. Then it checked.', okay: 'The quiet sign of a good day.', perfect: 'The best word in the whole list.', quickly: 'As fast as it could.', actually: 'You changed your mind. That is allowed.', 'one more thing': 'There was always one more thing.', haha: 'At least one of you was having fun.', hello: 'Manners first.' };
-      q.say = one(longest(S.phrases.map((x) => x[0])) + 1, ''); q.tail = tail('');
+      q.say = one(S.phrases.map((x) => `“${x[0]}”`), ''); q.tail = room(tail(''), S.phrases.map(([w, n]) => `${s_(n, 'time')}. ${nice[w] || ''} Each mark is 10.`));
       const set = (i) => { const [w, n] = S.phrases[i]; q.on = i; q.count = n; q.each = Math.max(1, Math.ceil(n / 330)); q.say.textContent = `“${w}”`; q.tail.replaceChildren(b_(s_(n, 'time')), `. ${nice[w] || ''}${q.each > 1 ? ` Each mark is ${q.each}.` : ''}`); };
       set(0); return [lead('You said'), q.say, q.tail, h('div', { class: 'act' }, choices('Pick something you said', S.phrases.map((x) => x[0]), 0, set))];
     },
     card: (q) => ({ lead: `I said “${S.phrases[q?.on || 0][0]}”`, big: s_(S.phrases[q?.on || 0][1], 'time'), tail: 'and meant it' }),
   },
   {
-    id: 'clock', icon: 'clock', title: 'Your hour', bg: C.heather, mood: { root: 5, level: 1 }, q: () => ({ hour: S.clock.indexOf(Math.max(...S.clock)), dark: false }), art: A.clock,
+    id: 'clock', fit: true, icon: 'clock', title: 'Your hour', bg: C.heather, mood: { root: 5, level: 1 }, q: () => ({ hour: S.clock.indexOf(Math.max(...S.clock)), dark: false }), art: A.clock,
     over: (ctx, b, q, fg) => b.r > 100 && [0, 6, 12, 18].forEach((x) => { const a = -PI / 2 + (x / 24) * TAU + TAU / 48; label(ctx, hourName(x), b.cx + Math.cos(a) * b.r * 0.145, b.cy + Math.sin(a) * b.r * 0.145, Math.max(9, b.r * 0.055), fg); }),
     body(api, q) {
       const best = q.hour;
-      q.lead = lead('Your hour is'); q.say = one(5, hourName(best)); q.tail = tail('');
-      const set = (x) => { q.hour = x; const [c, d] = SKY(x); q.dark = !!d; api.bg(c, !!d, true); q.lead.textContent = x === best ? 'Your hour is' : 'At'; q.say.textContent = hourName(x); q.tail.textContent = S.clock[x] ? `${s_(S.clock[x], 'message')} between ${hourName(x)} and ${hourName(x + 1)}.${x === best ? ' More than any other hour.' : ''}` : 'Not one message. You were probably asleep.'; };
+      q.lead = lead('Your hour is'); q.say = one(S.clock.map((_, x) => hourName(x)), hourName(best)); const about = (x) => (S.clock[x] ? `${s_(S.clock[x], 'message')} between ${hourName(x)} and ${hourName(x + 1)}.${x === best ? ' More than any other hour.' : ''}` : 'Not one message. You were probably asleep.'); q.tail = room(tail(''), S.clock.map((_, x) => about(x)));
+      const set = (x) => { q.hour = x; const [c, d] = SKY(x); q.dark = !!d; api.bg(c, !!d, true); q.lead.textContent = x === best ? 'Your hour is' : 'At'; q.say.textContent = hourName(x); q.tail.textContent = about(x); };
       q.set = (x) => { set(x); q.r.value = x; }; q.r = slider('Pick an hour', 23, best, set, (x) => `${hourName(x)}, ${s_(S.clock[x], 'message')}`);
       return [q.lead, q.say, q.tail, h('div', { class: 'act' }, q.r, small('Drag through your day.'))];
     },
@@ -663,9 +689,9 @@ const CHAPTERS = [
     q() { const a = Object.entries(S.kinds).sort((x, y) => y[1] - x[1]).map(([k, v]) => ({ k, v, c: KIND_C[k] })); return { cols: share(a, STRIPS), on: 0 }; }, art: A.stacks,
     over: (ctx, b, q, fg) => q.cols.forEach((c, i) => { const w = b.w / q.cols.length; label(ctx, c.k === 'explore' ? 'find' : c.k, b.x + w * (i + 0.5), b.y + b.h - 10 * b.k, Math.min(15 * b.k, w * 0.27), fg); }),
     body(api, q) {
-      const t = q.cols.reduce((a, c) => a + c.v, 0); q.say = one(11, ''); q.tail = tail('');
-      const line = { design: 'Colours, spacing, and one more try.', fix: 'Somebody has to.', build: 'Things exist now that didn’t before.', write: 'Finding the words.', explore: 'Questions first.', ship: 'Out of the door.', plan: 'Thinking before doing.' };
-      const set = (i) => { const c = q.cols[i]; q.on = i; if (q.lead) q.lead.textContent = i ? 'Some of the time, you were' : 'Mostly, you were'; q.say.textContent = DOING[c.k]; q.tail.textContent = `${pct(c.v / t)} of the time. ${line[c.k]}`; }; q.set = set; set(0);
+      const t = q.cols.reduce((a, c) => a + c.v, 0); q.say = one(q.cols.map((c) => DOING[c.k]), '');
+      const line = { design: 'Colours, spacing, and one more try.', fix: 'Somebody has to.', build: 'Things exist now that didn’t before.', write: 'Finding the words.', explore: 'Questions first.', ship: 'Out of the door.', plan: 'Thinking before doing.' }, about = (c) => `${pct(c.v / t)} of the time. ${line[c.k]}`; q.tail = room(tail(''), q.cols.map(about));
+      const set = (i) => { const c = q.cols[i]; q.on = i; if (q.lead) q.lead.textContent = i ? 'Some of the time, you were' : 'Mostly, you were'; q.say.textContent = DOING[c.k]; q.tail.textContent = about(c); }; q.set = set; set(0);
       return [q.lead = lead('Mostly, you were'), q.say, q.tail, h('div', { class: 'act' }, q.pick = choices('Kinds of work', q.cols.map((c) => [icon(c.k), DOING[c.k]]), 0, set))];
     },
     drag(q, b, x) { const i = clamp(((x - b.x) / b.w) * q.cols.length, 0, q.cols.length - 1) | 0; if (i !== q.on) q.pick.children[i].click(); },
@@ -678,11 +704,11 @@ const CHAPTERS = [
       const a = S.agents.slice(0, 7), place = { 2: [[0.34, 0.5, 0.33], [0.79, 0.6, 0.2]], 3: [[0.34, 0.42, 0.32], [0.78, 0.36, 0.2], [0.68, 0.8, 0.16]] }[a.length] || [[0.36, 0.44, 0.28], [0.77, 0.27, 0.17], [0.78, 0.7, 0.15], [0.13, 0.86, 0.11], [0.45, 0.88, 0.1], [0.1, 0.12, 0.1], [0.58, 0.08, 0.08]];
       return { on: 0, crew: share(a.map((x, i) => ({ name: x.name, v: Math.sqrt(x.prompts), x: place[i][0], y: place[i][1], r: place[i][2], c: [C.ink, C.fig, C.sky, C.olive, C.plum, C.navy, C.kraft][i] })), STRIPS) };
     },
-    art: A.crew,
-    over: (ctx, b, q, fg) => q.crew.forEach((g) => label(ctx, g.name, b.x + g.x * b.w, b.y + g.y * b.h + g.r * Math.min(b.w, b.h * 1.15) + 11 * b.k, Math.max(11, b.r * 0.065), fg)),
+    art: (i, b, t, q) => A.crew(i, b, t, crewAt(q, b)),
+    over: (ctx, b, q, fg) => crewAt(q, b).crew.forEach((g) => label(ctx, g.name, b.x + g.x * b.w, b.y + g.y * b.h + g.r * Math.min(b.w, b.h * 1.15) + 11 * b.k, Math.max(11, b.r * 0.065), fg)),
     body(api, q) {
-      q.say = one(longest(S.agents.map((a) => a.name)), ''); q.tail = tail('');
-      const set = (i) => { const a = S.agents[i]; q.on = i; q.say.textContent = a.name; q.tail.textContent = `${s_(a.prompts, 'message')}, ${pct(a.prompts / S.prompts)} of them all, on ${s_(a.days, 'day')} between ${dayName(a.first)} and ${dayName(a.last)}.`; }; set(0);
+      const about = (a) => `${s_(a.prompts, 'message')}, ${pct(a.prompts / S.prompts)} of them all, on ${s_(a.days, 'day')} between ${dayName(a.first)} and ${dayName(a.last)}.`; q.say = one(S.agents.map((a) => a.name), ''); q.tail = room(tail(''), S.agents.map(about));
+      const set = (i) => { const a = S.agents[i]; q.on = i; q.say.textContent = a.name; q.tail.textContent = about(a); }; set(0);
       return [lead(`You worked with ${COUNT[S.agents.length] || S.agents.length} agents`), q.say, q.tail, h('div', { class: 'act' }, choices('Your agents', q.crew.map((x) => x.name), 0, set))];
     },
     card: () => ({ lead: 'My crew this year', big: S.agents[0].name, tail: `with ${list(S.agents.slice(1, 5).map((a) => a.name))}` }),
@@ -691,11 +717,11 @@ const CHAPTERS = [
     id: 'models', icon: 'cards', title: 'Your top models', bg: C.ivory, mood: { root: -5, level: 3 }, when: () => S.models.length > 0, q: () => ({ c: C.coral }), art: A.burst, poster: dealt, solo: true,
     body(api, q) {
       const n = S.models.length, word = n === 1 ? 'Your model' : `Your top ${COUNT[n] || n}`; let at = n - 1;
-      q.say = big(S.modelCount === 1 ? 'One model answered you' : `${S.modelCount > 8 ? S.modelCount : COUNT[S.modelCount][0].toUpperCase() + COUNT[S.modelCount].slice(1)} models answered you`); q.tail = tail(n === 1 ? 'Open the pack to meet it.' : `${word} ${n === 1 ? 'is' : 'are'} sealed inside.`);
+      q.say = big(S.modelCount === 1 ? 'One model answered you' : `${S.modelCount > 8 ? S.modelCount : COUNT[S.modelCount][0].toUpperCase() + COUNT[S.modelCount].slice(1)} models answered you`); q.tail = room(tail(n === 1 ? 'Open the pack to meet it.' : `${word} ${n === 1 ? 'is' : 'are'} sealed inside.`), ['Your number 5. Tap the card to turn it over.', 'Your top model. It gave 100% of all the replies.']);
       const cards = S.models.map((m, i) => { const c = h('button', { type: 'button', class: 'card' }, h('span', { class: 'face' }, cover(i + 1, SKIN[i]), h('span', { class: 'rank' }, `Number ${i + 1}`), h('strong', null, m.name)), h('span', { class: 'face rear' }, h('strong', null, m.name), ...[['Replies', fmt(m.replies)], ['Share of all replies', pct(m.share)], ['Days together', fmt(m.days)], ['First seen', dayName(m.first)], ['Busiest month', m.month ? MONTH[+m.month.slice(5) - 1] : '']].map(([k, v]) => h('span', { class: 'fact' }, h('span', null, k), h('b', null, v))))); c.style.setProperty('--c', rgb(SKIN[i][0])); c.style.setProperty('--n', String(m.name.length)); c.addEventListener('click', () => { c.classList.toggle('over'); Sound.count(0.4); }); return c; });
       const deck = h('div', { class: 'deck' }, cards); const pack = h('button', { type: 'button', class: 'pack', 'aria-label': 'Tear the pack open' }, h('span', { class: 'strip', 'aria-hidden': 'true' }), h('span', { class: 'sheet' }, cover(9, [C.clay, C.rust]), h('strong', null, word), h('span', null, S.label)));
       const place = () => cards.forEach((c, i) => { const d = at - i; c.classList.remove('over'); c.classList.toggle('done', d < 0); c.inert = d !== 0; c.style.zIndex = String(i + 1); c.style.setProperty('--d', String(Math.max(0, d))); });
-      const name = () => { q.say.textContent = S.models[at].name; q.tail.textContent = at ? `Your number ${at + 1}. Tap the card to turn it over.` : `Your top model. It gave ${pct(S.models[0].share)} of all the replies.`; };
+      const name = () => { api.head(q.say, S.models[at].name); q.tail.textContent = at ? `Your number ${at + 1}. Tap the card to turn it over.` : `Your top model. It gave ${pct(S.models[0].share)} of all the replies.`; };
       q.btn = h('button', { class: 'main', type: 'button', onclick: () => { if (!deck.classList.contains('out')) return open(); if (at === 0) { at = n - 1; } else at--; place(); name(); if (!at) { Sound.land(); } else { Sound.count(0.7); } say(q.btn, at ? 'cards' : 'again', at ? 'Next card' : 'See them again'); } }, icon('scissors'), 'Tear it open');
       const open = () => { if (deck.classList.contains('out')) return; Sound.tear(); pack.classList.add('torn'); deck.classList.add('out'); pack.inert = true; place(); name(); if (n === 1) q.btn.remove(); else say(q.btn, 'cards', 'Next card'); };
       pack.addEventListener('click', open); cards.forEach((c) => (c.inert = true)); place(); cards.forEach((c) => (c.inert = true));
@@ -706,28 +732,29 @@ const CHAPTERS = [
   {
     id: 'hands', icon: 'terminal', title: 'What they did for you', bg: MINE.pale(1), mood: { root: 0, level: 2 }, when: () => S.tools.length > 1, q: () => ({ p: 0, rows: S.tools.slice(0, 5).map(([k, v]) => ({ k, n: v, v: v / S.tools[0][1] })) }), art: A.rows,
     over: (ctx, b, q, fg) => q.rows.forEach((r, i) => { const rh = b.h / q.rows.length, y = b.y + rh * (i + 0.38), z = Math.min(19 * b.k, rh * 0.28), n = DID[r.k]; if (n) drawIcon(ctx, n, b.x, y - z * 0.06, z * 1.25, fg); label(ctx, r.k, b.x + (n ? z * 1.62 : 0), y, z, fg, 'left'); label(ctx, fmt(r.n * q.p), b.x + b.w, y, z, fg, 'right'); }),
-    body: () => { const w = S.work, x = [w.commits > 4 && `saved ${s_(w.commits, 'commit')}`, w.helpers > 4 && `called in ${s_(w.helpers, 'helper')}`, w.right > 2 && `told you that you were right ${s_(w.right, 'time')}`].filter(Boolean); return [lead('While you waited, they'), big(S.tools[0][0].toLowerCase()), tail(`${s_(S.tools[0][1], 'time')}. ${S.langs.length ? `Mostly in ${list(S.langs.slice(0, 3).map((l) => l[0]))}.` : ''}${x.length ? ` They also ${list(x)}.` : ''}`), COUNTED && small(COUNTED), h('ul', { class: 'hidden' }, S.tools.map(([k, v]) => h('li', null, `${k}: ${fmt(v)}`)))]; },
+    body: () => { const w = S.work, x = [w.commits > 4 && `saved ${s_(w.commits, 'commit')}`, w.helpers > 4 && `called in ${s_(w.helpers, 'helper')}`, w.right > 2 && `told you that you were right ${s_(w.right, 'time')}`].filter(Boolean); return [lead('While you waited, they'), one(S.tools[0][0].toLowerCase(), S.tools[0][0].toLowerCase()), tail(`${s_(S.tools[0][1], 'time')}. ${S.langs.length ? `Mostly in ${list(S.langs.slice(0, 3).map((l) => l[0]))}.` : ''}${x.length ? ` They also ${list(x)}.` : ''}`), COUNTED && small(COUNTED), h('ul', { class: 'hidden' }, S.tools.map(([k, v]) => h('li', null, `${k}: ${fmt(v)}`)))]; },
     begin: (api, q) => api.run(1500, (k) => (q.p = k)),
     card: () => ({ lead: 'While I waited, they', big: S.tools[0][0].toLowerCase(), tail: s_(S.tools[0][1], 'time'), q: { p: 1 } }),
   },
   {
     id: 'peak', icon: 'trophy', title: 'Your biggest day', bg: MINE.bold(3), mood: { root: 2, level: 3 }, when: () => S.best.day >= 0, q: () => ({ p: 0, hours: S.best.hours }), art: A.skyline,
     over: (ctx, b, q, fg) => [0, 6, 12, 18].forEach((x) => label(ctx, hourName(x), b.x + (b.w / 24) * x, b.y + b.h - 9 * b.k, 12 * b.k, fg, 'left')),
-    body: () => { const h2 = S.best.hours.indexOf(Math.max(...S.best.hours)), on = S.best.hours.filter(Boolean).length; return [lead('Your biggest day was'), one(dayName(S.best.day).length, dayName(S.best.day)), tail(`${s_(S.best.prompts, 'message')} across ${s_(on, 'different hour')}${S.best.prompts >= perDay * 2 ? `, ${fmt(S.best.prompts / perDay)} times a normal day` : ''}. The tallest tower is ${hourName(h2)}.`)]; },
+    body: () => { const h2 = S.best.hours.indexOf(Math.max(...S.best.hours)), on = S.best.hours.filter(Boolean).length; return [lead('Your biggest day was'), one(dayName(S.best.day), dayName(S.best.day)), tail(`${s_(S.best.prompts, 'message')} across ${s_(on, 'different hour')}${S.best.prompts >= perDay * 2 ? `, ${fmt(S.best.prompts / perDay)} times a normal day` : ''}. The tallest tower is ${hourName(h2)}.`)]; },
     begin: (api, q) => api.run(2200, (k) => (q.p = k), 40),
     card: () => ({ lead: 'My biggest day', big: dayName(S.best.day), tail: s_(S.best.prompts, 'message'), q: { p: 1 } }),
   },
   {
-    id: 'travel', icon: 'again', title: 'Time machine', bg: C.ink, dark: true, mood: { root: -3, level: 3 }, when: () => S.months.filter((m) => m.prompts).length > 2, q: () => ({ jump: 0 }), art: A.warp,
+    id: 'travel', icon: 'again', title: 'Time machine', bg: C.ink, dark: true, mood: { root: -3, level: 3 }, when: () => S.months.filter((m) => m.prompts).length > 2, q: () => ({ jump: 0, month: null }), art: A.month,
+    over: (ctx, b, q, fg) => { if (q.month) return; const z = Math.min(b.w * 0.26, b.h * 0.3); ctx.font = `600 ${z}px "Wrapped Serif",Georgia,serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = fg; ctx.fillText(q.year || '', b.cx, b.cy); },
     body(api, q) {
-      const stops = [...(S.before || []).map((y) => ({ t: String(y.year), n: y.prompts, d: y.days, kind: y.kind, who: y.agent })), ...S.months.filter((m) => m.prompts).map((m) => ({ t: MONTH[+m.key.slice(5) - 1], n: m.prompts, d: m.days, kind: m.kind, who: m.model || m.agent, best: m.best }))];
-      q.say = one(9, ''); q.tail = tail('');
-      const set = (i) => { const m = stops[i], j = q.jump; Sound.turn(); api.run(700, (k) => (q.jump = j + k)); q.say.textContent = m.t; q.tail.textContent = `${s_(m.n, 'message')} on ${s_(m.d, 'day')}${m.kind ? `, mostly ${DOING[m.kind]}` : ''}${m.who ? ` with ${m.who}` : ''}.${m.best ? ` The busiest was ${dayName(m.best[0])}.` : ''}`; };
+      const stops = [...(S.before || []).map((y) => ({ t: String(y.year), n: y.prompts, d: y.days, kind: y.kind, who: y.agent })), ...S.months.filter((m) => m.prompts).map((m) => ({ t: MONTH[+m.key.slice(5) - 1], n: m.prompts, d: m.days, kind: m.kind, who: m.model || m.agent, best: m.best, month: monthOf(m.key) }))], about = (m) => `${s_(m.n, 'message')} on ${s_(m.d, 'day')}${m.kind ? `, mostly ${DOING[m.kind]}` : ''}${m.who ? ` with ${m.who}` : ''}.${m.best ? ` The busiest was ${dayName(m.best[0])}.` : ''}`;
+      q.say = one(stops.map((m) => m.t), ''); q.tail = room(tail(''), stops.map(about));
+      const set = (i) => { const m = stops[i], j = q.jump; Sound.turn(); api.run(700, (k) => (q.jump = j + k)); q.month = m.month; q.year = fmt(m.n); q.say.textContent = m.t; q.tail.textContent = about(m); };
       const start = (S.before || []).length; q.go = () => set(start);
       const m = stops[start]; q.say.textContent = m.t; return [lead('Step into the time machine'), q.say, q.tail, h('div', { class: 'act' }, choices('Where to', stops.map((x) => x.t), start, set))];
     },
     begin: (api, q) => q.go(),
-    card: () => { const m = [...S.months].sort((a, b) => b.prompts - a.prompts)[0]; return { lead: 'My busiest month', big: MONTH[+m.key.slice(5) - 1], tail: `${s_(m.prompts, 'message')} on ${s_(m.days, 'day')}` }; },
+    card: () => { const m = [...S.months].sort((a, b) => b.prompts - a.prompts)[0]; return { lead: 'My busiest month', big: MONTH[+m.key.slice(5) - 1], tail: `${s_(m.prompts, 'message')} on ${s_(m.days, 'day')}`, q: { month: monthOf(m.key) } }; },
   },
   {
     id: 'bond', icon: 'heart', title: 'You and your agents', bg: C.oat, mood: { root: 2, level: 2 }, q: () => ({ p: 0, close: S.bond.close }), art: A.rings,
@@ -735,7 +762,7 @@ const CHAPTERS = [
     card: () => ({ lead: 'My agents and I are', big: S.bond.name.toLowerCase(), tail: 'according to the numbers', q: { p: 1 } }),
   },
   {
-    id: 'you', icon: 'person', touch: 'string', title: 'Who you are', bg: MINE.deep, dark: true, mood: { root: 5, level: 3 }, q: () => ({ p: 0, lines: engraving(S.persona.picture, S.persona.sky) }), art: A.engrave,
+    id: 'you', fit: true, icon: 'person', touch: 'string', title: 'Who you are', bg: MINE.deep, dark: true, mood: { root: 5, level: 3 }, q: () => ({ p: 0, lines: engraving(S.persona.picture, S.persona.sky) }), art: A.engrave,
     body: () => { const best = S.clock.indexOf(Math.max(...S.clock)), t = Object.values(S.kinds).reduce((a, x) => a + x, 0) || 1; return [lead('All of that makes you'), big(S.persona.name), tail(`${S.persona.line}${S.persona.second ? ` You also have ${S.persona.second}.` : ''}`), small(`Because your hour is ${hourName(best)}, and ${pct((S.kinds[S.persona.kind] || 0) / t)} of your work was ${DOING[S.persona.kind]}.${S.questions / S.prompts > 0.2 ? ` You asked ${s_(S.questions, 'question')}.` : ''}`)]; },
     begin: (api, q) => api.run(2600, (k) => (q.p = k), 60).then((d) => { if (d) { Sound.land(); } }),
     card: () => ({ lead: 'I am', big: S.persona.name, tail: S.persona.line, q: { p: 1 } }),
@@ -768,14 +795,14 @@ const Film = (() => {
   const FW = 1080, FH = 1920, FPS = 30, BEAT = 60 / 92, RATE = 48000;
   // Which chapters, and for how many beats. Words stay clear of the buttons that TikTok and Instagram put on top.
   const CUT = [['open', 4], ['count', 5], ['guess', 5], ['year', 6], ['words', 5], ['only1', 5], ['clock', 4], ['crew', 5], ['models', 7], ['only2', 5], ['bond', 5], ['you', 7], ['card', 7]];
-  const PIC = { x: 100, y: 250, w: 880, h: 800, cx: 540, cy: 650, r: 400, k: 2.3, W: FW, H: FH }, COUNTS = new Set(['count', 'guess', 'year', 'words']);
+  const COUNTS = new Set(['count', 'guess', 'year', 'words']);
 
-  function board() {
+  function board(x) {
     let start = 0;
     return CUT.map(([id, beats]) => {
       const ch = CHAPTERS.find((c) => c.id === id); if (!ch) return null;
       const q = ch.q ? ch.q() : {}, c = id === 'open' ? { lead: 'Agents Wrapped', big: S.name ? `${S.name}’s ${PERIOD}` : `My ${PERIOD}`, tail: `with ${S.agents.length > 1 ? s_(S.agents.length, 'agent') : S.agents[0]?.name || 'Claude'}` } : id === 'card' ? null : ch.card(q), [bg, dark] = tone(ch, q);
-      const s = { id, ch, c, bg, ink: dark ? C.ivory : C.ink, start, len: beats * BEAT, base: { ...q, ...c?.q } }; start += s.len; return s;
+      const s = { id, ch, c, bg, ink: dark ? C.ivory : C.ink, start, len: beats * BEAT, base: { ...q, ...c?.q } }; if (c) { s.set = setWords(x, c, 100, 1560, 860); s.pic = fill(ch, above(s.set, 100, 225), { ...q, ...c.q }); } start += s.len; return s;
     }).filter(Boolean);
   }
   /** How a chapter stands `u` seconds after it began. */
@@ -787,7 +814,7 @@ const Film = (() => {
     if (s.id === 'open') st.pull = ease(clamp((u - s.len + 0.75) / 0.7));
     return { st, k };
   }
-  const strips = (s, u) => { const { st } = at_(s, u); return (i) => s.ch.art(i, PIC, s.start + u, st); };
+  const strips = (s, u) => { const { st } = at_(s, u); return (i) => s.ch.art(i, s.pic, s.start + u, st); };
 
   function draw(x, scenes, t, last) {
     const n = scenes.findLastIndex((s) => t >= s.start), s = scenes[n], u = t - s.start, was = scenes[n - 1], k = was ? clamp(u / 1.15) : 1;
@@ -795,12 +822,12 @@ const Film = (() => {
     if (k < 1) { if (u < 0.2) words(x, was, was.len, 1 - u / 0.2); x.fillStyle = rgb(s.bg); const p = pour({ x: 540, y: n % 2 ? 1180 : 760, seed: n * 2.7 }, k, FW, FH); if (s.c) x.fill(p); else { paint(x, strips(was, was.len), 2); x.save(); x.clip(p); x.drawImage(last, 0, 0); x.restore(); return; } }
     if (!s.c) { x.drawImage(last, 0, 0); return; }
     const to = strips(s, u), from = k < 1 || u < 1.8 ? was && strips(was, was.len) : null;
-    paint(x, (i) => (from ? carry(from(i), to(i), i, u, t, PIC.cx, 900) : to(i)), 2);
-    const { st } = at_(s, u), a = clamp((u - 0.8) / 0.35); if (a) { x.globalAlpha = a; s.ch.over?.(x, PIC, st, rgb(s.ink)); s.ch.poster?.(x, PIC, clamp((u - 0.7) / (s.len - 2.2))); x.globalAlpha = 1; }
+    paint(x, (i) => (from ? carry(from(i), to(i), i, u, t, 540, 900) : to(i)), 2);
+    const { st } = at_(s, u), a = clamp((u - 0.8) / 0.35); if (a) { x.globalAlpha = a; s.ch.over?.(x, s.pic, st, rgb(s.ink)); s.ch.poster?.(x, s.pic, clamp((u - 0.7) / (s.len - 2.2))); x.globalAlpha = 1; }
     words(x, s, u, 1);
   }
   function words(x, s, u, o) {
-    if (!s.c) return; const { k } = at_(s, u); s.set ||= setWords(x, s.c, 100, 1200, 840); x.fillStyle = rgb(s.ink); x.textBaseline = 'alphabetic'; x.textAlign = 'left';
+    if (!s.c) return; const { k } = at_(s, u); x.fillStyle = rgb(s.ink); x.textBaseline = 'alphabetic'; x.textAlign = 'left';
     s.set.forEach((l, i) => { const e = s.id === 'open' ? 1 : out((u - 0.45 - i * 0.1) / 0.55); if (e <= 0) return; x.globalAlpha = e * o; x.font = l.font; x.fillText(l.big && COUNTS.has(s.id) ? l.text.replace(/[\d,]+/, (n) => fmt(+n.replace(/,/g, '') * k)) : l.text, l.x, l.y + (1 - e) * 46); });
     x.globalAlpha = 0.75 * o; x.font = '500 30px "Wrapped Sans",sans-serif'; x.fillText(S.name ? `${S.name}’s ${PERIOD}` : `My ${PERIOD}`, 100, 170); x.textAlign = 'right'; x.fillText('Agents Wrapped', 980, 170); x.textAlign = 'left'; x.globalAlpha = 1;
   }
@@ -848,7 +875,7 @@ const Film = (() => {
     /** Makes the whole video. `on` hears how far it is, from 0 to 1. Returns the file and whether it has music. */
     async make(on = () => {}) {
       await this.ready();
-      const scenes = board(), seconds = scenes.at(-1).start + scenes.at(-1).len, frames = Math.round(seconds * FPS), cv = h('canvas', { width: FW, height: FH }), x = cv.getContext('2d', { alpha: false }), last = h('canvas', { width: FW, height: FH }); api.finalCard(last, [0, C.ink, C.ivory]);
+      const x0 = h('canvas').getContext('2d'), scenes = board(x0), seconds = scenes.at(-1).start + scenes.at(-1).len, frames = Math.round(seconds * FPS), cv = h('canvas', { width: FW, height: FH }), x = cv.getContext('2d', { alpha: false }), last = h('canvas', { width: FW, height: FH }); api.finalCard(last, [0, C.ink, C.ivory]);
       const music = await sound(scenes, seconds), samples = []; let config, bad; const e = new VideoEncoder({ output: (c, m) => { config ||= m?.decoderConfig; samples.push(sample(c, c.type === 'key')); }, error: (b) => (bad = b) }); e.configure(this.how);
       for (let i = 0; i < frames && !bad; i++) { draw(x, scenes, i / FPS, last); const f = new VideoFrame(cv, { timestamp: Math.round((i / FPS) * 1e6), duration: Math.round(1e6 / FPS) }); e.encode(f, { keyFrame: i % (FPS * 2) === 0 }); f.close(); on(i / frames); do await rest(); while (e.encodeQueueSize > 6 && !bad); }
       if (!bad) await e.flush(); if (bad) throw bad; e.close();
@@ -866,10 +893,27 @@ const $ = (id) => document.getElementById(id), still = matchMedia('(prefers-redu
 const art = $('art'), ctx = art.getContext('2d'), stage = $('stage'), phone = $('phone');
 let W = 0, H = 0, VW = 0, VH = 0, FX = 0, FY = 0, zoom = 1, framed = false, sharp = 2, at = 0, q = {}, box, turn = 0, started = false, before = null, changed = 0, bgNow = C.ivory.slice(), bgTo = C.ivory, floods = [], hand = null, tasks = new Set(), clock0 = performance.now();
 
-/** The artwork sits on top and the words below it. */
+/** How wide some words are, and how big they can be. */
+const ruler = h('span', { class: 'big one ruler', 'aria-hidden': 'true' }), wide = (t) => { ruler.textContent = t; return ruler.getBoundingClientRect().width / zoom / 100; };
+/** The biggest size for a headline: on one line if that stays big, or else on two. */
+function headSize(e, texts, max = Infinity) {
+  const room_ = W - clamp(W * 0.05, 16, 40) * 2 - 2, top = Math.min(W * 0.29, H * 0.15), top2 = Math.min(W * 0.17, H * 0.092), many = texts.length > 40 ? [...texts].sort((x, y) => y.length - x.length).slice(0, 40) : texts; let z = Infinity;
+  for (const t of many) {
+    const one_ = room_ / wide(t); if (e.can || one_ >= W * 0.128 || !t.includes(' ')) { z = Math.min(z, one_, e.lines ? top * 0.74 : top, max); continue; }
+    const w = t.split(' '); let best = 0; for (let i = 1; i < w.length; i++) best = Math.max(best, room_ / Math.max(wide(w.slice(0, i).join(' ')), wide(w.slice(i).join(' ')))); z = Math.min(z, best, top2, max / 2);
+  }
+  return z * 0.985;
+}
+/** Words take the space they need above the buttons, and the picture gets everything that is left. */
 function place(ch) {
-  const x = clamp(W * 0.05, 16, 40), y = 64, w = W - x * 2, h_ = (H - 64 - 84) * (ch.tiny ? 0.16 : H < 680 ? 0.4 : 0.5);
-  return { x, y, w, h: h_, k: 1, cx: x + w / 2, cy: y + h_ / 2, r: Math.min(w, h_) / 2, W, H };
+  const x = clamp(W * 0.05, 16, 40), w = W - x * 2, words = stage.querySelector('.words'); let y = 62, end = H * 0.5;
+  if (words) {
+    words.append(ruler); words.style.height = ''; const head = words.querySelector('.big'), most = (H - 148) * (ch.tiny ? 0.86 : H < 620 ? 0.64 : 0.6);
+    for (const e of words.querySelectorAll('.tail')) if (e.can) { e.style.minHeight = ''; const was = [...e.childNodes], l = [...e.can].sort((a, b) => b.length - a.length).slice(0, 4); let tall = e.offsetHeight; for (const t of l) { e.textContent = t; tall = Math.max(tall, e.offsetHeight); } e.replaceChildren(...was); e.style.minHeight = tall + 'px'; }
+    if (head) { head.style.minHeight = ''; let z = headSize(head, head.can || [head.first ||= head.textContent]); head.style.fontSize = z + 'px'; for (let i = 0; i < 8 && words.scrollHeight > most && z > 30; i++) head.style.fontSize = (z *= 0.93) + 'px'; head.slot = Math.ceil(head.getBoundingClientRect().height / zoom); head.style.minHeight = head.slot + 'px'; if (head.now) api.head(head, head.now); }
+    const tall = Math.min(words.scrollHeight, most); words.style.height = tall + 'px'; end = 64 + words.offsetTop - clamp(H * 0.018, 8, 20); ruler.remove();
+  }
+  const h_ = end - y; return fill(ch, { x, y, w, h: h_, k: 1, cx: x + w / 2, cy: y + h_ / 2, r: Math.min(w, h_) / 2, W, H }, { ...q, ...(ch.fit && ch.card(q)?.q) });
 }
 /** The story is always a tall 9:16 picture. On a phone it fills the screen, and anywhere wider it sits in the middle. */
 function size() {
@@ -877,7 +921,7 @@ function size() {
   H = VH - gap * 2; W = framed ? Math.round((H * 9) / 16) : VW; zoom = framed && H < 568 ? H / 568 : 1; FX = (VW - W) / 2; FY = (VH - H) / 2; W /= zoom; H /= zoom;
   const px = phone.style; px.width = W + 'px'; px.height = H + 'px'; px.transform = `translate(${FX}px,${FY}px) scale(${zoom})`; document.body.classList.toggle('framed', framed);
   art.width = Math.round(VW * d); art.height = Math.round(VH * d); ctx.setTransform(d, 0, 0, d, 0, 0);
-  box = place(CHAPTERS[at]); const s = document.documentElement.style; s.setProperty('--fw', W * zoom + 'px'); s.setProperty('--fh', H * zoom + 'px');
+  const s = document.documentElement.style; s.setProperty('--fw', W * zoom + 'px'); s.setProperty('--fh', H * zoom + 'px'); box = place(CHAPTERS[at]);
   for (const [k, v] of [['ax', box.x], ['ay', box.y], ['aw', box.w], ['ah', box.h], ['ar', box.r]]) s.setProperty('--' + k, v + 'px');
 }
 /** A few big sheets of paper under the story, almost the same colour as it. They never move. */
@@ -927,11 +971,13 @@ const api = {
     if (still || soft || !started) { if (soft) floods.length = 0; return; }
     const [x, y] = hand || [VW / 2, FY + (box.y + box.h) * zoom]; floods.push({ c, dark, was, x, y, t0: ms, seed: noise(turn) * 9 }); if (floods.length > 4) { bgNow = floods[0].c.slice(); floods.shift(); }
   },
+  /** Puts a new headline in the same place, as big as that place allows. */
+  head(e, text) { const loose = !ruler.isConnected; if (loose) stage.firstElementChild.append(ruler); e.now = text; e.textContent = text; e.style.fontSize = headSize(e, [text], e.slot * 0.96) + 'px'; if (loose) ruler.remove(); },
   start() { started = true; Sound.start(); document.body.classList.add('going'); go(1); },
   save: (canvas, name) => canvas.toBlob((blob) => hand_(blob, `${name}.png`), 'image/png'),
   finalCard(cv, [, bg, ink]) {
     const x = cv.getContext('2d'), M = 84, dark = ink === C.ivory; x.fillStyle = rgb(bg); x.fillRect(0, 0, 1080, 1920);
-    const b = { x: 0, y: 130, w: 1080, h: 900, cx: 540, cy: 612, r: 455, W: 1080, H: 1920 }; paint(x, (i) => A.spark(i, b, 0, { still: true, colour: BOLD.includes(bg) ? (i % 7 < 2 ? C.ivory : C.ink) : undefined }), 2);
+    const b = fill({ fit: true, art: (i, u) => A.spark(i, u, 0, { still: true }) }, { x: M, y: 170, w: 1080 - M * 2, h: 900, W: 1080, H: 1920 }, {}); paint(x, (i) => A.spark(i, b, 0, { still: true, colour: BOLD.includes(bg) ? (i % 7 < 2 ? C.ivory : C.ink) : undefined }), 2);
     const write = (t, px, py, sz, f = 'Serif', w = 600, o = 1, al = 'left') => { x.globalAlpha = o; x.font = `${w} ${sz}px "Wrapped ${f}",Georgia,serif`; x.textAlign = al; x.textBaseline = 'alphabetic'; x.fillStyle = rgb(ink); x.fillText(t, px, py); x.globalAlpha = 1; return x.measureText(t).width; };
     write(S.name ? `${S.name}’s ${PERIOD}` : `My ${PERIOD}`, M, 118, 46); write('Agents Wrapped', 1080 - M, 118, 34, 'Sans', 500, 0.8, 'right');
     let z = 132; do { x.font = `600 ${z}px "Wrapped Serif"`; z -= 4; } while (x.measureText(S.persona.name).width > 1080 - M * 2 && z > 60); write(S.persona.name, M, 1210, z + 4);
@@ -947,19 +993,22 @@ async function hand_(blob, name) {
   const url = URL.createObjectURL(blob), a = h('a', { href: url, download: name }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000); tell('Saved to your downloads');
 }
 /** Lays out a few words, a headline and a few more words for a picture. Returns each line with its place. */
-function setWords(x, c, M, y, wide) {
+function setWords(x, c, M, end, wide) {
   const wrap = (t, font) => { x.font = font; const o = ['']; for (const w of t.split(' ')) { const l = o.at(-1), n = l ? l + ' ' + w : w; if (l && x.measureText(n).width > wide) o.push(w); else o[o.length - 1] = n; } return o; }, sans = (z) => `500 ${z}px "Wrapped Sans",sans-serif`, lines = [];
-  for (const text of wrap(c.lead, sans(46))) { lines.push({ text, x: M, y, font: sans(46) }); y += 58; }
-  let z = 176, ls; const serif = () => `600 ${z}px "Wrapped Serif",Georgia,serif`; do { z -= 6; ls = wrap(c.big, serif()); } while (z > 84 && (ls.length > 2 || ls.some((l) => x.measureText(l).width > wide)));
-  if (ls.length > 1) { const two = [z, ls]; while (z > 118 && ls.length > 1) { z -= 4; ls = wrap(c.big, serif()); } if (ls.length > 1) [z, ls] = two; } // one line is nicer, if it stays big
-  y += z * 0.72; for (const text of ls) { lines.push({ text, x: M, y, font: serif(), big: true }); y += z * 0.98; } y -= z * 0.4;
-  for (const text of wrap(c.tail, sans(44))) { lines.push({ text, x: M, y, font: sans(44) }); y += 58; } return lines;
+  let y = 0, z = 250, ls; for (const text of wrap(c.lead, sans(46))) { lines.push({ text, x: M, y, font: sans(46) }); y += 58; }
+  const serif = () => `600 ${z}px "Wrapped Serif",Georgia,serif`, over = (n) => ls.length > n || ls.some((l) => x.measureText(l).width > wide);
+  do { z -= 3; ls = wrap(c.big, serif()); } while (z > 118 && over(1)); if (over(1)) { z = 172; do { z -= 3; ls = wrap(c.big, serif()); } while (z > 84 && over(2)); } // one line is nicer, if it stays big
+  y += z * 0.72; for (const text of ls) { lines.push({ text, x: M, y, font: serif(), big: true }); y += z * 0.98; } y -= z * 0.98 - 46 - z * 0.24;
+  for (const text of wrap(c.tail, sans(44))) { y += 22; lines.push({ text, x: M, y, font: sans(44) }); y += 36; }
+  const down = end - lines.at(-1).y; for (const l of lines) l.y += down; return lines;
 }
+/** The space above those words, for the artwork. */
+const above = (lines, M, top) => { const h_ = lines[0].y - 100 - top, w = 1080 - M * 2; return { x: M, y: top, w, h: h_, cx: 540, cy: top + h_ / 2, r: Math.min(w, h_) / 2, k: 2.3, W: 1080, H: 1920 }; };
 /** One chapter as a picture to share. */
 function picture(ch, q, bg, dark) {
-  const c = ch.card(q), cv = h('canvas', { width: 1080, height: 1920 }), x = cv.getContext('2d'), ink = rgb(dark ? C.ivory : C.ink), M = 84, b = { x: M, y: 170, w: 912, h: 880, cx: 540, cy: 610, r: 440, k: 2.3, W: 1080, H: 1920 }, st = { ...q, ...('p' in q && { p: 1 }), ...c.q };
+  const c = ch.card(q), cv = h('canvas', { width: 1080, height: 1920 }), x = cv.getContext('2d'), ink = rgb(dark ? C.ivory : C.ink), M = 84, lines = setWords(x, c, M, 1735, 912), st = { ...q, ...('p' in q && { p: 1 }), ...c.q }, b = fill(ch, above(lines, M, 110), st);
   x.fillStyle = rgb(bg); x.fillRect(0, 0, 1080, 1920); paint(x, (i) => ch.art(i, b, 4, st), 2); ch.over?.(x, b, st, ink); ch.poster?.(x, b, 1);
-  x.fillStyle = ink; x.textAlign = 'left'; x.textBaseline = 'alphabetic'; for (const l of setWords(x, c, M, 1240, 912)) { x.font = l.font; x.fillText(l.text, l.x, l.y); }
+  x.fillStyle = ink; x.textAlign = 'left'; x.textBaseline = 'alphabetic'; for (const l of lines) { x.font = l.font; x.fillText(l.text, l.x, l.y); }
   x.globalAlpha = 0.75; x.font = '500 28px "Wrapped Sans",sans-serif'; x.fillText(S.name ? `${S.name}’s ${PERIOD}` : `My ${PERIOD}`, M, 1850); x.textAlign = 'right'; x.fillText('Agents Wrapped', 1080 - M, 1850); return cv;
 }
 const saveChapter = () => { const ch = CHAPTERS[at]; api.save(picture(ch, q, bgTo, document.body.classList.contains('dark')), `agents-wrapped-${FILE}-${ch.id}`); };
@@ -975,8 +1024,8 @@ let telling; const tell = (t) => { $('say').replaceChildren(icon('check'), t); $
 
 function show(n, first = false) {
   const ms = performance.now() - clock0; if (!first) before = Array.from({ length: STRIPS }, (_, i) => (still ? CHAPTERS[at].art(i, box, 4, q) : strip(i, ms / 1000)));
-  for (const j of tasks) j.done(false); tasks.clear(); at = n; changed = ms; const ch = CHAPTERS[at], id = ++turn; q = ch.q ? ch.q() : {}; box = place(ch); size(); api.bg(ch.bg, ch.dark); Sound.mood(ch.mood || {});
-  const words = h('section', { class: `words is-${ch.id}${ch.tiny ? ' tiny' : ''}`, 'aria-label': ch.title }, ch.body(api, q)); [...words.children].forEach((e, i) => e.style.setProperty('--i', String(i))); stage.replaceChildren(words);
+  for (const j of tasks) j.done(false); tasks.clear(); at = n; changed = ms; const ch = CHAPTERS[at], id = ++turn; q = ch.q ? ch.q() : {}; Sound.mood(ch.mood || {});
+  const words = h('section', { class: `words is-${ch.id}${ch.tiny ? ' tiny' : ''}`, 'aria-label': ch.title }, ch.body(api, q)); [...words.children].forEach((e, i) => e.style.setProperty('--i', String(i))); stage.replaceChildren(words); size(); api.bg(ch.bg, ch.dark);
   $('back').disabled = at === 0; $('next').firstElementChild.textContent = ch.last ? 'Play again' : 'Next'; $('next').classList.toggle('last', !!ch.last); setTimeout(() => words.classList.toggle('scrolls', words.scrollHeight > words.clientHeight + 3), still ? 0 : 1300); $('keep').hidden = !ch.card || !ch.card(q); [...$('track').children].forEach((e, i) => e.classList.toggle('on', i <= at));
   stage.classList.toggle('grab', !!ch.drag); if (!first) { Sound.turn(); stage.focus({ preventScroll: true }); } hand = null;
   if (ch.begin) setTimeout(() => id === turn && ch.begin(api, q), still ? 0 : 60);
@@ -1021,7 +1070,7 @@ stage.addEventListener('pointermove', (e) => { if (held?.art && e.pointerId === 
 stage.addEventListener('pointerup', (e) => { if (held?.art) CHAPTERS[at].drop?.(q); if (held && !held.art && held.touch) { const dy = e.clientY - held.y, dx = e.clientX - held.x, el = e.target.closest?.('.words'), scrolls = el && el.scrollHeight > el.clientHeight + 4; if (Math.abs(dx) > 56 && Math.abs(dx) > Math.abs(dy)) go(dx < 0 ? 1 : -1); else if (!scrolls && Math.abs(dy) > 56) go(dy < 0 ? 1 : -1); } held = null; });
 stage.addEventListener('pointercancel', () => { if (held?.art) CHAPTERS[at].drop?.(q); held = null; });
 
-addEventListener('resize', size);
+document.fonts?.ready.then(size); addEventListener('resize', size);
 $('track').append(...CHAPTERS.map(() => h('i')));
 document.fonts.ready.then(() => { size(); const n = CHAPTERS.findIndex((c) => '#' + c.id === location.hash); if (n > 0) { started = true; document.body.classList.add('going'); } show(Math.max(0, n), true); requestAnimationFrame((t) => { clock0 = t; changed = 0; frame(t); }); });
 </script>

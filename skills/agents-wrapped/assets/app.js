@@ -3,10 +3,27 @@ const $ = (id) => document.getElementById(id), still = matchMedia('(prefers-redu
 const art = $('art'), ctx = art.getContext('2d'), stage = $('stage'), phone = $('phone');
 let W = 0, H = 0, VW = 0, VH = 0, FX = 0, FY = 0, zoom = 1, framed = false, sharp = 2, at = 0, q = {}, box, turn = 0, started = false, before = null, changed = 0, bgNow = C.ivory.slice(), bgTo = C.ivory, floods = [], hand = null, tasks = new Set(), clock0 = performance.now();
 
-/** The artwork sits on top and the words below it. */
+/** How wide some words are, and how big they can be. */
+const ruler = h('span', { class: 'big one ruler', 'aria-hidden': 'true' }), wide = (t) => { ruler.textContent = t; return ruler.getBoundingClientRect().width / zoom / 100; };
+/** The biggest size for a headline: on one line if that stays big, or else on two. */
+function headSize(e, texts, max = Infinity) {
+  const room_ = W - clamp(W * 0.05, 16, 40) * 2 - 2, top = Math.min(W * 0.29, H * 0.15), top2 = Math.min(W * 0.17, H * 0.092), many = texts.length > 40 ? [...texts].sort((x, y) => y.length - x.length).slice(0, 40) : texts; let z = Infinity;
+  for (const t of many) {
+    const one_ = room_ / wide(t); if (e.can || one_ >= W * 0.128 || !t.includes(' ')) { z = Math.min(z, one_, e.lines ? top * 0.74 : top, max); continue; }
+    const w = t.split(' '); let best = 0; for (let i = 1; i < w.length; i++) best = Math.max(best, room_ / Math.max(wide(w.slice(0, i).join(' ')), wide(w.slice(i).join(' ')))); z = Math.min(z, best, top2, max / 2);
+  }
+  return z * 0.985;
+}
+/** Words take the space they need above the buttons, and the picture gets everything that is left. */
 function place(ch) {
-  const x = clamp(W * 0.05, 16, 40), y = 64, w = W - x * 2, h_ = (H - 64 - 84) * (ch.tiny ? 0.16 : H < 680 ? 0.4 : 0.5);
-  return { x, y, w, h: h_, k: 1, cx: x + w / 2, cy: y + h_ / 2, r: Math.min(w, h_) / 2, W, H };
+  const x = clamp(W * 0.05, 16, 40), w = W - x * 2, words = stage.querySelector('.words'); let y = 62, end = H * 0.5;
+  if (words) {
+    words.append(ruler); words.style.height = ''; const head = words.querySelector('.big'), most = (H - 148) * (ch.tiny ? 0.86 : H < 620 ? 0.64 : 0.6);
+    for (const e of words.querySelectorAll('.tail')) if (e.can) { e.style.minHeight = ''; const was = [...e.childNodes], l = [...e.can].sort((a, b) => b.length - a.length).slice(0, 4); let tall = e.offsetHeight; for (const t of l) { e.textContent = t; tall = Math.max(tall, e.offsetHeight); } e.replaceChildren(...was); e.style.minHeight = tall + 'px'; }
+    if (head) { head.style.minHeight = ''; let z = headSize(head, head.can || [head.first ||= head.textContent]); head.style.fontSize = z + 'px'; for (let i = 0; i < 8 && words.scrollHeight > most && z > 30; i++) head.style.fontSize = (z *= 0.93) + 'px'; head.slot = Math.ceil(head.getBoundingClientRect().height / zoom); head.style.minHeight = head.slot + 'px'; if (head.now) api.head(head, head.now); }
+    const tall = Math.min(words.scrollHeight, most); words.style.height = tall + 'px'; end = 64 + words.offsetTop - clamp(H * 0.018, 8, 20); ruler.remove();
+  }
+  const h_ = end - y; return fill(ch, { x, y, w, h: h_, k: 1, cx: x + w / 2, cy: y + h_ / 2, r: Math.min(w, h_) / 2, W, H }, { ...q, ...(ch.fit && ch.card(q)?.q) });
 }
 /** The story is always a tall 9:16 picture. On a phone it fills the screen, and anywhere wider it sits in the middle. */
 function size() {
@@ -14,7 +31,7 @@ function size() {
   H = VH - gap * 2; W = framed ? Math.round((H * 9) / 16) : VW; zoom = framed && H < 568 ? H / 568 : 1; FX = (VW - W) / 2; FY = (VH - H) / 2; W /= zoom; H /= zoom;
   const px = phone.style; px.width = W + 'px'; px.height = H + 'px'; px.transform = `translate(${FX}px,${FY}px) scale(${zoom})`; document.body.classList.toggle('framed', framed);
   art.width = Math.round(VW * d); art.height = Math.round(VH * d); ctx.setTransform(d, 0, 0, d, 0, 0);
-  box = place(CHAPTERS[at]); const s = document.documentElement.style; s.setProperty('--fw', W * zoom + 'px'); s.setProperty('--fh', H * zoom + 'px');
+  const s = document.documentElement.style; s.setProperty('--fw', W * zoom + 'px'); s.setProperty('--fh', H * zoom + 'px'); box = place(CHAPTERS[at]);
   for (const [k, v] of [['ax', box.x], ['ay', box.y], ['aw', box.w], ['ah', box.h], ['ar', box.r]]) s.setProperty('--' + k, v + 'px');
 }
 /** A few big sheets of paper under the story, almost the same colour as it. They never move. */
@@ -64,11 +81,13 @@ const api = {
     if (still || soft || !started) { if (soft) floods.length = 0; return; }
     const [x, y] = hand || [VW / 2, FY + (box.y + box.h) * zoom]; floods.push({ c, dark, was, x, y, t0: ms, seed: noise(turn) * 9 }); if (floods.length > 4) { bgNow = floods[0].c.slice(); floods.shift(); }
   },
+  /** Puts a new headline in the same place, as big as that place allows. */
+  head(e, text) { const loose = !ruler.isConnected; if (loose) stage.firstElementChild.append(ruler); e.now = text; e.textContent = text; e.style.fontSize = headSize(e, [text], e.slot * 0.96) + 'px'; if (loose) ruler.remove(); },
   start() { started = true; Sound.start(); document.body.classList.add('going'); go(1); },
   save: (canvas, name) => canvas.toBlob((blob) => hand_(blob, `${name}.png`), 'image/png'),
   finalCard(cv, [, bg, ink]) {
     const x = cv.getContext('2d'), M = 84, dark = ink === C.ivory; x.fillStyle = rgb(bg); x.fillRect(0, 0, 1080, 1920);
-    const b = { x: 0, y: 130, w: 1080, h: 900, cx: 540, cy: 612, r: 455, W: 1080, H: 1920 }; paint(x, (i) => A.spark(i, b, 0, { still: true, colour: BOLD.includes(bg) ? (i % 7 < 2 ? C.ivory : C.ink) : undefined }), 2);
+    const b = fill({ fit: true, art: (i, u) => A.spark(i, u, 0, { still: true }) }, { x: M, y: 170, w: 1080 - M * 2, h: 900, W: 1080, H: 1920 }, {}); paint(x, (i) => A.spark(i, b, 0, { still: true, colour: BOLD.includes(bg) ? (i % 7 < 2 ? C.ivory : C.ink) : undefined }), 2);
     const write = (t, px, py, sz, f = 'Serif', w = 600, o = 1, al = 'left') => { x.globalAlpha = o; x.font = `${w} ${sz}px "Wrapped ${f}",Georgia,serif`; x.textAlign = al; x.textBaseline = 'alphabetic'; x.fillStyle = rgb(ink); x.fillText(t, px, py); x.globalAlpha = 1; return x.measureText(t).width; };
     write(S.name ? `${S.name}’s ${PERIOD}` : `My ${PERIOD}`, M, 118, 46); write('Agents Wrapped', 1080 - M, 118, 34, 'Sans', 500, 0.8, 'right');
     let z = 132; do { x.font = `600 ${z}px "Wrapped Serif"`; z -= 4; } while (x.measureText(S.persona.name).width > 1080 - M * 2 && z > 60); write(S.persona.name, M, 1210, z + 4);
@@ -84,19 +103,22 @@ async function hand_(blob, name) {
   const url = URL.createObjectURL(blob), a = h('a', { href: url, download: name }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000); tell('Saved to your downloads');
 }
 /** Lays out a few words, a headline and a few more words for a picture. Returns each line with its place. */
-function setWords(x, c, M, y, wide) {
+function setWords(x, c, M, end, wide) {
   const wrap = (t, font) => { x.font = font; const o = ['']; for (const w of t.split(' ')) { const l = o.at(-1), n = l ? l + ' ' + w : w; if (l && x.measureText(n).width > wide) o.push(w); else o[o.length - 1] = n; } return o; }, sans = (z) => `500 ${z}px "Wrapped Sans",sans-serif`, lines = [];
-  for (const text of wrap(c.lead, sans(46))) { lines.push({ text, x: M, y, font: sans(46) }); y += 58; }
-  let z = 176, ls; const serif = () => `600 ${z}px "Wrapped Serif",Georgia,serif`; do { z -= 6; ls = wrap(c.big, serif()); } while (z > 84 && (ls.length > 2 || ls.some((l) => x.measureText(l).width > wide)));
-  if (ls.length > 1) { const two = [z, ls]; while (z > 118 && ls.length > 1) { z -= 4; ls = wrap(c.big, serif()); } if (ls.length > 1) [z, ls] = two; } // one line is nicer, if it stays big
-  y += z * 0.72; for (const text of ls) { lines.push({ text, x: M, y, font: serif(), big: true }); y += z * 0.98; } y -= z * 0.4;
-  for (const text of wrap(c.tail, sans(44))) { lines.push({ text, x: M, y, font: sans(44) }); y += 58; } return lines;
+  let y = 0, z = 250, ls; for (const text of wrap(c.lead, sans(46))) { lines.push({ text, x: M, y, font: sans(46) }); y += 58; }
+  const serif = () => `600 ${z}px "Wrapped Serif",Georgia,serif`, over = (n) => ls.length > n || ls.some((l) => x.measureText(l).width > wide);
+  do { z -= 3; ls = wrap(c.big, serif()); } while (z > 118 && over(1)); if (over(1)) { z = 172; do { z -= 3; ls = wrap(c.big, serif()); } while (z > 84 && over(2)); } // one line is nicer, if it stays big
+  y += z * 0.72; for (const text of ls) { lines.push({ text, x: M, y, font: serif(), big: true }); y += z * 0.98; } y -= z * 0.98 - 46 - z * 0.24;
+  for (const text of wrap(c.tail, sans(44))) { y += 22; lines.push({ text, x: M, y, font: sans(44) }); y += 36; }
+  const down = end - lines.at(-1).y; for (const l of lines) l.y += down; return lines;
 }
+/** The space above those words, for the artwork. */
+const above = (lines, M, top) => { const h_ = lines[0].y - 100 - top, w = 1080 - M * 2; return { x: M, y: top, w, h: h_, cx: 540, cy: top + h_ / 2, r: Math.min(w, h_) / 2, k: 2.3, W: 1080, H: 1920 }; };
 /** One chapter as a picture to share. */
 function picture(ch, q, bg, dark) {
-  const c = ch.card(q), cv = h('canvas', { width: 1080, height: 1920 }), x = cv.getContext('2d'), ink = rgb(dark ? C.ivory : C.ink), M = 84, b = { x: M, y: 170, w: 912, h: 880, cx: 540, cy: 610, r: 440, k: 2.3, W: 1080, H: 1920 }, st = { ...q, ...('p' in q && { p: 1 }), ...c.q };
+  const c = ch.card(q), cv = h('canvas', { width: 1080, height: 1920 }), x = cv.getContext('2d'), ink = rgb(dark ? C.ivory : C.ink), M = 84, lines = setWords(x, c, M, 1735, 912), st = { ...q, ...('p' in q && { p: 1 }), ...c.q }, b = fill(ch, above(lines, M, 110), st);
   x.fillStyle = rgb(bg); x.fillRect(0, 0, 1080, 1920); paint(x, (i) => ch.art(i, b, 4, st), 2); ch.over?.(x, b, st, ink); ch.poster?.(x, b, 1);
-  x.fillStyle = ink; x.textAlign = 'left'; x.textBaseline = 'alphabetic'; for (const l of setWords(x, c, M, 1240, 912)) { x.font = l.font; x.fillText(l.text, l.x, l.y); }
+  x.fillStyle = ink; x.textAlign = 'left'; x.textBaseline = 'alphabetic'; for (const l of lines) { x.font = l.font; x.fillText(l.text, l.x, l.y); }
   x.globalAlpha = 0.75; x.font = '500 28px "Wrapped Sans",sans-serif'; x.fillText(S.name ? `${S.name}’s ${PERIOD}` : `My ${PERIOD}`, M, 1850); x.textAlign = 'right'; x.fillText('Agents Wrapped', 1080 - M, 1850); return cv;
 }
 const saveChapter = () => { const ch = CHAPTERS[at]; api.save(picture(ch, q, bgTo, document.body.classList.contains('dark')), `agents-wrapped-${FILE}-${ch.id}`); };
@@ -112,8 +134,8 @@ let telling; const tell = (t) => { $('say').replaceChildren(icon('check'), t); $
 
 function show(n, first = false) {
   const ms = performance.now() - clock0; if (!first) before = Array.from({ length: STRIPS }, (_, i) => (still ? CHAPTERS[at].art(i, box, 4, q) : strip(i, ms / 1000)));
-  for (const j of tasks) j.done(false); tasks.clear(); at = n; changed = ms; const ch = CHAPTERS[at], id = ++turn; q = ch.q ? ch.q() : {}; box = place(ch); size(); api.bg(ch.bg, ch.dark); Sound.mood(ch.mood || {});
-  const words = h('section', { class: `words is-${ch.id}${ch.tiny ? ' tiny' : ''}`, 'aria-label': ch.title }, ch.body(api, q)); [...words.children].forEach((e, i) => e.style.setProperty('--i', String(i))); stage.replaceChildren(words);
+  for (const j of tasks) j.done(false); tasks.clear(); at = n; changed = ms; const ch = CHAPTERS[at], id = ++turn; q = ch.q ? ch.q() : {}; Sound.mood(ch.mood || {});
+  const words = h('section', { class: `words is-${ch.id}${ch.tiny ? ' tiny' : ''}`, 'aria-label': ch.title }, ch.body(api, q)); [...words.children].forEach((e, i) => e.style.setProperty('--i', String(i))); stage.replaceChildren(words); size(); api.bg(ch.bg, ch.dark);
   $('back').disabled = at === 0; $('next').firstElementChild.textContent = ch.last ? 'Play again' : 'Next'; $('next').classList.toggle('last', !!ch.last); setTimeout(() => words.classList.toggle('scrolls', words.scrollHeight > words.clientHeight + 3), still ? 0 : 1300); $('keep').hidden = !ch.card || !ch.card(q); [...$('track').children].forEach((e, i) => e.classList.toggle('on', i <= at));
   stage.classList.toggle('grab', !!ch.drag); if (!first) { Sound.turn(); stage.focus({ preventScroll: true }); } hand = null;
   if (ch.begin) setTimeout(() => id === turn && ch.begin(api, q), still ? 0 : 60);
@@ -158,6 +180,6 @@ stage.addEventListener('pointermove', (e) => { if (held?.art && e.pointerId === 
 stage.addEventListener('pointerup', (e) => { if (held?.art) CHAPTERS[at].drop?.(q); if (held && !held.art && held.touch) { const dy = e.clientY - held.y, dx = e.clientX - held.x, el = e.target.closest?.('.words'), scrolls = el && el.scrollHeight > el.clientHeight + 4; if (Math.abs(dx) > 56 && Math.abs(dx) > Math.abs(dy)) go(dx < 0 ? 1 : -1); else if (!scrolls && Math.abs(dy) > 56) go(dy < 0 ? 1 : -1); } held = null; });
 stage.addEventListener('pointercancel', () => { if (held?.art) CHAPTERS[at].drop?.(q); held = null; });
 
-addEventListener('resize', size);
+document.fonts?.ready.then(size); addEventListener('resize', size);
 $('track').append(...CHAPTERS.map(() => h('i')));
 document.fonts.ready.then(() => { size(); const n = CHAPTERS.findIndex((c) => '#' + c.id === location.hash); if (n > 0) { started = true; document.body.classList.add('going'); } show(Math.max(0, n), true); requestAnimationFrame((t) => { clock0 = t; changed = 0; frame(t); }); });

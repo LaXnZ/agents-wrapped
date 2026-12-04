@@ -4,14 +4,14 @@ const Film = (() => {
   const FW = 1080, FH = 1920, FPS = 30, BEAT = 60 / 92, RATE = 48000;
   // Which chapters, and for how many beats. Words stay clear of the buttons that TikTok and Instagram put on top.
   const CUT = [['open', 4], ['count', 5], ['guess', 5], ['year', 6], ['words', 5], ['only1', 5], ['clock', 4], ['crew', 5], ['models', 7], ['only2', 5], ['bond', 5], ['you', 7], ['card', 7]];
-  const PIC = { x: 100, y: 250, w: 880, h: 800, cx: 540, cy: 650, r: 400, k: 2.3, W: FW, H: FH }, COUNTS = new Set(['count', 'guess', 'year', 'words']);
+  const COUNTS = new Set(['count', 'guess', 'year', 'words']);
 
-  function board() {
+  function board(x) {
     let start = 0;
     return CUT.map(([id, beats]) => {
       const ch = CHAPTERS.find((c) => c.id === id); if (!ch) return null;
       const q = ch.q ? ch.q() : {}, c = id === 'open' ? { lead: 'Agents Wrapped', big: S.name ? `${S.name}’s ${PERIOD}` : `My ${PERIOD}`, tail: `with ${S.agents.length > 1 ? s_(S.agents.length, 'agent') : S.agents[0]?.name || 'Claude'}` } : id === 'card' ? null : ch.card(q), [bg, dark] = tone(ch, q);
-      const s = { id, ch, c, bg, ink: dark ? C.ivory : C.ink, start, len: beats * BEAT, base: { ...q, ...c?.q } }; start += s.len; return s;
+      const s = { id, ch, c, bg, ink: dark ? C.ivory : C.ink, start, len: beats * BEAT, base: { ...q, ...c?.q } }; if (c) { s.set = setWords(x, c, 100, 1560, 860); s.pic = fill(ch, above(s.set, 100, 225), { ...q, ...c.q }); } start += s.len; return s;
     }).filter(Boolean);
   }
   /** How a chapter stands `u` seconds after it began. */
@@ -23,7 +23,7 @@ const Film = (() => {
     if (s.id === 'open') st.pull = ease(clamp((u - s.len + 0.75) / 0.7));
     return { st, k };
   }
-  const strips = (s, u) => { const { st } = at_(s, u); return (i) => s.ch.art(i, PIC, s.start + u, st); };
+  const strips = (s, u) => { const { st } = at_(s, u); return (i) => s.ch.art(i, s.pic, s.start + u, st); };
 
   function draw(x, scenes, t, last) {
     const n = scenes.findLastIndex((s) => t >= s.start), s = scenes[n], u = t - s.start, was = scenes[n - 1], k = was ? clamp(u / 1.15) : 1;
@@ -31,12 +31,12 @@ const Film = (() => {
     if (k < 1) { if (u < 0.2) words(x, was, was.len, 1 - u / 0.2); x.fillStyle = rgb(s.bg); const p = pour({ x: 540, y: n % 2 ? 1180 : 760, seed: n * 2.7 }, k, FW, FH); if (s.c) x.fill(p); else { paint(x, strips(was, was.len), 2); x.save(); x.clip(p); x.drawImage(last, 0, 0); x.restore(); return; } }
     if (!s.c) { x.drawImage(last, 0, 0); return; }
     const to = strips(s, u), from = k < 1 || u < 1.8 ? was && strips(was, was.len) : null;
-    paint(x, (i) => (from ? carry(from(i), to(i), i, u, t, PIC.cx, 900) : to(i)), 2);
-    const { st } = at_(s, u), a = clamp((u - 0.8) / 0.35); if (a) { x.globalAlpha = a; s.ch.over?.(x, PIC, st, rgb(s.ink)); s.ch.poster?.(x, PIC, clamp((u - 0.7) / (s.len - 2.2))); x.globalAlpha = 1; }
+    paint(x, (i) => (from ? carry(from(i), to(i), i, u, t, 540, 900) : to(i)), 2);
+    const { st } = at_(s, u), a = clamp((u - 0.8) / 0.35); if (a) { x.globalAlpha = a; s.ch.over?.(x, s.pic, st, rgb(s.ink)); s.ch.poster?.(x, s.pic, clamp((u - 0.7) / (s.len - 2.2))); x.globalAlpha = 1; }
     words(x, s, u, 1);
   }
   function words(x, s, u, o) {
-    if (!s.c) return; const { k } = at_(s, u); s.set ||= setWords(x, s.c, 100, 1200, 840); x.fillStyle = rgb(s.ink); x.textBaseline = 'alphabetic'; x.textAlign = 'left';
+    if (!s.c) return; const { k } = at_(s, u); x.fillStyle = rgb(s.ink); x.textBaseline = 'alphabetic'; x.textAlign = 'left';
     s.set.forEach((l, i) => { const e = s.id === 'open' ? 1 : out((u - 0.45 - i * 0.1) / 0.55); if (e <= 0) return; x.globalAlpha = e * o; x.font = l.font; x.fillText(l.big && COUNTS.has(s.id) ? l.text.replace(/[\d,]+/, (n) => fmt(+n.replace(/,/g, '') * k)) : l.text, l.x, l.y + (1 - e) * 46); });
     x.globalAlpha = 0.75 * o; x.font = '500 30px "Wrapped Sans",sans-serif'; x.fillText(S.name ? `${S.name}’s ${PERIOD}` : `My ${PERIOD}`, 100, 170); x.textAlign = 'right'; x.fillText('Agents Wrapped', 980, 170); x.textAlign = 'left'; x.globalAlpha = 1;
   }
@@ -84,7 +84,7 @@ const Film = (() => {
     /** Makes the whole video. `on` hears how far it is, from 0 to 1. Returns the file and whether it has music. */
     async make(on = () => {}) {
       await this.ready();
-      const scenes = board(), seconds = scenes.at(-1).start + scenes.at(-1).len, frames = Math.round(seconds * FPS), cv = h('canvas', { width: FW, height: FH }), x = cv.getContext('2d', { alpha: false }), last = h('canvas', { width: FW, height: FH }); api.finalCard(last, [0, C.ink, C.ivory]);
+      const x0 = h('canvas').getContext('2d'), scenes = board(x0), seconds = scenes.at(-1).start + scenes.at(-1).len, frames = Math.round(seconds * FPS), cv = h('canvas', { width: FW, height: FH }), x = cv.getContext('2d', { alpha: false }), last = h('canvas', { width: FW, height: FH }); api.finalCard(last, [0, C.ink, C.ivory]);
       const music = await sound(scenes, seconds), samples = []; let config, bad; const e = new VideoEncoder({ output: (c, m) => { config ||= m?.decoderConfig; samples.push(sample(c, c.type === 'key')); }, error: (b) => (bad = b) }); e.configure(this.how);
       for (let i = 0; i < frames && !bad; i++) { draw(x, scenes, i / FPS, last); const f = new VideoFrame(cv, { timestamp: Math.round((i / FPS) * 1e6), duration: Math.round(1e6 / FPS) }); e.encode(f, { keyFrame: i % (FPS * 2) === 0 }); f.close(); on(i / frames); do await rest(); while (e.encodeQueueSize > 6 && !bad); }
       if (!bad) await e.flush(); if (bad) throw bad; e.close();

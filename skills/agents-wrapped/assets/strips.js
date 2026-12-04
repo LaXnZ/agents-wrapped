@@ -19,12 +19,12 @@ const dateOf = (i) => new Date(FROM.getFullYear(), FROM.getMonth(), FROM.getDate
 const A = {
   /** A parcel tied with ribbon. */
   parcel(i, b, t, q = {}) {
-    const s = Math.min(b.w, b.h) * 0.8, w = Math.min(b.w * 0.94, s * 1.16), h = s * 0.82, x = b.cx - w / 2, y = b.cy - h / 2 + s * 0.09, sway = Math.sin(t * 1.4) * 0.03 + Math.max(0, Math.sin(t * 1.15) - 0.86) * Math.sin(t * 21) * 0.5; // a small wiggle now and then, asking to be pulled
+    const w = Math.min(b.w * 0.97, b.h * 1.2), h = Math.min(w * 0.92, b.h * 0.84), s = w * 0.9, x = b.cx - w / 2, y = b.cy - h / 2 + s * 0.03, sway = Math.sin(t * 1.4) * 0.03 + Math.max(0, Math.sin(t * 1.15) - 0.86) * Math.sin(t * 21) * 0.5; // a small wiggle now and then, asking to be pulled
     if (i < 280) { const k = i / 280, yy = y + k * h; return [x + noise(i) * 3, yy, x + w - noise(i + 9) * 3, yy, h / 130, h / 130, mix(C.kraft, C.oat, noise(i) * 0.4), 1]; }
     if (i < 304) { const k = (i - 280) / 24; return [b.cx - w * 0.055 + k * w * 0.11, y - 2, b.cx - w * 0.055 + k * w * 0.11, y + h + 2, 4, 4, mix(C.clay, C.rust, noise(i) * 0.25), 1]; }
     if (i < 324) { const k = (i - 304) / 20, yy = y + h * 0.36 + k * h * 0.12; return [x - 2, yy, x + w + 2, yy, 4, 4, mix(C.clay, C.rust, noise(i) * 0.25), 1]; }
     const k = (i - 324) / 42, side = k < 0.5 ? -1 : 1, kk = (k % 0.5) * 2, pull = q.pull || 0, a = -PI / 2 + side * (0.25 + kk * 1.15) * (1 - pull * 0.55) + sway * side + (q.lean || 0) * 0.16;
-    return ray(b.cx, y + h * 0.4, a, s * 0.03, s * (0.2 + 0.17 * Math.sin(kk * PI)) * (1 + pull * 0.75), 3, s * 0.03 * (1 - pull * 0.45), mix(C.clay, C.rust, noise(i) * 0.3));
+    return ray(b.cx, y + h * 0.42, a, s * 0.03, s * (0.2 + 0.17 * Math.sin(kk * PI)) * (1 + pull * 0.75), 3, s * 0.03 * (1 - pull * 0.45), mix(C.clay, C.rust, noise(i) * 0.3));
   },
   // One huge day shouldn't flatten the rest, so most of the length comes from a normal busy day.
   /** The year as a spark: each ray is a day, and its length is how much you said. */
@@ -36,7 +36,7 @@ const A = {
     return ray(b.cx, b.cy, a, r0, r0 + len * (mine ? 1.06 : 1), w * 0.16, n ? w * (mine ? 1.9 : 0.86) : w * 0.24, mine ? (o.hot || C.white) : c, i >= DAYS ? 0.4 : lit ? 1 : 0.14);
   },
   dawn(i, b, t, p) {
-    const R = Math.min(b.w * 0.5, b.h * 0.94), cy = b.y + b.h - 24 + R * 0.6 * (1 - out(p)), a = PI + ((i + 0.5) / STRIPS) * PI, l = 0.78 + 0.22 * Math.sin(i * 0.9 + t * 0.7) * Math.sin(i * 0.23 - t * 0.4);
+    const R = Math.min(b.w * 0.86, b.h * 0.96), cy = b.y + b.h - 8 + R * 0.6 * (1 - out(p)), a = PI + ((i + 0.5) / STRIPS) * PI, l = 0.78 + 0.22 * Math.sin(i * 0.9 + t * 0.7) * Math.sin(i * 0.23 - t * 0.4);
     return ray(b.cx, cy, a, R * 0.42, R * l, 1.5, R * 0.011, mix(C.white, C.kraft, noise(i) * 0.75));
   },
   /** Strips drop onto a heap as the count goes up. */
@@ -52,16 +52,16 @@ const A = {
     return ray(b.cx, b.cy, a, b.r * 0.66, b.r * (near ? 1 : on ? 0.93 : 0.74), w * 0.5, w * 0.8, on ? (q.locked && i >= q.guess ? C.clay : C.ink) : C.kraft, on ? 1 : 0.75);
   },
   books(i, b, t, q) {
-    const n = q.spines.length, gap = 5, per = STRIPS / n, s = Math.min(n - 1, (i / per) | 0), k = (i - s * per) / per, all = q.spines.reduce((x, z) => x + z.w, 0), W = Math.min(b.w, b.h * 1.5), u = (W - gap * (n - 1)) / all;
-    const x0 = b.cx - W / 2 + q.spines.slice(0, s).reduce((x, z) => x + z.w * u + gap, 0), w = q.spines[s].w * u, h = b.h * q.spines[s].h, lean = s === n - 1 && n > 2 ? h * 0.14 : 0, x = x0 + (k + 0.5 / per) * w, base = b.y + b.h - 6;
+    const n = q.spines.length, gap = 5, per = STRIPS / n, s = Math.min(n - 1, (i / per) | 0), k = (i - s * per) / per, all = q.spines.reduce((x, z) => x + z.w, 0), W = Math.min(b.w, b.h * 1.5), tilt = b.h * q.spines[n - 1].h * 0.11, u = (W - tilt - gap * (n - 1)) / all;
+    const x0 = b.cx - W / 2 + q.spines.slice(0, s).reduce((x, z) => x + z.w * u + gap, 0), w = q.spines[s].w * u, h = b.h * q.spines[s].h, lean = s === n - 1 ? tilt : 0, x = x0 + (k + 0.5 / per) * w + lean, base = b.y + b.h - 6;
     const band = k > 0.14 && k < 0.2;
     return [x, base, x - lean, base - h, w / per + 0.9, w / per + 0.9, band ? C.ivory : mix(q.spines[s].c, C.ink, noise(i) * 0.07), 1];
   },
   /** A knot that straightens into lines of text. */
   knot(i, b, t, p) {
     const row = i % 12, col = (i / 12) | 0, cols = 31, w = b.w * 0.94, x = b.cx - w / 2 + (col / cols) * w, y = b.y + b.h * (0.1 + (row / 12) * 0.86), L = (w / cols) * (0.45 + noise(i) * 0.45), end = row % 4 === 3 && col > 12 + noise(row) * 12;
-    const a = noise(i) * TAU + t * 0.1 * (noise(i + 3) - 0.5), r = Math.min(b.w, b.h) * 0.46 * Math.sqrt(noise(i + 50)), a2 = a + 2 + noise(i + 9) * 2.2, k = ease(clamp(p * 1.5 - noise(i + 70) * 0.5));
-    const m = [b.cx + Math.cos(a) * r * 1.15, b.cy + Math.sin(a) * r, b.cx + Math.cos(a2) * r * 1.15, b.cy + Math.sin(a2) * r];
+    const a = noise(i) * TAU + t * 0.1 * (noise(i + 3) - 0.5), r = Math.sqrt(noise(i + 50)), rx = b.w * 0.5, ry = Math.min(b.h * 0.47, b.w * 0.56), a2 = a + 2 + noise(i + 9) * 2.2, k = ease(clamp(p * 1.5 - noise(i + 70) * 0.5));
+    const m = [b.cx + Math.cos(a) * r * rx, b.cy + Math.sin(a) * r * ry, b.cx + Math.cos(a2) * r * rx, b.cy + Math.sin(a2) * r * ry];
     return [lerp(m[0], x, k), lerp(m[1], y, k), lerp(m[2], x + L, k), lerp(m[3], y, k), lerp(4, 7, k), lerp(5, 7, k), noise(i + 8) > 0.5 ? C.ivory : mix(C.plum, C.fig, noise(i) * 0.3), end ? 1 - k : 1];
   },
   /** Counting by hand: four strokes and one across. */
@@ -110,13 +110,21 @@ const A = {
   /** A picture engraved in upright lines. */
   engrave(i, b, t, q) {
     const g = q.lines[i]; if (!g) return gone(b.cx, b.cy, C.ivory);
-    const s = Math.min(b.w, b.h) / 100, x = b.cx + (g[0] - 50) * s, k = out(q.p * 1.8 - g[0] / 130), mid = (g[1] + g[2]) / 2, sway = Math.sin(t * 0.9 + g[0] * 0.1) * 0.5 * s;
+    const s = b.r / 50, x = b.cx + (g[0] - 50) * s, k = out(q.p * 1.8 - g[0] / 130), mid = (g[1] + g[2]) / 2, sway = Math.sin(t * 0.9 + g[0] * 0.1) * 0.5 * s;
     return [x, b.cy + (lerp(mid, g[1], k) - 50) * s + sway, x, b.cy + (lerp(mid, g[2], k) - 50) * s + sway, g[3] * s, g[3] * s, q.ink || C.ivory, k > 0 ? 1 : 0];
   },
   /** Two rings that sit close together or far apart. */
   rings(i, b, t, q) {
-    const side = i % 2, j = (i / 2) | 0, r = b.r * 0.58, far = r * (1.9 * (1 - q.close) + 0.28) * out(q.p * 1.3), x = b.cx + (side ? 1 : -1) * (far / 2), a = (j / 183) * TAU + (side ? -1 : 1) * t * 0.05, wave = 0.86 + 0.14 * noise(j * 7 + side);
-    return ray(x, b.cy, a, r * 0.64, r * wave, 1.4, r * 0.026, side ? C.clay : C.ink, 0.94);
+    const side = i % 2, j = (i / 2) | 0, f = 1.9 * (1 - q.close) + 0.28, fits = (z) => Math.min(b.w / (2 + f * Math.cos(z)), b.h / (2 + f * Math.sin(z)));
+    let tip = 0, r = 0; for (let z = 0; z < 1.1; z += 0.05) if (fits(z) > r) { r = fits(z); tip = z; } // the slope that leaves the most room for both
+    const far = r * f * out(q.p * 1.3), x = b.cx + (side ? 1 : -1) * Math.cos(tip) * (far / 2), y = b.cy + (side ? 1 : -1) * Math.sin(tip) * (far / 2), a = (j / 183) * TAU + (side ? -1 : 1) * t * 0.05, wave = 0.86 + 0.14 * noise(j * 7 + side);
+    return ray(x, y, a, r * 0.64, r * wave, 1.4, r * 0.026, side ? C.clay : C.ink, 0.94);
+  },
+  /** The tunnel of the time machine, with the days of the month you are in at its end. */
+  month(i, b, t, q) {
+    const m = q.month, n = m ? m.len : 0; if (i >= n) return A.warp(i, b, t, q);
+    const c = Math.min(b.w / 7.6, b.h / (m.rows + 1.4)), k = i + m.skip, v = STORY.daily[m.from + i] || 0, r = v ? c * (0.12 + 0.3 * Math.min(1, Math.sqrt(v / BUSY))) : c * 0.05, x = b.cx + ((k % 7) - 3) * c, y = b.cy + (((k / 7) | 0) - (m.rows - 1) / 2) * c;
+    return [x - 0.5, y, x + 0.5, y, r * 2, r * 2, v ? C.ivory : C.kraft, v ? 1 : 0.7];
   },
   lines(i, b, t) {
     const R = Math.min(b.w, b.h) / 2, k = i % 12, g = (i / 12) | 0;
@@ -155,6 +163,13 @@ function engraving(name, sky) {
   return segs.slice(0, STRIPS);
 }
 
+
+/** Moves and grows a round picture until its real outline, and not its circle, fills the space. */
+function fill(ch, b, st) {
+  if (!ch.fit) return b; let x0 = 9, x1 = -9, y0 = 9, y1 = -9; const unit = { ...b, cx: 0, cy: 0, r: 1 };
+  for (let i = 0; i < STRIPS; i++) { const s = ch.art(i, unit, 0, { ...st, ...('p' in st && { p: 1 }) }); if (s[7] > 0) { x0 = Math.min(x0, s[0], s[2]); x1 = Math.max(x1, s[0], s[2]); y0 = Math.min(y0, s[1], s[3]); y1 = Math.max(y1, s[1], s[3]); } }
+  const r = Math.min(b.w / (x1 - x0), b.h / (y1 - y0), (b.w / 2) * 1.35) * 0.97; return { ...b, r, cx: b.x + b.w / 2 - (r * (x0 + x1)) / 2, cy: b.y + b.h / 2 - (r * (y0 + y1)) / 2 };
+}
 
 /** Draws strips with a soft shadow and rounded ends. */
 function paint(ctx, get, scale = 1) {
