@@ -1,0 +1,1 @@
+{ "name": "claude-wrapped", "version": "1.0.0", "private": true, "type": "module", "license": "MIT", "engines": { "node": ">=18.3" }, "scripts": { "test": "node --test tests/", "demo": "node skills/claude-wrapped/scripts/wrapped.mjs --demo" } }

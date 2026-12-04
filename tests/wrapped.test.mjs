@@ -1,0 +1,113 @@
+import assert from 'node:assert/strict';
+import { execFileSync, spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, symlinkSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { test } from 'node:test';
+import { fileURLToPath } from 'node:url';
+import { modelName, readPrompt, toolName } from '../skills/claude-wrapped/scripts/text.mjs';
+import { joinAgents, mergeDays, slotCount } from '../skills/claude-wrapped/scripts/days.mjs';
+import { hasSqlite, makeHome } from './home.mjs';
+
+const SKILL = fileURLToPath(new URL('../skills/claude-wrapped/', import.meta.url)), CLI = join(SKILL, 'scripts/wrapped.mjs');
+const env = (home) => ({ PATH: process.env.PATH, HOME: home, USERPROFILE: home });
+const run = (home, ...args) => spawnSync(process.execPath, [CLI, '--no-open', ...args], { env: env(home), encoding: 'utf8' });
+const files = (d) => readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? files(join(d, e.name)) : [join(d, e.name)]));
+const snapshot = (d, skip) => files(d).filter((f) => !f.startsWith(skip)).sort().map((f) => { const s = statSync(f); return `${f} ${s.size} ${s.mtimeMs} ${createHash('sha256').update(readFileSync(f)).digest('hex')}`; }).join('\n');
+const home = makeHome(), out = join(home, 'claude-wrapped'), all = ['--chat', '~/Downloads/claude.zip', '--chat', '~/Downloads/gpt', '--import', '~/Downloads/other.jsonl'];
+
+test('finds every agent, counts each prompt once, and changes nothing', () => {
+  const before = snapshot(home, out), r = run(home, '--look', '--year', '2025', ...all);
+  assert.equal(r.status, 0, r.stderr);
+  const want = { 'Claude Code': 11, Codex: 2, 'Gemini CLI': 2, 'Qwen Code': 1, 'Factory Droid': 1, Pi: 1, 'GitHub Copilot': 3, Cline: 2, 'Roo Code': 2, 'Kilo Code': 2, Continue: 1, Aider: 1, OpenCode: hasSqlite ? 2 : 1, 'Claude app': 1, ChatGPT: 1, 'Amp b': 1, ...(hasSqlite && { Cursor: 1, Goose: 1 }) };
+  for (const [name, n] of Object.entries(want)) assert.match(r.stdout, new RegExp(`\\| ${name} \\| ${n} \\|`), `${name} should have ${n}\n${r.stdout}`);
+  assert.equal(snapshot(home, out), before, 'a history file changed');
+  assert.deepEqual(readdirSync(out), ['diary.json'], 'looking should only write the diary');
+});
+
+test('no prompt, name or path reaches any file it writes or anything it prints', () => {
+  const look = run(home, '--look', '--year', '2025', ...all), r = run(home, '--again', '--year', '2025', '--name', 'Nilu');
+  assert.equal(r.status, 0, r.stderr);
+  for (const text of [look.stdout, look.stderr, r.stdout, r.stderr, ...files(out).map((f) => readFileSync(f, 'utf8'))]) assert.ok(!/zebra/i.test(text), 'something private got out');
+  assert.equal(files(out).length, 3);
+  if (process.platform !== 'win32') for (const f of files(out)) assert.equal(statSync(f).mode & 0o077, 0, 'only the owner should be able to read it');
+});
+
+test('the story adds up', () => {
+  const s = JSON.parse(readFileSync(join(out, 'stats-2025.json'), 'utf8'));
+  assert.equal(s.prompts, s.daily.reduce((a, b) => a + b)); assert.equal(s.prompts, s.agents.reduce((a, b) => a + b.prompts, 0)); assert.equal(s.prompts, s.clock.reduce((a, b) => a + b));
+  assert.equal(s.active, s.daily.filter(Boolean).length); assert.equal(s.days, 365);
+  assert.equal(s.typos.top[0][0], 'properly'); assert.equal(Object.fromEntries(s.phrases)['make sure'], s.prompts);
+  assert.equal(s.work.right, 1, 'a reply split over lines counts once'); assert.equal(s.work.stopped, 1); assert.equal(s.work.commits, hasSqlite ? 2 : 1);
+  assert.ok(s.models.every((m) => /^(Opus|Sonnet|GPT|Gemini|Grok|Another model)/.test(m.name)), JSON.stringify(s.models));
+});
+
+test('the page is closed to the network and only runs its own script', () => {
+  const html = readFileSync(join(out, 'wrapped-2025.html'), 'utf8'), csp = /Content-Security-Policy" content="([^"]+)/.exec(html)[1];
+  assert.match(csp, /default-src 'none'/); assert.match(csp, /connect-src 'none'/); assert.ok(!csp.includes('unsafe'));
+  const hash = (tag) => `'sha256-${createHash('sha256').update(new RegExp(`<${tag}>([\\s\\S]*?)</${tag}>`).exec(html)[1]).digest('base64')}'`;
+  assert.ok(csp.includes(hash('script'))); assert.ok(csp.includes(hash('style')));
+  assert.ok(!/(src|href)="https?:/.test(html));
+});
+
+test('a name or note can not break out of the page', () => {
+  const bad = '</script><img src=x onerror=alert(1)>', r = run(home, '--again', '--year', '2025', '--name', bad);
+  assert.equal(r.status, 0, r.stderr); assert.ok(!readFileSync(join(out, 'wrapped-2025.html'), 'utf8').includes('<img'));
+});
+
+test('the code has no way to reach the network and writes in one place', () => {
+  const ok = new Set(['node:assert', 'node:child_process', 'node:crypto', 'node:fs', 'node:os', 'node:path', 'node:sqlite', 'node:url', 'node:util', 'node:zlib']);
+  for (const f of readdirSync(join(SKILL, 'scripts'))) {
+    const t = readFileSync(join(SKILL, 'scripts', f), 'utf8');
+    for (const [, m] of t.matchAll(/(?:from|import\()\s*'([^']+)'/g)) assert.ok(m.startsWith('./') || ok.has(m), `${f} uses ${m}`);
+    assert.ok(!/\bfetch\(|XMLHttpRequest|WebSocket|\beval\(|new Function/.test(t), f);
+    if (f !== 'wrapped.mjs') assert.ok(!/writeFile|appendFile|createWriteStream|unlink|rmSync|rename|mkdir|utimes|chmod/.test(t), `${f} should not write`);
+  }
+  for (const f of ['app.js', 'chapters.js', 'strips.js', 'sound.js']) assert.ok(!/\bfetch\(|XMLHttpRequest|WebSocket|innerHTML|sendBeacon|https?:\/\//.test(readFileSync(join(SKILL, 'assets', f), 'utf8')), f);
+});
+
+test('it will not save inside an agent folder, even through a link', () => {
+  for (const d of ['~/.claude/x', '~/.codex', '~/.claude/projects/y']) assert.match(run(home, '--look', '--out', d).stderr, /is inside/);
+  symlinkSync(join(home, '.claude'), join(home, 'link')); assert.match(run(home, '--look', '--out', '~/link/z').stderr, /is inside/); assert.ok(!existsSync(join(home, '.claude/z')));
+});
+
+test('the diary remembers sessions that were deleted, and copies are not counted twice', () => {
+  const h = makeHome(), o = join(h, 'claude-wrapped'), get = () => JSON.parse(readFileSync(join(o, 'stats-2025.json'), 'utf8'));
+  assert.equal(run(h, '--year', '2025', '--only', 'Claude Code').status, 0); const first = get();
+  assert.equal(run(h, '--year', '2025', '--only', 'Claude Code', '--also', '~/.claude').status, 0); assert.equal(get().prompts, first.prompts); assert.equal(get().work.replies, first.work.replies);
+  rmSync(join(h, '.claude/projects'), { recursive: true }); rmSync(join(h, '.claude/history.jsonl'));
+  const r = run(h, '--year', '2025', '--only', 'Claude Code'); assert.equal(r.status, 0, r.stderr); assert.equal(get().prompts, first.prompts); assert.equal(get().work.replies, first.work.replies);
+  rmSync(h, { recursive: true });
+});
+
+test('leaving an agent out leaves it out', () => {
+  const r = run(home, '--again', '--year', '2025', '--skip', 'codex, Claude Code'); assert.equal(r.status, 0, r.stderr);
+  assert.ok(!JSON.parse(readFileSync(join(out, 'stats-2025.json'), 'utf8')).agents.some((a) => ['Codex', 'Claude Code'].includes(a.name)));
+  assert.match(run(home, '--again', '--skip', 'Nonsense').stderr, /don't know an agent/);
+});
+
+test('clear messages when there is nothing to show', () => {
+  const h = mkdtempSync(join(tmpdir(), 'empty-')); mkdirSync(join(h, '.claude'));
+  assert.match(run(h, '--look').stderr, /found no history/); assert.match(run(h, '--again').stderr, /--look first/); assert.match(run(h, '--year', '1999').stderr, /between/); assert.match(run(h, '--nope').stderr, /--look/);
+  const d = run(h, '--demo'); assert.equal(d.status, 0, d.stderr); assert.ok(!existsSync(join(h, 'claude-wrapped/diary.json')), 'a demo must not write a diary');
+  rmSync(h, { recursive: true });
+});
+
+test('model names are rebuilt from known words', () => {
+  for (const [id, name] of Object.entries({ 'claude-opus-5-5': 'Opus 5.5', 'claude-sonnet-4-5-20250929': 'Sonnet 4.5', 'claude-3-5-sonnet-20241022': 'Sonnet 3.5', 'claude-4.5-opus-high-thinking': 'Opus 4.5', 'claude-fable-5-2[1m]': 'Fable 5.2', 'us.anthropic.claude-opus-4-20250514-v1:0': 'Opus 4', 'gpt-5.3-codex': 'GPT 5.3 Codex', 'copilot/gpt-4o': 'GPT 4o', 'gemini-2.5-pro': 'Gemini 2.5 Pro', 'acme-secret-7b': 'Another model', 'gpt-5-acme-secret': 'GPT 5' })) assert.equal(modelName(id), name, id);
+  assert.equal(modelName('default'), null); assert.equal(modelName(undefined), null);
+  assert.equal(toolName('mcp__secret__thing'), 'Used connected apps'); assert.equal(toolName('run_terminal_cmd'), 'Ran commands'); assert.equal(toolName('acme'), null);
+});
+
+test('reading a prompt', () => {
+  const p = readPrompt('Please fix everyhting [Image #2] [Pasted text #1 +20 lines] https://x.com/please ```please please``` <system-reminder>please</system-reminder>');
+  assert.equal(p.words, 3); assert.equal(p.images, 1); assert.deepEqual(p.phrases, { please: 1 }); assert.deepEqual(p.typos, { everything: 1 }); assert.equal(p.kind, 'fix');
+  assert.deepEqual(readPrompt('from form there three').typos, {});
+});
+
+test('joining days', () => {
+  const day = (n, slots) => ({ d: { p: { n, slots, words: n, hours: Array(24).fill(1), longest: n, first: n } } });
+  const j = joinAgents({ A: day(3, 'f'), B: day(2, '1e') }).d; assert.equal(j.p.n, 5); assert.equal(slotCount(j.p.slots), 5); assert.equal(j.p.longest, 3); assert.equal(j.p.first, 2); assert.deepEqual(j.agents, { A: 3, B: 2 });
+  assert.equal(mergeDays(day(3, 'f'), day(2, '1')).d.p.n, 3);
+});

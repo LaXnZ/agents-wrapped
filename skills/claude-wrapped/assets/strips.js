@@ -1,0 +1,143 @@
+// One strip of cut paper for each day of the year. Every chapter arranges the same 366 strips its own way,
+// and they travel from one arrangement to the next. A strip is
+//   [x1, y1, x2, y2, width at the start, width at the end, colour, opacity].
+const STRIPS = 366, TAU = Math.PI * 2, PI = Math.PI;
+const C = { ivory: [240, 238, 230], ink: [20, 20, 19], clay: [217, 119, 87], fig: [196, 102, 134], sky: [106, 155, 204], olive: [120, 140, 93], kraft: [212, 162, 127], oat: [227, 218, 204], cactus: [188, 209, 202], heather: [203, 202, 219], coral: [235, 206, 206], white: [255, 253, 248], plum: [94, 52, 72], pine: [58, 74, 48], navy: [42, 66, 98], rust: [150, 70, 45] };
+const SEASON = [C.sky, C.heather, C.cactus, C.olive, C.kraft, C.clay, C.fig, C.coral, C.clay, C.kraft, C.oat, C.sky];
+const rgb = (c, a = 1) => `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${a})`;
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, k) => a + (b - a) * k;
+const mix = (a, b, k) => [lerp(a[0], b[0], k), lerp(a[1], b[1], k), lerp(a[2], b[2], k)];
+const ease = (k) => (k < 0.5 ? 4 * k * k * k : 1 - (-2 * k + 2) ** 3 / 2), out = (k) => 1 - (1 - clamp(k)) ** 3;
+const noise = (i) => { const x = Math.sin(i * 127.1 + 3.3) * 43758.5453; return x - Math.floor(x); };
+const ray = (cx, cy, a, r0, r1, w0, w1, c, o = 1) => [cx + Math.cos(a) * r0, cy + Math.sin(a) * r0, cx + Math.cos(a) * r1, cy + Math.sin(a) * r1, w0, w1, c, o];
+const gone = (x, y, c = C.ivory) => [x, y, x, y, 0, 0, c, 0];
+
+const DAYS = STORY.days, MOST = Math.max(1, ...STORY.daily), BUSY = [...STORY.daily].filter(Boolean).sort((a, b) => a - b).at(-Math.ceil(STORY.active * 0.06)) || 1, FROM = new Date(STORY.from + 'T12:00');
+const dateOf = (i) => new Date(FROM.getFullYear(), FROM.getMonth(), FROM.getDate() + i, 12);
+
+const A = {
+  /** A parcel tied with ribbon. */
+  parcel(i, b, t) {
+    const s = Math.min(b.w, b.h) * 0.8, w = Math.min(b.w * 0.94, s * 1.16), h = s * 0.82, x = b.cx - w / 2, y = b.cy - h / 2 + s * 0.09, sway = Math.sin(t * 1.4) * 0.03;
+    if (i < 280) { const k = i / 280, yy = y + k * h; return [x + noise(i) * 3, yy, x + w - noise(i + 9) * 3, yy, h / 130, h / 130, mix(C.kraft, C.oat, noise(i) * 0.4), 1]; }
+    if (i < 304) { const k = (i - 280) / 24; return [b.cx - w * 0.055 + k * w * 0.11, y - 2, b.cx - w * 0.055 + k * w * 0.11, y + h + 2, 4, 4, mix(C.clay, C.rust, noise(i) * 0.25), 1]; }
+    if (i < 324) { const k = (i - 304) / 20, yy = y + h * 0.36 + k * h * 0.12; return [x - 2, yy, x + w + 2, yy, 4, 4, mix(C.clay, C.rust, noise(i) * 0.25), 1]; }
+    const k = (i - 324) / 42, side = k < 0.5 ? -1 : 1, kk = (k % 0.5) * 2, a = -PI / 2 + side * (0.25 + kk * 1.15) + sway * side;
+    return ray(b.cx, y + h * 0.4, a, s * 0.03, s * (0.2 + 0.17 * Math.sin(kk * PI)), 3, s * 0.03, mix(C.clay, C.rust, noise(i) * 0.3));
+  },
+  // One huge day shouldn't flatten the rest, so most of the length comes from a normal busy day.
+  /** The year as a spark: each ray is a day, and its length is how much you said. */
+  spark(i, b, t, o = {}) {
+    if (i >= DAYS) return gone(b.cx, b.cy);
+    const n = STORY.daily[i], R = b.r, a = -PI / 2 + (i / DAYS) * TAU + (o.still ? 0 : Math.sin(t * 0.12) * 0.04), lit = !o.range || (i >= o.range[0] && i < o.range[1]), mine = o.pick === i;
+    const r0 = R * 0.17, len = n ? R * (0.08 + 0.56 * Math.min(1, Math.sqrt(n / BUSY)) + 0.18 * (n / MOST)) : R * 0.03, w = (TAU / DAYS) * R;
+    const c = o.colour || SEASON[dateOf(i).getMonth()];
+    return ray(b.cx, b.cy, a, r0, r0 + len * (mine ? 1.06 : 1), w * 0.16, n ? w * (mine ? 1.9 : 0.86) : w * 0.24, mine ? (o.hot || C.white) : c, lit ? 1 : 0.14);
+  },
+  dawn(i, b, t, p) {
+    const R = Math.min(b.w * 0.6, b.h * 0.94), cy = b.y + b.h - 12 + R * 0.6 * (1 - out(p)), a = PI + ((i + 0.5) / STRIPS) * PI, l = 0.78 + 0.22 * Math.sin(i * 0.9 + t * 0.7) * Math.sin(i * 0.23 - t * 0.4);
+    return ray(b.cx, cy, a, R * 0.42, R * l, 1.5, R * 0.011, mix(C.white, C.kraft, noise(i) * 0.75));
+  },
+  /** Strips drop onto a heap as the count goes up. */
+  pile(i, b, t, p) {
+    const k = i / STRIPS, on = out((p * 1.08 - k) * 9), g = (noise(i) + noise(i + 77) + noise(i + 191)) / 3 - 0.5, x = b.cx + g * b.w * 1.08;
+    const top = b.h * 0.86 * Math.exp(-((g * 4.1) ** 2)), y = b.y + b.h * 0.93 - top * (k ** 0.8), a = (noise(i + 31) - 0.5) * 2.4, L = Math.min(b.w, b.h) * (0.07 + noise(i + 5) * 0.07), fall = (1 - on) * (b.h + 260);
+    const c = [C.ivory, C.ink, C.white, C.oat, C.fig, C.sky][(noise(i + 400) * 6) | 0];
+    return [x - Math.cos(a) * L, y - Math.sin(a) * L - fall, x + Math.cos(a) * L, y + Math.sin(a) * L - fall, 5, 7, c, on > 0 ? 1 : 0];
+  },
+  dial(i, b, t, q) {
+    if (i >= DAYS) return gone(b.cx, b.cy);
+    const a = -PI / 2 + (i / DAYS) * TAU, w = (TAU / DAYS) * b.r, on = i < (q.shown ?? q.guess), near = !q.locked && Math.abs(i - q.guess) < 2;
+    return ray(b.cx, b.cy, a, b.r * 0.66, b.r * (near ? 1 : on ? 0.93 : 0.74), w * 0.5, w * 0.8, on ? (q.locked && i >= q.guess ? C.clay : C.ink) : C.kraft, on ? 1 : 0.75);
+  },
+  books(i, b, t, q) {
+    const n = q.spines.length, gap = 5, per = STRIPS / n, s = Math.min(n - 1, (i / per) | 0), k = (i - s * per) / per, all = q.spines.reduce((x, z) => x + z.w, 0), W = Math.min(b.w, b.h * 1.5), u = (W - gap * (n - 1)) / all;
+    const x0 = b.cx - W / 2 + q.spines.slice(0, s).reduce((x, z) => x + z.w * u + gap, 0), w = q.spines[s].w * u, h = b.h * q.spines[s].h, lean = s === n - 1 && n > 2 ? h * 0.14 : 0, x = x0 + (k + 0.5 / per) * w, base = b.y + b.h - 6;
+    const band = k > 0.14 && k < 0.2;
+    return [x, base, x - lean, base - h, w / per + 0.9, w / per + 0.9, band ? C.ivory : mix(q.spines[s].c, C.ink, noise(i) * 0.07), 1];
+  },
+  /** A knot that straightens into lines of text. */
+  knot(i, b, t, p) {
+    const row = i % 12, col = (i / 12) | 0, cols = 31, w = b.w * 0.94, x = b.cx - w / 2 + (col / cols) * w, y = b.y + b.h * (0.1 + (row / 12) * 0.86), L = (w / cols) * (0.45 + noise(i) * 0.45), end = row % 4 === 3 && col > 12 + noise(row) * 12;
+    const a = noise(i) * TAU + t * 0.1 * (noise(i + 3) - 0.5), r = Math.min(b.w, b.h) * 0.46 * Math.sqrt(noise(i + 50)), a2 = a + 2 + noise(i + 9) * 2.2, k = ease(clamp(p * 1.5 - noise(i + 70) * 0.5));
+    const m = [b.cx + Math.cos(a) * r * 1.15, b.cy + Math.sin(a) * r, b.cx + Math.cos(a2) * r * 1.15, b.cy + Math.sin(a2) * r];
+    return [lerp(m[0], x, k), lerp(m[1], y, k), lerp(m[2], x + L, k), lerp(m[3], y, k), lerp(4, 7, k), lerp(5, 7, k), noise(i + 8) > 0.5 ? C.ivory : mix(C.plum, C.fig, noise(i) * 0.3), end ? 1 - k : 1];
+  },
+  /** Counting by hand: four strokes and one across. */
+  tally(i, b, t, q) {
+    const n = Math.min(STRIPS, Math.max(1, Math.round(q.count / q.each))), groups = Math.ceil(n / 5), cols = Math.max(1, Math.ceil(Math.sqrt((groups * b.w) / b.h / 0.95))), rows = Math.ceil(groups / cols);
+    const cell = Math.min(b.w / cols, b.h / rows, b.r * 0.62), g = (i / 5) | 0, m = i % 5, x = b.cx - (cols * cell) / 2 + (g % cols) * cell, y = b.cy - (rows * cell) / 2 + ((g / cols) | 0) * cell, w = cell * 0.085;
+    if (i >= n) return gone(b.cx, b.y + b.h + 60, C.ink);
+    if (m === 4) return [x + cell * 0.1, y + cell * 0.68, x + cell * 0.86, y + cell * 0.3, w, w * 1.2, C.clay, 1];
+    const sx = x + cell * (0.2 + m * 0.18), tilt = (noise(i) - 0.5) * cell * 0.08;
+    return [sx + tilt, y + cell * 0.16, sx - tilt, y + cell * 0.82, w, w * 1.15, C.ink, 1];
+  },
+  clock(i, b, t, q) {
+    const h = (i / 15.25) | 0, k = (i % 15.25) / 15.25, n = STORY.clock[h] / Math.max(1, ...STORY.clock), on = h === q.hour, a = -PI / 2 + ((h + 0.06 + k * 0.88) / 24) * TAU;
+    return ray(b.cx, b.cy, a, b.r * 0.24, b.r * (0.27 + 0.6 * Math.sqrt(n) + (on ? 0.1 : 0)), 1, b.r * 0.021, on ? C.clay : q.dark ? C.heather : C.ink, on ? 1 : q.dark ? 0.7 : 0.82);
+  },
+  /** Stacks of paper, one for each kind of work. */
+  stacks(i, b, t, q) {
+    const n = q.cols.length; let c = 0, s = 0; while (c < n - 1 && i >= s + q.cols[c].n) s += q.cols[c++].n;
+    const j = i - s, cw = b.w / n, x = b.x + cw * (c + 0.5), w = cw * 0.72, hi = Math.max(...q.cols.map((x) => x.n)), dh = (b.h - 34 * b.k) / hi, y = b.y + b.h - 30 * b.k - j * dh, off = (noise(i) - 0.5) * cw * 0.09, on = c === q.on;
+    if (j >= q.cols[c].n) return gone(x, b.y + b.h - 30 * b.k);
+    return [x - w / 2 + off, y, x + w / 2 + off, y + (noise(i + 3) - 0.5) * 2, dh + 0.8, dh + 0.8, mix(q.cols[c].c, C.ink, noise(i + 2) * 0.12), on ? 1 : 0.62];
+  },
+  /** A small spark for each agent. */
+  crew(i, b, t, q) {
+    let c = 0, s = 0; while (c < q.crew.length - 1 && i >= s + q.crew[c].n) s += q.crew[c++].n;
+    const g = q.crew[c], j = i - s, x = b.x + g.x * b.w, y = b.y + g.y * b.h, R = g.r * Math.min(b.w, b.h * 1.15), a = (j / g.n) * TAU + t * 0.1 * (c % 2 ? -1 : 1), on = c === q.on;
+    return ray(x, y, a, R * 0.2, R * (0.68 + 0.32 * noise(i * 3 + c)), 1.2, Math.min((TAU / g.n) * R * 0.6, R * 0.2), on ? C.clay : g.c, 1);
+  },
+  burst(i, b, t, q = {}) {
+    const R = Math.hypot(b.W, b.H) * 0.62, a = (i / STRIPS) * TAU + t * 0.03, wide = i % 6 < 3;
+    return ray(b.cx, b.cy, a, R * 0.02, R, 0.5, wide ? R * 0.0185 : 0, q.c || C.coral, wide ? 1 : 0);
+  },
+  rows(i, b, t, q) {
+    const n = q.rows.length, per = STRIPS / n, r = (i / per) | 0, k = (i % per) / per, rh = b.h / n, on = k <= q.rows[r].v * q.p, x = b.x + k * b.w, y = b.y + rh * (r + 0.62), h = rh * 0.2, tilt = (noise(i) - 0.5) * 3;
+    return [x + tilt, y, x - tilt, y + h * 2, b.w / per * 0.62, b.w / per * 0.62, on ? C.ink : C.ivory, on ? 1 : 0.55];
+  },
+  /** The biggest day as a skyline, one building for each hour. */
+  skyline(i, b, t, q) {
+    const h = (i / 15.25) | 0, k = (i % 15.25) / 15.25, m = Math.max(1, ...q.hours), v = q.hours[h] / m, cw = b.w / 24, x = b.x + (h + 0.06 + k * 0.88) * cw, H = (b.h - 26 * b.k) * (v ? 0.08 + 0.92 * v : 0.012) * out(q.p * 2 - h / 24), base = b.y + b.h - 22 * b.k, top = q.hours[h] === m;
+    return [x, base, x, base - H, cw / 13, cw / 13, top ? C.ivory : mix(C.ink, C.rust, noise(h) * 0.35), 1];
+  },
+  warp(i, b, t, q) {
+    const a = noise(i) * TAU, sp = 0.16 + noise(i + 5) * 0.3, z = (noise(i + 9) + t * sp * 0.5 + (q.jump || 0) * 0.4) % 1, R = Math.hypot(b.W, b.H) * 0.6, r = 0.13 + z * z * 0.95, l = 0.02 + z * 0.12;
+    return ray(b.cx, b.cy, a, R * r, R * (r + l), z * 2, z * 8 + 0.5, [C.clay, C.heather, C.sky, C.kraft, C.fig][(noise(i + 21) * 5) | 0], clamp(z * 2.4) * (Math.sin(a) > 0.1 && !b.wide && Math.sin(a) * R * (r + l) > b.h * 0.45 ? 0.12 : b.wide && Math.cos(a) * R * (r + l) < -b.w * 0.45 ? 0.12 : 0.9));
+  },
+  /** A picture engraved in upright lines. */
+  engrave(i, b, t, q) {
+    const g = q.lines[i]; if (!g) return gone(b.cx, b.cy, C.ivory);
+    const s = Math.min(b.w, b.h) / 100, x = b.cx + (g[0] - 50) * s, k = out(q.p * 1.8 - g[0] / 130), mid = (g[1] + g[2]) / 2, sway = Math.sin(t * 0.9 + g[0] * 0.1) * 0.5 * s;
+    return [x, b.cy + (lerp(mid, g[1], k) - 50) * s + sway, x, b.cy + (lerp(mid, g[2], k) - 50) * s + sway, g[3] * s, g[3] * s, C.ivory, k > 0 ? 1 : 0];
+  },
+  lines(i, b, t) {
+    const R = Math.min(b.w, b.h) / 2, k = i % 12, g = (i / 12) | 0;
+    return g ? gone(b.cx, b.cy, C.clay) : ray(b.cx, b.cy, (k / 12) * TAU + t * 0.15, R * 0.12, R * (0.72 + 0.26 * noise(k + 2)), R * 0.05, R * 0.13, C.clay);
+  },
+};
+
+// Simple pictures for the seven personalities, on a 100 by 100 sheet. Cut with upright lines.
+const PICTURES = {
+  eye: (p) => { p.moveTo(4, 50); p.quadraticCurveTo(50, 4, 96, 50); p.quadraticCurveTo(50, 96, 4, 50); p.moveTo(71, 50); p.arc(50, 50, 21, 0, TAU); p.moveTo(60, 50); p.arc(50, 50, 10, 0, TAU); },
+  lens: (p) => { p.arc(42, 42, 34, 0, TAU); p.moveTo(66, 42); p.arc(42, 42, 24, 0, TAU); p.moveTo(64, 72); p.lineTo(72, 64); p.lineTo(96, 88); p.lineTo(88, 96); p.closePath(); },
+  blocks: (p) => { p.rect(6, 62, 27, 32); p.rect(36.5, 62, 27, 32); p.rect(67, 62, 27, 32); p.rect(21, 33, 27, 26); p.rect(52, 33, 27, 26); p.moveTo(36, 30); p.lineTo(50, 5); p.lineTo(64, 30); p.closePath(); },
+  book: (p) => { p.moveTo(48, 24); p.quadraticCurveTo(26, 10, 4, 20); p.lineTo(4, 80); p.quadraticCurveTo(26, 70, 48, 84); p.closePath(); p.moveTo(52, 24); p.quadraticCurveTo(74, 10, 96, 20); p.lineTo(96, 80); p.quadraticCurveTo(74, 70, 52, 84); p.closePath(); },
+  peaks: (p) => { p.moveTo(2, 90); p.lineTo(36, 22); p.lineTo(52, 54); p.lineTo(62, 38); p.lineTo(98, 90); p.closePath(); p.moveTo(90, 20); p.arc(80, 20, 10, 0, TAU); },
+  boat: (p) => { p.moveTo(8, 70); p.lineTo(92, 70); p.lineTo(78, 92); p.lineTo(22, 92); p.closePath(); p.moveTo(46, 6); p.lineTo(46, 64); p.lineTo(10, 64); p.closePath(); p.moveTo(52, 18); p.lineTo(88, 64); p.lineTo(52, 64); p.closePath(); },
+  rook: (p) => { p.moveTo(22, 8); p.lineTo(36, 8); p.lineTo(36, 18); p.lineTo(43, 18); p.lineTo(43, 8); p.lineTo(57, 8); p.lineTo(57, 18); p.lineTo(64, 18); p.lineTo(64, 8); p.lineTo(78, 8); p.lineTo(78, 32); p.lineTo(68, 40); p.lineTo(72, 74); p.lineTo(82, 82); p.lineTo(82, 94); p.lineTo(18, 94); p.lineTo(18, 82); p.lineTo(28, 74); p.lineTo(32, 40); p.lineTo(22, 32); p.closePath(); },
+};
+function engraving(name) {
+  const ctx = document.createElement('canvas').getContext('2d'), p = new Path2D(), segs = []; PICTURES[name](p);
+  for (let x = 1.5; x < 99; x += 1.25) { let a = null; for (let y = 0; y <= 100; y += 0.5) { const on = ctx.isPointInPath(p, x, y, 'evenodd'); if (on && a === null) a = y; if (!on && a !== null) { if (y - a > 1) segs.push([x, a, y, 0.82]); a = null; } } }
+  return segs.slice(0, STRIPS);
+}
+
+/** Draws strips with a soft cut-paper edge. */
+function paint(ctx, get, scale = 1) {
+  const all = []; for (let i = 0; i < STRIPS; i++) { const s = get(i); if (s[7] > 0.01 && s[4] + s[5] > 0.05) all.push(s); }
+  const quad = (s, dx, dy) => { const x = s[2] - s[0], y = s[3] - s[1], l = Math.hypot(x, y) || 1, nx = -y / l / 2, ny = x / l / 2; ctx.moveTo(s[0] + nx * s[4] + dx, s[1] + ny * s[4] + dy); ctx.lineTo(s[2] + nx * s[5] + dx, s[3] + ny * s[5] + dy); ctx.lineTo(s[2] - nx * s[5] + dx, s[3] - ny * s[5] + dy); ctx.lineTo(s[0] - nx * s[4] + dx, s[1] - ny * s[4] + dy); ctx.closePath(); };
+  ctx.fillStyle = 'rgba(20,20,19,.13)'; ctx.beginPath(); for (const s of all) if (s[7] > 0.6) quad(s, 1.2 * scale, 2 * scale); ctx.fill();
+  for (const s of all) { ctx.fillStyle = rgb(s[6], s[7]); ctx.beginPath(); quad(s, 0, 0); ctx.fill(); }
+}

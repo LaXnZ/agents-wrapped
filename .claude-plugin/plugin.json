@@ -1,0 +1,10 @@
+{
+  "name": "wrapped",
+  "version": "1.0.0",
+  "description": "Your year with Claude and every other coding agent, as a private interactive story.",
+  "author": { "name": "LaXnZ", "url": "https://github.com/LaXnZ" },
+  "homepage": "https://github.com/LaXnZ/claude-wrapped",
+  "repository": "https://github.com/LaXnZ/claude-wrapped",
+  "license": "MIT",
+  "keywords": ["wrapped", "year in review", "stats", "claude code", "codex", "cursor"]
+}

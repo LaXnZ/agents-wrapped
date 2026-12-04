@@ -1,0 +1,83 @@
+---
+name: claude-wrapped
+description: Builds a person's "Wrapped", an interactive year in review of how they worked with Claude and every other coding agent on their computer (Claude Code, Codex, Cursor, Copilot, Gemini CLI, OpenCode, Cline and more), like Spotify Wrapped. Use it whenever someone says "claude wrapped", "my wrapped", "/claude-wrapped", "my year with Claude", "my AI year in review", "how much did I use Claude or Codex this year", or wants fun stats, a recap or a share card about their own agent or chat history, even if they don't say Wrapped. It first shows what it found so they can change things, then makes one private HTML page. Nothing is uploaded and no history is changed.
+argument-hint: "[--year 2026] [--name Nilu] [path to a chat export]"
+---
+
+# Claude Wrapped
+
+Makes one HTML page that tells someone the story of their year with their coding agents: 366 strips of paper, one for each day, that turn into a spark, a clock, a pack of cards and a picture of who they are.
+
+A script does all the reading. You only ever see a short table and a file of numbers, so a year of history costs almost no tokens. Keep it that way: don't open session files, `history.jsonl` or exports yourself. Those are private, and the script already has what the page needs.
+
+Work in two steps, because people like to see what was found and change something before the page exists.
+
+`SKILL` below is the folder this file is in.
+
+## 1. Look
+
+Check that Node 18 or newer is there with `node --version`. If it isn't, tell them to install the LTS from nodejs.org, and stop.
+
+```bash
+node "SKILL/scripts/wrapped.mjs" --look
+```
+
+Pass on anything they already gave you: `--year`, `--days`, `--chat <export>`, `--also <folder>`. It usually takes a few seconds and can take a minute on a very large history. It prints a table of every agent it found, with prompts and dates, plus what is missing.
+
+Show them the table as it is. Then ask, in one message:
+
+- Is anything to leave out? (an agent, or work they don't want counted)
+- What first name should be on the cover, if any?
+- Is the period right? Offer an earlier year if the table shows one.
+- Do they want to add something from the "you could add" line? Only mention what could help them. The section below says how.
+
+If they asked you to just make it, skip the questions and go on with sensible choices.
+
+## 2. Wrap
+
+Build from the look, without reading everything again:
+
+```bash
+node "SKILL/scripts/wrapped.mjs" --again --name "Nilu" --skip "Cursor"
+```
+
+Leave out the options they don't need. If they added a source after the look, run `--look` once more with it first, then `--again`.
+
+The page opens in their browser and its path is printed. Tell them to turn the sound on. Give a teaser of one or two lines, and don't spoil the big reveals (the guess, the top model, who they are).
+
+### The note from Claude
+
+A short note near the end makes the page feel personal. Offer it, or just do it if they said to go ahead. Read only `~/claude-wrapped/stats-<year>.json`, which holds numbers and no prompts. Write two to four short sentences to them as yourself: something specific that the numbers show, something kind that is true, and a look ahead. No flattery, no guesses about their work or life, and no dashes. Save it as a plain text file outside the skill folder, then build again with `--note <file>`.
+
+## When history is missing
+
+Claude Code deletes session files after 30 days by default. The script makes up for that in several ways, so check the table before you apologise for anything:
+
+| Source | What it adds | How |
+|---|---|---|
+| Prompt history and daily totals | Every prompt, often for a year or more | Always read |
+| The diary in `~/claude-wrapped/diary.json` | Days it counted on earlier runs | Automatic. Suggest running this again every few weeks |
+| claude.ai or ChatGPT export | All chats in those apps | They ask for it in the app (claude.ai: Settings, Privacy, Export data), get a zip by email, then use `--chat <zip>` |
+| Another computer or a backup | Sessions from there | Copy its `.claude` folder somewhere and use `--also <folder>`. Copies aren't counted twice |
+| Git | Commits that credit Claude, for as long as the repo exists | `--git`. It runs `git log` in folders where they used an agent, so ask first |
+| Any other agent | Its whole history | `--import <file>`. Read `references/import-format.md`, then write a small converter that runs on their computer |
+
+To keep more next time, they can add `"cleanupPeriodDays": 400` to `~/.claude/settings.json`. Explain it and offer. Only change their settings if they say yes.
+
+## What it promises
+
+People will ask whether this is safe. The answers, and why they are true:
+
+- It opens history for reading only. SQLite files are opened in a mode that can't create lock or journal files. It refuses to save inside any agent's own folder.
+- It makes no network requests. The page has a security policy that blocks them too.
+- The page holds numbers, dates, and names from fixed lists (agents, models, languages, common words). No prompts, replies, file names, project names, skill names or paths.
+- The diary is numbers per day. They can delete it at any time, or use `--no-diary`.
+
+## If something goes wrong
+
+- **No history found:** they may mostly use the app. Explain the export.
+- **An agent they use isn't in the table:** see the import row above. Run `--help` for the built in list.
+- **"couldn't read its history" for one agent:** the rest still works. SQLite based agents (Cursor, OpenCode, Goose) need the `sqlite3` command or Node 22.5 or newer.
+- **The numbers look low for models and tools:** those come from session files, so older months may be missing. The page says so where it matters.
+
+Run `node "SKILL/scripts/wrapped.mjs" --help` for every option, and `--demo` to show the page with a made up year.

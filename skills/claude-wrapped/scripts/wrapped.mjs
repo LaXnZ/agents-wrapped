@@ -1,0 +1,154 @@
+#!/usr/bin/env node
+// Claude Wrapped. Reads the history your coding agents keep on this computer and writes one HTML page.
+// It opens history for reading only, makes no network requests, and writes only to the output folder.
+import { chmodSync, existsSync, lstatSync, mkdirSync, readFileSync, realpathSync, renameSync, writeFileSync } from 'node:fs';
+import { homedir } from 'node:os';
+import { isAbsolute, join, relative, resolve } from 'node:path';
+import { spawn } from 'node:child_process';
+import { randomBytes } from 'node:crypto';
+import { parseArgs } from 'node:util';
+import { Days, joinAgents, mergeDays } from './days.mjs';
+import { readChatExport, readGit, readHistory, readSessions, readStatsCache } from './sources.mjs';
+import { AGENTS, readImport } from './agents.mjs';
+import { tell, yearsBefore } from './story.mjs';
+import { demoDays } from './demo.mjs';
+import { page } from './page.mjs';
+
+const HELP = `Claude Wrapped: your year with your coding agents, as an interactive page.
+
+  node wrapped.mjs --look        See what was found, and build nothing yet.
+  node wrapped.mjs --again       Build the page from that look, without reading again.
+  node wrapped.mjs [options]     Do both at once.
+
+  --year 2026          The year to show. The default is this year, or last year in January.
+  --days 90            Show the last 90 days instead of a year.
+  --name "Nilu"        Your first name, for the cover and the share card.
+  --only "Codex,Cursor"  Use only these agents. Or --skip to leave some out.
+  --chat <file>        Add a claude.ai or ChatGPT data export (zip, folder or conversations.json).
+  --import <file>      Add history from any other agent (see references/import-format.md).
+  --also <folder>      Add a .claude folder copied from another computer or a backup.
+  --git                Count commits that credit Claude, in folders where you used it.
+  --note <file>        A short note to show near the end (plain text).
+  --out <folder>       Where to save. The default is ~/claude-wrapped.
+  --no-diary           Don't keep the diary of daily numbers.
+  --no-open            Don't open the page.
+  --demo               Use a made-up year.
+
+--chat, --import and --also can be repeated. Nothing leaves your computer.`;
+
+const list = { type: 'string', multiple: true, default: [] };
+let o;
+try {
+  o = parseArgs({ options: { year: { type: 'string' }, days: { type: 'string' }, name: { type: 'string', default: '' }, only: { type: 'string' }, skip: { type: 'string' }, chat: list, import: list, also: list, git: { type: 'boolean' }, note: { type: 'string' }, again: { type: 'boolean' }, look: { type: 'boolean' }, out: { type: 'string' }, 'no-diary': { type: 'boolean' }, 'no-open': { type: 'boolean' }, demo: { type: 'boolean' }, help: { type: 'boolean', short: 'h' } } }).values;
+} catch (e) { stop(`${e.message}\n\n${HELP}`); }
+if (o.help) { console.log(HELP); process.exit(0); }
+
+const say = (s) => process.stderr.write(s + '\n');
+function stop(s) { process.stderr.write(s + '\n'); process.exit(1); }
+const path = (p) => resolve(p.replace(/^~(?=$|[\\/])/, homedir()));
+const home = homedir(), root = path(process.env.CLAUDE_CONFIG_DIR || join(home, '.claude')), out = path(o.out || join(home, 'claude-wrapped'));
+
+// The output must never land inside a folder an agent keeps its history in.
+const real = (p) => { let q = p; const tail = []; while (!existsSync(q)) { tail.unshift(q.split(/[\\/]/).pop()); q = resolve(q, '..'); } return join(realpathSync(q), ...tail); };
+const inside = (child, parent) => { const r = relative(real(parent), real(child)); return !r || (!r.startsWith('..') && !isAbsolute(r)); };
+for (const d of [root, ...o.also.map(path), ...['.claude', '.codex', '.gemini', '.cursor', '.qwen', '.factory', '.copilot', '.pi', '.local/share/opencode'].map((x) => join(home, x))]) if (existsSync(d) && inside(out, d)) stop(`The output folder is inside ${d}. Choose another one with --out, so your history stays untouched.`);
+mkdirSync(out, { recursive: true });
+if (inside(home, out)) stop('Choose a folder for --out, not your home folder itself.');
+
+function save(name, text) {
+  const f = join(out, name), tmp = f + '.tmp';
+  if (existsSync(f) && lstatSync(f).isSymbolicLink()) stop(`${f} is a link to somewhere else, so I left it alone.`);
+  writeFileSync(tmp, text, { mode: 0o600 }); try { chmodSync(tmp, 0o600); } catch {}
+  renameSync(tmp, f); return f;
+}
+const load = (name) => { try { return JSON.parse(readFileSync(join(out, name), 'utf8')); } catch { return null; } };
+
+// Which dates?
+const now = new Date(), year = +(o.year || (o.days ? now.getFullYear() : now.getMonth() ? now.getFullYear() : now.getFullYear() - 1));
+if (!Number.isInteger(year) || year < 2023 || year > now.getFullYear()) stop(`--year should be between 2023 and ${now.getFullYear()}.`);
+const back = o.days ? +o.days : 0; if (o.days && !(back >= 7 && back <= 366)) stop('--days should be between 7 and 366.');
+const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+const to = back ? today : o.demo ? new Date(year, 11, 31) : new Date(Math.min(+today, +new Date(year, 11, 31)));
+const from = back ? new Date(today.getFullYear(), today.getMonth(), today.getDate() - back + 1) : new Date(year, 0, 1);
+const label = back ? `Last ${back} days` : String(year);
+
+const names = (x) => new Set((x || '').split(',').map((n) => n.trim().toLowerCase()).filter(Boolean));
+const only = names(o.only), skip = names(o.skip), use = (n) => (!only.size || only.has(n.toLowerCase())) && !skip.has(n.toLowerCase());
+const diary = o.demo ? null : load('diary.json'), was = diary?.agents || {};
+for (const n of [...only, ...skip]) if (![...Object.keys(AGENTS), ...Object.keys(was), 'Claude Code', 'Claude app', 'ChatGPT'].some((x) => x.toLowerCase() === n)) stop(`I don't know an agent called "${n}". I know: ${['Claude Code', ...Object.keys(AGENTS)].join(', ')}. For others, see --import.`);
+
+let byAgent = {}; const notes = [];
+if (o.again) {
+  if (!diary) stop('There is nothing to build from yet. Run it once with --look first.');
+  byAgent = Object.fromEntries(Object.entries(was).filter(([n]) => use(n)));
+} else if (!o.demo) {
+  const salt = diary?.salt || randomBytes(8).toString('hex'), live = {}, make = (name) => (live[name] ||= new Days(salt));
+  const found = { sessions: new Set(), projects: new Set() };
+
+  if (use('Claude Code')) {
+    const days = make('Claude Code'); let cache = {};
+    for (const r of [root, ...o.also.map(path)]) {
+      if (!existsSync(r)) { if (r !== root) notes.push(`${r} isn't there, so it was skipped.`); continue; }
+      say(`Reading Claude Code (${r === root ? 'this computer' : 'copy'})`);
+      await readHistory(r, days, found);
+    }
+    for (const r of [root, ...o.also.map(path)]) {
+      let last = 0;
+      if (existsSync(r)) { await readSessions(r, days, found, (p) => { if (p - last > 0.25) { last = p; say(`  ${Math.round(p * 100)}%`); } }); cache = mergeDays(cache, readStatsCache(r)); }
+    }
+    byAgent['Claude Code'] = mergeDays(cache, days.finish());
+    for (const [k, d] of Object.entries(days.days)) if (d.a) byAgent['Claude Code'][k].a = d.a; // real sessions beat the daily totals
+  }
+  for (const [name, read] of Object.entries(AGENTS)) {
+    if (!use(name)) continue;
+    try { await read({ home, days: make(name), found }); } catch (e) { notes.push(`${name}: couldn't read its history (${e.code || e.name}).`); }
+    if (Object.keys(live[name].days).length) say(`Found ${name}`);
+  }
+  for (const f of o.chat) { const p = path(f); if (!existsSync(p)) stop(`I can't find ${p}.`); try { say(`Added ${readChatExport(p, make).toLocaleString('en')} chats from the export`); } catch (e) { stop(`That export couldn't be read: ${e.message}`); } }
+  for (const f of o.import) { const p = path(f); if (!existsSync(p)) stop(`I can't find ${p}.`); say(`Added ${(await readImport(p, make)).toLocaleString('en')} messages from the import`); }
+  for (const [n, d] of Object.entries(live)) if (n !== 'Claude Code') byAgent[n] = d.finish();
+  if (o.git) {
+    const g = readGit(found.projects); say(`Found ${g.total.toLocaleString('en')} commits with Claude in ${g.repos} projects`);
+    const c = (byAgent['Claude Code'] ||= {});
+    for (const [k, n] of Object.entries(g.days)) { const a = ((c[k] ||= {}).a ||= { replies: 0, words: 0, tokens: 0, models: {}, tools: {}, langs: {}, right: 0, helpers: 0, plans: 0, skills: 0, commits: 0, stopped: 0, slots: '0', partial: 1 }); a.commits = Math.max(a.commits, n); }
+  }
+  // The diary remembers days whose sessions have been deleted since the last run. It holds numbers only.
+  for (const n of Object.keys(was)) if (use(n)) byAgent[n] = mergeDays(was[n], byAgent[n] || {});
+  for (const n of Object.keys(byAgent)) if (!Object.keys(byAgent[n]).length) delete byAgent[n];
+  if (!o['no-diary'] && Object.keys(byAgent).length) save('diary.json', JSON.stringify({ about: 'Numbers per day, kept by Claude Wrapped. No prompts, names or paths. Delete it any time.', v: 1, salt, agents: { ...was, ...byAgent } }));
+}
+
+// The look: what was found, in a table short enough to read at a glance.
+if (o.look) {
+  const a = `${from.getFullYear()}-${String(from.getMonth() + 1).padStart(2, '0')}-${String(from.getDate()).padStart(2, '0')}`, inRange = (k) => k >= a && k <= `${to.getFullYear()}-12-31`;
+  const nice = (k) => new Date(k + 'T12:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }), num = (n) => n.toLocaleString('en');
+  const rows = Object.entries(byAgent).map(([n, d]) => { const ks = Object.keys(d).filter((k) => d[k].p?.n).sort(), yr = ks.filter(inRange); return { n, all: ks.reduce((t, k) => t + d[k].p.n, 0), yr: yr.reduce((t, k) => t + d[k].p.n, 0), days: yr.length, first: ks[0], last: ks.at(-1) }; }).filter((r) => r.all).sort((x, y) => y.yr - x.yr || y.all - x.all);
+  if (!rows.length) stop('I found no history on this computer. Use --chat to add a claude.ai or ChatGPT export, or --import for another agent.');
+  console.log(`| Agent | Prompts in ${label} | Days | All prompts found | From | To |\n|---|---:|---:|---:|---|---|`);
+  for (const r of rows) console.log(`| ${r.n} | ${num(r.yr)} | ${r.days} | ${num(r.all)} | ${nice(r.first)} | ${nice(r.last)} |`);
+  const s = tell(joinAgents(byAgent), { from, to, label }), gap = s.coverage;
+  console.log(`\nTogether in ${label}: ${num(s.prompts)} prompts, ${s.active} days, about ${num(s.hours)} hours.`);
+  const years = [...new Set(Object.values(byAgent).flatMap((d) => Object.keys(d).filter((k) => d[k].p).map((k) => k.slice(0, 4))))].sort();
+  if (years.length > 1) console.log(`Years with history: ${years.join(', ')}.`);
+  console.log(`Models, tools and replies are known for ${gap.workDays} of those ${s.active} days${gap.partial ? '. Older session files have been deleted, so those chapters cover less of the year.' : '.'}`);
+  const add = [!o.chat.length && !byAgent['Claude app'] && 'claude.ai chats (--chat)', !byAgent.ChatGPT && !o.chat.length && 'ChatGPT chats (--chat)', !o.git && 'commits made with Claude (--git)', !o.also.length && 'a .claude folder from another computer (--also)'].filter(Boolean);
+  if (add.length) console.log(`Not included, but you could add: ${add.join(', ')}.`);
+  for (const n of notes) console.log('Note: ' + n);
+  process.exit(0);
+}
+
+const days = o.demo ? demoDays(year) : joinAgents(byAgent);
+const note = o.note ? readFileSync(path(o.note), 'utf8').trim().slice(0, 900) : '';
+const s = tell(days, { from, to, name: o.name.trim().slice(0, 24), label, note });
+if (!back) s.before = o.demo ? [{ year: year - 1, prompts: 1204, days: 88, agent: 'Cursor', kind: 'fix' }] : yearsBefore(days, year);
+if (s.prompts < 5) stop(`I only found ${s.prompts} messages for ${label}, which isn't enough for a story. Try another --year, or add a claude.ai export with --chat.`);
+
+const id = back ? `last-${back}-days` : o.demo ? `${year}-demo` : year;
+save(`stats-${id}.json`, JSON.stringify(s, null, 1));
+const file = save(`wrapped-${id}.html`, page(s));
+for (const n of notes) say('Note: ' + n);
+console.log(file);
+if (!o['no-open']) {
+  const [cmd, args] = process.platform === 'darwin' ? ['open', [file]] : process.platform === 'win32' ? ['explorer.exe', [file]] : ['xdg-open', [file]];
+  spawn(cmd, args, { stdio: 'ignore', detached: true }).on('error', () => {}).unref();
+}
