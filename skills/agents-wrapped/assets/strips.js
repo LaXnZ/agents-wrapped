@@ -28,6 +28,19 @@ function layWords(q, b, count, per = 7) {
 }
 
 const A = {
+  /** Your weather: sun rays for the good moments, a warm glow, rain for the stuck ones, fog and a breeze. */
+  weather(i, b, t, q) {
+    let c = 0, at = 0; while (c < q.parts.length - 1 && i >= at + q.parts[c].n) at += q.parts[c++].n;
+    const part = q.parts[c], j = i - at, k = ease(clamp(q.p * 1.3 - noise(i) * 0.3)), sx = b.x + b.w * 0.66, sy = b.y + b.h * 0.3, R = Math.min(b.w, b.h);
+    let s;
+    if (part.k === 'sunny') s = ray(sx, sy, (j / part.n) * TAU + t * 0.03, R * 0.13, R * (0.2 + 0.1 * noise(i + 2)), 3 * b.k, 1.5 * b.k, part.c, 1);
+    else if (part.k === 'warm') s = ray(sx, sy, (j / part.n) * TAU - t * 0.02, R * 0.02, R * (0.07 + 0.05 * noise(i + 4)), 4 * b.k, 3 * b.k, part.c, 1);
+    else if (part.k === 'stormy') { const x = b.x + b.w * (0.04 + 0.62 * noise(i + 1)), y = b.y + b.h * (0.3 + 0.62 * ((noise(i + 3) + t * 0.22) % 1)); s = [x, y, x - 5 * b.k, y + 17 * b.k, 2.6 * b.k, 2.6 * b.k, part.c, 1]; }
+    else if (part.k === 'foggy') { const x = b.x + b.w * (noise(i + 5) * 0.8) + Math.sin(t * 0.3 + i) * 6 * b.k, y = b.y + b.h * (0.84 + 0.13 * noise(i + 6)); s = [x, y, x + (40 + 60 * noise(i + 7)) * b.k, y, 5 * b.k, 5 * b.k, part.c, 0.55]; }
+    else { const x = b.x + b.w * ((noise(i + 8) + t * 0.04) % 1), y = b.y + b.h * (0.55 + 0.2 * noise(i + 9)) + Math.sin(x * 0.03 + t) * 8 * b.k; s = [x, y, x + 22 * b.k, y + Math.sin(x * 0.03 + t + 1) * 4 * b.k, 3 * b.k, 3 * b.k, part.c, 1]; }
+    const dim = q.on && q.on !== part.k ? 0.22 : 1, fx = b.cx + (noise(i) - 0.5) * b.w, fy = b.y + b.h + 30;
+    return [lerp(fx, s[0], k), lerp(fy, s[1], k), lerp(fx, s[2], k), lerp(fy, s[3], k), s[4], s[5], s[6], s[7] * dim * (k > 0.01 ? 1 : 0)];
+  },
   /** Then and now: one message as lines of words. It shrinks or grows from the first month's length to the last. */
   words(i, b, t, q) {
     const most = Math.max(q.a, q.b), per = Math.max(1, Math.ceil(most / 300)), L = layWords(q, b, Math.ceil(most / per)), s = L.at[i];

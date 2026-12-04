@@ -3,6 +3,7 @@ import { dayKey, slotCount } from './days.mjs';
 import { person } from './person.mjs';
 
 const DAY = 864e5;
+const MOOD = { sunny: ['perfect', 'haha'], warm: ['please', 'thank you', 'sorry'], stormy: ['not working', 'try again', 'wait'], foggy: ['are you sure', 'actually'], breezy: ['why'] };
 const top = (o, n = 99) => Object.entries(o).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)).slice(0, n);
 const total = (o) => Object.values(o).reduce((a, b) => a + b, 0);
 const add = (to, from, f = (x) => x) => { for (const k in from || {}) to[k] = (to[k] || 0) + f(from[k]); };
@@ -65,7 +66,9 @@ export function tell(days, { from, to, name = '', label, note = '' }) {
   s.streak = { days: streak[0], from: streak[1] }; s.rest = { days: rest[0], from: rest[1] };
   s.stopBest = { day: stops[0], n: stops[1] }; s.helperBest = { day: helpers[0], n: helpers[1] };
   s.best = { day: best[0], prompts: best[1], hours: bestHours };
-  s.kinds = kinds; s.phrases = top(phrases, 8); s.typos = { total: total(typos), top: top(typos, 6) };
+  s.kinds = kinds; s.phrases = top(phrases, 8);
+  // Your weather: moods read only from phrases on the fixed list in text.mjs, never from your own words.
+  s.weather = Object.fromEntries(Object.entries(MOOD).map(([k, ws]) => [k, ws.reduce((n, w) => n + (phrases[w] || 0), 0)])); s.typos = { total: total(typos), top: top(typos, 6) };
   s.projects = { count: Object.keys(projects).length, share: total(projects) ? (top(projects, 1)[0]?.[1] || 0) / total(projects) : 0 };
   s.agents = Object.entries(agents).filter(([, a]) => a.prompts).sort((a, b) => b[1].prompts - a[1].prompts).map(([n, a]) => ({ name: n, ...a }));
   const replies = Object.values(models).reduce((n, m) => n + m.replies, 0) || 1;

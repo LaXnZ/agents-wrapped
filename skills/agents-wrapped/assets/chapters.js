@@ -119,6 +119,7 @@ const quirkChapter = (n) => {
 // For the newer chapters: the first and last month worth comparing, and how many month rows the year has.
 const TN = S.then && { f: S.then.from, t: S.then.to, F: MONTH[+S.then.from.key.slice(5) - 1], T: MONTH[+S.then.to.key.slice(5) - 1] };
 const ROWS = (() => { const a = dateOf(0), z = dateOf(DAYS - 1); return (z.getFullYear() - a.getFullYear()) * 12 + z.getMonth() - a.getMonth() + 1; })();
+const WX = [{ k: 'sunny', name: 'Sunny', says: '"perfect" or laughed', c: C.kraft }, { k: 'warm', name: 'Warm', says: 'please, thank you or sorry', c: C.clay }, { k: 'stormy', name: 'Stormy', says: '"not working", "try again" or "wait"', c: C.navy }, { k: 'foggy', name: 'Foggy', says: '"are you sure" or "actually"', c: C.ink }, { k: 'breezy', name: 'Breezy', says: '"why"', c: C.sky }];
 const span = (from, n) => `${dayName(from)} to ${dayName(from + n - 1)}`;
 
 const CHAPTERS = [
@@ -212,6 +213,20 @@ const CHAPTERS = [
     },
     act: { icon: 'quote', label: 'Say another', run: (api, q) => another(q.pick) },
     card: (q) => ({ lead: `I said “${S.phrases[q?.on || 0][0]}”`, big: s_(S.phrases[q?.on || 0][1], 'time'), tail: 'and meant it' }),
+  },
+  {
+    id: 'weather', icon: 'sunrise', title: 'Your weather', bg: C.ivory, mood: { root: 2, level: 1 }, when: () => Object.values(S.weather || {}).reduce((a, b) => a + b, 0) >= 30,
+    q: () => ({ p: 0, on: null, parts: share(WX.map((w) => ({ k: w.k, v: S.weather[w.k], c: w.c })).filter((x) => x.v), STRIPS) }), art: A.weather,
+    body(api, q) {
+      const all = WX.filter((w) => S.weather[w.k]), sum = all.reduce((n, w) => n + S.weather[w.k], 0), top = [...all].sort((a, b) => S.weather[b.k] - S.weather[a.k])[0], sun = (S.weather.sunny + S.weather.warm) / sum, storm = S.weather.stormy / sum;
+      const head = storm > 0.4 && sun > 0.2 ? 'Stormy, with sunny spells' : sun > 0.6 ? 'Mostly sunny' : storm > 0.5 ? 'A stormy year' : `Mostly ${top.name.toLowerCase()}`;
+      const about = (w) => `${w.name}: ${s_(S.weather[w.k], 'time')} you said ${w.says}.`, first = `You said thank you or please ${s_(S.weather.warm, 'time')}, and things went wrong ${s_(S.weather.stormy, 'time')}. Every sky has both.`;
+      q.say = one(head, head); q.tail = room(tail(first), [first, ...all.map(about)]);
+      const pick = (i) => { const w = all[i]; q.on = w.k; q.tail.textContent = about(w); Sound.count(S.weather[w.k] / Math.max(...all.map((x) => S.weather[x.k]))); };
+      return [lead('Your weather this year'), q.say, q.tail, h('div', { class: 'act' }, choices('Weather', all.map((w) => w.name), -1, pick))];
+    },
+    act: { icon: 'sunrise', label: 'Let it in', axis: 'y', len: 2000, ask: ['How did it feel?', 'Your weather', 'Drag up to let the sky in. It comes from a few phrases only, never your words.'], step: (api, q, k) => (q.p = k) },
+    card: () => { const sum = Object.values(S.weather).reduce((a, b) => a + b, 0) || 1; return { lead: 'My weather this year', big: (S.weather.sunny + S.weather.warm) / sum > 0.6 ? 'Mostly sunny' : 'Sun and storms', tail: `${fmt(S.weather.warm)} times please, thank you or sorry`, q: { p: 1 } }; },
   },
   {
     id: 'clock', fit: true, icon: 'clock', title: 'Your hour', bg: C.heather, mood: { root: 5, level: 1 }, q: () => ({ hour: S.clock.indexOf(Math.max(...S.clock)), dark: false }), art: A.clock,
