@@ -1,12 +1,12 @@
 ---
-name: claude-wrapped
-description: Builds a person's "Wrapped", an interactive year in review of how they worked with Claude and every other coding agent on their computer (Claude Code, Codex, Cursor, Copilot, Gemini CLI, OpenCode, Cline and more), like Spotify Wrapped. Use it whenever someone says "claude wrapped", "my wrapped", "/claude-wrapped", "my year with Claude", "my AI year in review", "how much did I use Claude or Codex this year", or wants fun stats, a recap or a share card about their own agent or chat history, even if they don't say Wrapped. It first shows what it found so they can change things, then makes one private HTML page. Nothing is uploaded and no history is changed.
+name: agents-wrapped
+description: Builds a person's "Wrapped", an interactive year in review of how they worked with Claude and every other coding agent on their computer (Claude Code, Codex, Cursor, Copilot, Gemini CLI, OpenCode, Cline and more), like Spotify Wrapped. Use it whenever someone says "claude wrapped", "my wrapped", "/agents-wrapped", "my year with Claude", "my AI year in review", "how much did I use Claude or Codex this year", or wants fun stats, a recap or a share card about their own agent or chat history, even if they don't say Wrapped. It first shows what it found so they can change things, then makes one private HTML page. Nothing is uploaded and no history is changed.
 argument-hint: "[--year 2026] [--name Nilu] [path to a chat export]"
 ---
 
-# Claude Wrapped
+# Agents Wrapped
 
-Makes one HTML page that tells someone the story of their year with their coding agents: 366 strips of paper, one for each day, that turn into a spark, a clock, a pack of cards and a picture of who they are.
+Makes one HTML page that tells someone the story of their year with their coding agents: 366 strips of paper, one for each day, that turn into a spark, a clock, a pack of cards and a picture of who they are. It is a tall 9:16 story that behaves like water: it bends and swirls under the cursor or a finger.
 
 A script does all the reading. You only ever see a short table and a file of numbers, so a year of history costs almost no tokens. Keep it that way: don't open session files, `history.jsonl` or exports yourself. Those are private, and the script already has what the page needs.
 
@@ -43,11 +43,11 @@ node "SKILL/scripts/wrapped.mjs" --again --name "Nilu" --skip "Cursor"
 
 Leave out the options they don't need. If they added a source after the look, run `--look` once more with it first, then `--again`.
 
-The page opens in their browser and its path is printed. Tell them to turn the sound on. Give a teaser of one or two lines, and don't spoil the big reveals (the guess, the top model, who they are).
+The page opens in their browser and its path is printed. Tell them to turn the sound on and to stir the picture with the cursor. Give a teaser of one or two lines, and don't spoil the big reveals (the guess, the top model, who they are).
 
 ### The note from Claude
 
-A short note near the end makes the page feel personal. Offer it, or just do it if they said to go ahead. Read only `~/claude-wrapped/stats-<year>.json`, which holds numbers and no prompts. Write two to four short sentences to them as yourself: something specific that the numbers show, something kind that is true, and a look ahead. No flattery, no guesses about their work or life, and no dashes. Save it as a plain text file outside the skill folder, then build again with `--note <file>`.
+A short note near the end makes the page feel personal. Offer it, or just do it if they said to go ahead. Read only `~/agents-wrapped/stats-<year>.json`, which holds numbers and no prompts. Write two to four short sentences to them as yourself: something specific that the numbers show, something kind that is true, and a look ahead. No flattery, no guesses about their work or life, and no dashes. Save it as a plain text file outside the skill folder, then build again with `--note <file>`.
 
 ## When history is missing
 
@@ -56,7 +56,7 @@ Claude Code deletes session files after 30 days by default. The script makes up 
 | Source | What it adds | How |
 |---|---|---|
 | Prompt history and daily totals | Every prompt, often for a year or more | Always read |
-| The diary in `~/claude-wrapped/diary.json` | Days it counted on earlier runs | Automatic. Suggest running this again every few weeks |
+| The diary in `~/agents-wrapped/diary.json` | Days it counted on earlier runs | Automatic. Suggest running this again every few weeks |
 | claude.ai or ChatGPT export | All chats in those apps | They ask for it in the app (claude.ai: Settings, Privacy, Export data), get a zip by email, then use `--chat <zip>` |
 | Another computer or a backup | Sessions from there | Copy its `.claude` folder somewhere and use `--also <folder>`. Copies aren't counted twice |
 | Git | Commits that credit Claude, for as long as the repo exists | `--git`. It runs `git log` in folders where they used an agent, so ask first |

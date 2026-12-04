@@ -35,7 +35,7 @@ const A = {
     return ray(b.cx, b.cy, a, r0, r0 + len * (mine ? 1.06 : 1), w * 0.16, n ? w * (mine ? 1.9 : 0.86) : w * 0.24, mine ? (o.hot || C.white) : c, lit ? 1 : 0.14);
   },
   dawn(i, b, t, p) {
-    const R = Math.min(b.w * 0.6, b.h * 0.94), cy = b.y + b.h - 12 + R * 0.6 * (1 - out(p)), a = PI + ((i + 0.5) / STRIPS) * PI, l = 0.78 + 0.22 * Math.sin(i * 0.9 + t * 0.7) * Math.sin(i * 0.23 - t * 0.4);
+    const R = Math.min(b.w * 0.6, b.h * 0.94), cy = b.y + b.h - 24 + R * 0.6 * (1 - out(p)), a = PI + ((i + 0.5) / STRIPS) * PI, l = 0.78 + 0.22 * Math.sin(i * 0.9 + t * 0.7) * Math.sin(i * 0.23 - t * 0.4);
     return ray(b.cx, cy, a, R * 0.42, R * l, 1.5, R * 0.011, mix(C.white, C.kraft, noise(i) * 0.75));
   },
   /** Strips drop onto a heap as the count goes up. */
@@ -104,7 +104,7 @@ const A = {
   },
   warp(i, b, t, q) {
     const a = noise(i) * TAU, sp = 0.16 + noise(i + 5) * 0.3, z = (noise(i + 9) + t * sp * 0.5 + (q.jump || 0) * 0.4) % 1, R = Math.hypot(b.W, b.H) * 0.6, r = 0.13 + z * z * 0.95, l = 0.02 + z * 0.12;
-    return ray(b.cx, b.cy, a, R * r, R * (r + l), z * 2, z * 8 + 0.5, [C.clay, C.heather, C.sky, C.kraft, C.fig][(noise(i + 21) * 5) | 0], clamp(z * 2.4) * (Math.sin(a) > 0.1 && !b.wide && Math.sin(a) * R * (r + l) > b.h * 0.45 ? 0.12 : b.wide && Math.cos(a) * R * (r + l) < -b.w * 0.45 ? 0.12 : 0.9));
+    return ray(b.cx, b.cy, a, R * r, R * (r + l), z * 2, z * 8 + 0.5, [C.clay, C.heather, C.sky, C.kraft, C.fig][(noise(i + 21) * 5) | 0], clamp(z * 2.4) * (Math.sin(a) * R * (r + l) > b.h * 0.45 ? 0.12 : 0.9));
   },
   /** A picture engraved in upright lines. */
   engrave(i, b, t, q) {
@@ -134,10 +134,10 @@ function engraving(name) {
   return segs.slice(0, STRIPS);
 }
 
-/** Draws strips with a soft cut-paper edge. */
+/** Draws strips with a soft shadow and rounded ends. */
 function paint(ctx, get, scale = 1) {
   const all = []; for (let i = 0; i < STRIPS; i++) { const s = get(i); if (s[7] > 0.01 && s[4] + s[5] > 0.05) all.push(s); }
   const quad = (s, dx, dy) => { const x = s[2] - s[0], y = s[3] - s[1], l = Math.hypot(x, y) || 1, nx = -y / l / 2, ny = x / l / 2; ctx.moveTo(s[0] + nx * s[4] + dx, s[1] + ny * s[4] + dy); ctx.lineTo(s[2] + nx * s[5] + dx, s[3] + ny * s[5] + dy); ctx.lineTo(s[2] - nx * s[5] + dx, s[3] - ny * s[5] + dy); ctx.lineTo(s[0] - nx * s[4] + dx, s[1] - ny * s[4] + dy); ctx.closePath(); };
   ctx.fillStyle = 'rgba(20,20,19,.13)'; ctx.beginPath(); for (const s of all) if (s[7] > 0.6) quad(s, 1.2 * scale, 2 * scale); ctx.fill();
-  for (const s of all) { ctx.fillStyle = rgb(s[6], s[7]); ctx.beginPath(); quad(s, 0, 0); ctx.fill(); }
+  for (const s of all) { ctx.fillStyle = rgb(s[6], s[7]); ctx.beginPath(); quad(s, 0, 0); ctx.fill(); if (s[5] > 3.5) { ctx.beginPath(); ctx.arc(s[2], s[3], s[5] / 2, 0, TAU); ctx.fill(); if (s[4] > 3.5) { ctx.beginPath(); ctx.arc(s[0], s[1], s[4] / 2, 0, TAU); ctx.fill(); } } }
 }

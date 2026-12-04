@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Claude Wrapped. Reads the history your coding agents keep on this computer and writes one HTML page.
+// Agents Wrapped. Reads the history your coding agents keep on this computer and writes one HTML page.
 // It opens history for reading only, makes no network requests, and writes only to the output folder.
 import { chmodSync, existsSync, lstatSync, mkdirSync, readFileSync, realpathSync, renameSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
@@ -14,7 +14,7 @@ import { tell, yearsBefore } from './story.mjs';
 import { demoDays } from './demo.mjs';
 import { page } from './page.mjs';
 
-const HELP = `Claude Wrapped: your year with your coding agents, as an interactive page.
+const HELP = `Agents Wrapped: your year with your coding agents, as an interactive page.
 
   node wrapped.mjs --look        See what was found, and build nothing yet.
   node wrapped.mjs --again       Build the page from that look, without reading again.
@@ -29,7 +29,7 @@ const HELP = `Claude Wrapped: your year with your coding agents, as an interacti
   --also <folder>      Add a .claude folder copied from another computer or a backup.
   --git                Count commits that credit Claude, in folders where you used it.
   --note <file>        A short note to show near the end (plain text).
-  --out <folder>       Where to save. The default is ~/claude-wrapped.
+  --out <folder>       Where to save. The default is ~/agents-wrapped.
   --no-diary           Don't keep the diary of daily numbers.
   --no-open            Don't open the page.
   --demo               Use a made-up year.
@@ -46,7 +46,7 @@ if (o.help) { console.log(HELP); process.exit(0); }
 const say = (s) => process.stderr.write(s + '\n');
 function stop(s) { process.stderr.write(s + '\n'); process.exit(1); }
 const path = (p) => resolve(p.replace(/^~(?=$|[\\/])/, homedir()));
-const home = homedir(), root = path(process.env.CLAUDE_CONFIG_DIR || join(home, '.claude')), out = path(o.out || join(home, 'claude-wrapped'));
+const home = homedir(), root = path(process.env.CLAUDE_CONFIG_DIR || join(home, '.claude')), out = path(o.out || join(home, 'agents-wrapped'));
 
 // The output must never land inside a folder an agent keeps its history in.
 const real = (p) => { let q = p; const tail = []; while (!existsSync(q)) { tail.unshift(q.split(/[\\/]/).pop()); q = resolve(q, '..'); } return join(realpathSync(q), ...tail); };
@@ -115,7 +115,7 @@ if (o.again) {
   // The diary remembers days whose sessions have been deleted since the last run. It holds numbers only.
   for (const n of Object.keys(was)) if (use(n)) byAgent[n] = mergeDays(was[n], byAgent[n] || {});
   for (const n of Object.keys(byAgent)) if (!Object.keys(byAgent[n]).length) delete byAgent[n];
-  if (!o['no-diary'] && Object.keys(byAgent).length) save('diary.json', JSON.stringify({ about: 'Numbers per day, kept by Claude Wrapped. No prompts, names or paths. Delete it any time.', v: 1, salt, agents: { ...was, ...byAgent } }));
+  if (!o['no-diary'] && Object.keys(byAgent).length) save('diary.json', JSON.stringify({ about: 'Numbers per day, kept by Agents Wrapped. No prompts, names or paths. Delete it any time.', v: 1, salt, agents: { ...was, ...byAgent } }));
 }
 
 // The look: what was found, in a table short enough to read at a glance.

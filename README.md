@@ -1,10 +1,12 @@
-# Claude Wrapped
+# Agents Wrapped
 
-Your year with Claude and every other coding agent, as an interactive story. It is made on your computer and it stays there.
+Your year with Claude Code, Codex, Cursor, Copilot and every other coding agent, as one interactive story. It is made on your computer and it stays there.
 
-![The story playing: a parcel unwraps, the messages pile up, the year turns into a spark, a pack of model cards opens](docs/story.webp)
+![The story playing: the cursor stirs a parcel like water, it unwraps, colours flood in, the year turns into a spark, a pack of model cards opens](docs/story.webp)
 
 Every day of your year is one strip of paper. The same 366 strips become a parcel, a heap, a spark, a shelf of books, a clock, tally marks, a pack of cards and, at the end, a picture of who you are. The shape of your spark comes from your own days, so no two look the same.
+
+And the whole page is water. Move your cursor or your finger and it swirls, leaves ink behind and settles again. Every chapter floods in from where you pressed.
 
 **Want a look first?** Download [docs/demo.html](docs/demo.html) and open it. It shows a made up year.
 
@@ -17,21 +19,21 @@ You need [Node](https://nodejs.org) 18 or newer. Then pick one.
 **As a plugin in Claude Code** (easy to update later):
 
 ```
-/plugin marketplace add LaXnZ/claude-wrapped
-/plugin install wrapped@laxnz
+/plugin marketplace add LaXnZ/agents-wrapped
+/plugin install agents-wrapped@laxnz
 ```
 
 **Or ask Claude to do it.** Paste this into Claude Code:
 
 ```
-Clone https://github.com/LaXnZ/claude-wrapped and copy its skills/claude-wrapped folder into ~/.claude/skills
+Clone https://github.com/LaXnZ/agents-wrapped and copy its skills/agents-wrapped folder into ~/.claude/skills
 ```
 
 **Or do it yourself** on a Mac or Linux:
 
 ```bash
-git clone https://github.com/LaXnZ/claude-wrapped
-mkdir -p ~/.claude/skills && cp -r claude-wrapped/skills/claude-wrapped ~/.claude/skills/
+git clone https://github.com/LaXnZ/agents-wrapped
+mkdir -p ~/.claude/skills && cp -r agents-wrapped/skills/agents-wrapped ~/.claude/skills/
 ```
 
 On Windows, copy the same folder to `%USERPROFILE%\.claude\skills\`.
@@ -40,7 +42,7 @@ On Windows, copy the same folder to `%USERPROFILE%\.claude\skills\`.
 
 Start a new Claude Code session and say:
 
-> make my Claude Wrapped
+> make my Agents Wrapped
 
 **1. It looks first.** You get a table like this before anything is made, so you can change things:
 
@@ -52,7 +54,7 @@ Start a new Claude Code session and say:
 
 Leave an agent out, pick another year, add your name, or add an export.
 
-**2. Then it wraps.** The page opens in your browser. Turn the sound on. You can drag the dial, turn the spark, tear the pack and flip the cards. Every chapter can be saved as a picture, and the last one is a card to share.
+**2. Then it wraps.** The page opens in your browser. Turn the sound on. The story is always a tall 9:16 picture, so it looks the same on a phone, on a big screen and in a screen recording. You can drag the dial, turn the spark, tear the pack and flip the cards. Every chapter can be saved as a picture, and the last one is a card to share.
 
 The reading is done by a script, not by Claude, so thousands of prompts cost almost no tokens. Claude only sees the table.
 
@@ -61,14 +63,14 @@ The reading is done by a script, not by Claude, so thousands of prompts cost alm
 The script works on its own too:
 
 ```bash
-cd ~/.claude/skills/claude-wrapped
+cd ~/.claude/skills/agents-wrapped
 node scripts/wrapped.mjs --look                  # see what was found
 node scripts/wrapped.mjs --again --name Nilu     # build the page from it
 node scripts/wrapped.mjs --demo                  # a made up year
 node scripts/wrapped.mjs --help                  # everything else
 ```
 
-Your page is saved as `~/claude-wrapped/wrapped-2026.html`. It is one file that works without the internet.
+Your page is saved as `~/agents-wrapped/wrapped-2026.html`. It is one file that works without the internet.
 
 ## What it can read
 
@@ -79,11 +81,11 @@ It looks for all of these by itself and puts them into one story.
 | Claude Code, Cursor, GitHub Copilot in VS Code, Gemini CLI, Qwen Code, Factory Droid | Real history |
 | Codex, Copilot CLI, OpenCode, Cline, Roo Code, Kilo Code, Pi, Goose, Continue, Aider | Sample files in their format |
 | claude.ai and ChatGPT chats, from their data export | Sample files in their format |
-| **Anything else**, through a [simple import format](skills/claude-wrapped/references/import-format.md) | Sample files |
+| **Anything else**, through a [simple import format](skills/agents-wrapped/references/import-format.md) | Sample files |
 
 If your agent isn't in the list, tell Claude which one you use. The skill explains how to convert its history on your computer.
 
-Found something that doesn't add up for your agent? Please [open an issue](https://github.com/LaXnZ/claude-wrapped/issues) with the numbers you expected. Don't attach your history.
+Found something that doesn't add up for your agent? Please [open an issue](https://github.com/LaXnZ/agents-wrapped/issues) with the numbers you expected. Don't attach your history.
 
 ## "But my old sessions are gone"
 
@@ -113,7 +115,7 @@ The skill never changes your settings by itself.
 | Nothing is sent anywhere | The scripts have no network code. The page has a security policy that blocks every request |
 | Your words stay private | Prompts are turned into counts and thrown away. The page has no prompts, replies, file names, project names or paths |
 | Names can't leak | Models, tools and languages are rebuilt from fixed lists. A private model shows up as "Another model" |
-| You can delete it | Everything it makes is in `~/claude-wrapped` |
+| You can delete it | Everything it makes is in `~/agents-wrapped` |
 
 There is a [test for each of these](tests/wrapped.test.mjs). It builds a pretend home folder with every agent in it, hides a secret word in every private place, and checks that the word never comes out and that no history file changes.
 
@@ -123,14 +125,14 @@ The note from Claude near the end is the only text written about you. Claude wri
 
 - **Messages** are what you typed. Commands, tool results and automatic messages don't count.
 - **Hours** count every 5 minutes in which you or an agent did something. Two agents at once count once. On days without session files only your messages are known, so the real number is higher.
-- **Kinds of work** and **phrases** come from short word lists in [text.mjs](skills/claude-wrapped/scripts/text.mjs).
+- **Kinds of work** and **phrases** come from short word lists in [text.mjs](skills/agents-wrapped/scripts/text.mjs).
 - **Scrambled words** are common words with all the right letters in the wrong order, like "everyhting".
 - **Replies** are steps. One answer from an agent can have many.
 
 ## What's inside
 
 ```
-skills/claude-wrapped/
+skills/agents-wrapped/
   SKILL.md                 what Claude does, step by step
   references/              the import format for other agents
   scripts/
@@ -145,6 +147,7 @@ skills/claude-wrapped/
   assets/
     strips.js              the 366 strips and every picture they make
     chapters.js            the chapters
+    water.js               the liquid: a small fluid simulation on the graphics card
     sound.js               the music, made in the browser
     app.js, style.css      moving around, saving pictures, the look
     fonts/                 Source Serif 4 and Instrument Sans
@@ -152,6 +155,8 @@ tests/                     npm test
 ```
 
 There is nothing to install and nothing to build. To add an agent, write a reader in `agents.mjs` (most are 10 to 30 lines) and add a sample to `tests/home.mjs`.
+
+If someone's device asks for less motion, the water, the flooding and the drifting are switched off. Without WebGL 2 the same pictures are shown without the water, and slower computers get fewer pixels instead of a stutter.
 
 ## Credits
 
