@@ -81,5 +81,31 @@ for (const b of document.querySelectorAll('.cmd .copy')) b.addEventListener('cli
 let ride = 0; const stop = () => { if (ride) cancelAnimationFrame(ride); ride = 0; document.body.classList.remove('riding'); }; for (const n of ['wheel', 'touchstart', 'keydown', 'pointerdown']) addEventListener(n, stop, { passive: true });
 function glide(to) { stop(); const y0 = scrollY, d = to - y0, len = calm.matches ? 0 : Math.min(3600, 700 + Math.abs(d) / H * 210), t0 = performance.now(); if (!len || !d) return scrollTo(0, to); document.body.classList.toggle('riding', Math.abs(d) > H); const go = (ms) => { const k = clamp((ms - t0) / len), e = k < 0.5 ? 8 * k ** 4 : 1 - (-2 * k + 2) ** 4 / 2; scrollTo(0, y0 + d * lerp(e, k * k * (3 - 2 * k), 0.6)); if (k > 0.94) document.body.classList.remove('riding'); ride = k < 1 ? requestAnimationFrame(go) : 0; }; ride = requestAnimationFrame(go); }
 for (const a of document.querySelectorAll('a[href^="#"]:not(.skip)')) a.addEventListener('click', (e) => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; const el = $(a.getAttribute('href')); e.preventDefault(); history.replaceState(null, '', a.hash === '#top' ? location.pathname : a.hash); glide(Math.min(el.getBoundingClientRect().top + scrollY, document.documentElement.scrollHeight - innerHeight)); if (e.detail === 0) { el.tabIndex = -1; el.focus({ preventScroll: true }); } });
+// What's next: filter the ideas, and let the votes fill in once the board is in view.
+const board = $('#board');
+if (board) {
+  // On a long board, the top eight show first. A filter always shows every idea of its kind.
+  const more = $('#more'), n = board.children.length; let open = n <= 8;
+  const sync = (show) => { board.classList.toggle('all', open || show !== 'all'); more.hidden = open || show !== 'all'; };
+  more.textContent = `Show all ${n} ideas`; more.onclick = () => { open = true; sync('all'); board.children[8]?.querySelector('a').focus(); };
+  new IntersectionObserver(([e], o) => { if (e.isIntersecting) { board.classList.add('seen'); o.disconnect(); } }, { threshold: 0.15 }).observe(board);
+  for (const b of document.querySelectorAll('.filter button')) b.addEventListener('click', () => {
+    for (const o of document.querySelectorAll('.filter button')) o.setAttribute('aria-pressed', o === b);
+    for (const li of board.children) li.hidden = b.dataset.show !== 'all' && li.dataset.kind !== b.dataset.show;
+    sync(b.dataset.show);
+  });
+  sync('all');
+}
+// Share: the phone's own sheet when there is one, or a link to each place. Only the page address is shared.
+const HOME = 'https://laxnz.github.io/agents-wrapped/', LINE = 'Your year with Claude Code, Codex and Cursor, as a story you play. Free, and nothing leaves your computer.';
+const TO = { x: `https://x.com/intent/post?text=${encodeURIComponent(LINE)}&url=${encodeURIComponent(HOME)}`, linkedin: `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(HOME)}`, bluesky: `https://bsky.app/intent/compose?text=${encodeURIComponent(`${LINE} ${HOME}`)}`, whatsapp: `https://wa.me/?text=${encodeURIComponent(`${LINE} ${HOME}`)}` };
+for (const a of document.querySelectorAll('[data-to]')) { a.href = TO[a.dataset.to]; a.target = '_blank'; a.rel = 'noopener'; }
+for (const b of document.querySelectorAll('[data-native]')) if (navigator.share) { b.hidden = false; b.onclick = () => navigator.share({ title: 'Agents Wrapped', text: LINE, url: HOME }).catch(() => {}); }
+for (const b of document.querySelectorAll('[data-copy]')) b.onclick = async () => { try { await navigator.clipboard.writeText(HOME); b.textContent = 'Copied'; } catch { b.textContent = HOME; } setTimeout(() => (b.textContent = 'Copy link'), 1800); };
+// After the made up year: a small thank you with the two things that help most.
+let opened = 0; const thanks = $('#thanks');
+box_.addEventListener('close', () => { if (thanks && performance.now() - opened > 15000) { thanks.hidden = false; setTimeout(() => (thanks.hidden = true), 14000); } });
+new MutationObserver(() => box_.open && (opened = performance.now())).observe(box_, { attributes: true, attributeFilter: ['open'] });
+thanks?.querySelector('.shut2')?.addEventListener('click', () => (thanks.hidden = true));
 addEventListener('resize', size); size(); document.fonts.ready.then(size); requestAnimationFrame(frame);
 })();

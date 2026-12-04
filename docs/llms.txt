@@ -13,6 +13,8 @@
 - [Code and full guide](https://github.com/LaXnZ/agents-wrapped)
 - [Try a made up year](https://laxnz.github.io/agents-wrapped/demo.html)
 - [How an agent should run it](https://github.com/LaXnZ/agents-wrapped/blob/main/skills/agents-wrapped/SKILL.md)
+- [Vote on what comes next](https://github.com/LaXnZ/agents-wrapped/issues?q=is%3Aissue+is%3Aopen+label%3Aroadmap+sort%3Areactions-%2B1-desc)
+- [Suggest an idea or add an agent](https://github.com/LaXnZ/agents-wrapped/issues/new/choose)
 - [Import format for other agents](https://github.com/LaXnZ/agents-wrapped/blob/main/skills/agents-wrapped/references/import-format.md)
 
 ## Questions
