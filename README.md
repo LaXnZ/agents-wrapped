@@ -181,6 +181,7 @@ skills/agents-wrapped/
     icons.json             one set of line icons, for buttons and artwork
     logos.json             the logos of models and agents
     fonts/                 Source Serif 4 and Instrument Sans
+docs/                      the website and the demo (`npm run site` rebuilds its artwork)
 tests/                     npm test
 ```
 
