@@ -48,6 +48,12 @@ test('pasted secrets never reach any file it writes or anything it prints', () =
   }
 });
 
+test('the plugin, the package and the website say the same version', () => {
+  const v = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')).version;
+  assert.equal(JSON.parse(readFileSync(new URL('../.claude-plugin/plugin.json', import.meta.url), 'utf8')).version, v, 'plugin.json');
+  assert.match(readFileSync(new URL('../docs/index.html', import.meta.url), 'utf8'), new RegExp(`"softwareVersion": "${v}"`), 'run npm run site');
+});
+
 test('the story adds up', () => {
   const s = JSON.parse(readFileSync(join(out, 'stats-2025.json'), 'utf8'));
   assert.equal(s.prompts, s.daily.reduce((a, b) => a + b)); assert.equal(s.prompts, s.agents.reduce((a, b) => a + b.prompts, 0)); assert.equal(s.prompts, s.clock.reduce((a, b) => a + b));

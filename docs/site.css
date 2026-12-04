@@ -191,6 +191,15 @@ body.dark .gh:hover{background:var(--ivory)}
 .persona{display:flex;flex-wrap:wrap;align-items:center;gap:14px 18px;width:100%}
 .who{display:grid;gap:4px;background:var(--ivory);color:var(--ink);border-radius:6px;padding:14px 18px;min-height:96px;flex:1 1 16rem;align-content:center}
 .who b{font:600 1.5rem/1.15 var(--serif);letter-spacing:-.015em}.who span{font-size:.9375rem;line-height:1.4}
+
+/* Five new chapters: a row of pictures, a swipeable strip on phones. */
+html:not(.on) [data-bg=heather]{background:#cbcadb}
+.fresh{list-style:none;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(14px,2vw,28px);margin-top:clamp(10px,2vh,24px)}
+.fresh li{display:grid;gap:8px;align-content:start}
+.fresh img{width:100%;height:auto;border-radius:8px;box-shadow:0 0 0 1px rgb(20 20 19/.15),0 12px 30px rgb(20 20 19/.18)}
+.fresh li:nth-child(odd) img{rotate:-1.2deg}.fresh li:nth-child(even) img{rotate:1deg}
+.fresh h3{font-size:1.375rem;margin-top:8px}.fresh p{font-size:.9375rem;line-height:1.45}
+@media (max-width:860px){.fresh{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;margin-inline:calc(-1 * var(--pad));padding:8px var(--pad) 16px;scrollbar-width:none}.fresh li{flex:0 0 68%;scroll-snap-align:start}}
 /* Moving between sections. The page settles on the start of a section when you stop near one, and each
    block of a section slides up out of a slot, like paper pulled from a printer, as it comes into view.
    Both are off while a link glides the page, and under reduced motion. */

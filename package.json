@@ -1,6 +1,6 @@
 {
   "name": "agents-wrapped",
-  "version": "1.7.0",
+  "version": "1.8.0",
   "private": true,
   "description": "Your year with Claude and every other coding agent, as a private interactive story, a video and pictures.",
   "type": "module",
@@ -10,5 +10,5 @@
   "bin": { "agents-wrapped": "skills/agents-wrapped/scripts/wrapped.mjs" },
   "files": ["skills"],
   "engines": { "node": ">=18.3" },
-  "scripts": { "test": "node --test tests/", "site": "node scripts/site.mjs", "demo": "node skills/agents-wrapped/scripts/wrapped.mjs --demo" }
+  "scripts": { "test": "node --test tests/", "site": "node scripts/site.mjs", "shots": "node scripts/shots.mjs", "demo": "node skills/agents-wrapped/scripts/wrapped.mjs --demo" }
 }

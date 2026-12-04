@@ -14,7 +14,9 @@ Every day of your year is one strip of paper. The same 366 strips become a parce
 
 **You make it happen.** Every chapter asks you for something before the next one opens: pull the bow, drag the sun up out of the night, brush a sheet of paper until a picture appears, tear the pack open. Do it with your hand on the artwork, or press the button, which turns into Next when it is done.
 
-![Ten chapters: messages, every day as a spark, words, a year in squares, the busiest hour, top models, agents, a chapter only they get, what they are to each other and a personality](docs/chapters.png)
+![Twelve chapters: messages, every day as a spark, words, a year in squares, the busiest hour, your weather, streak and rest, your helpers, then and now, top models, agents and a personality](docs/chapters.png)
+
+**New in 1.8:** Your weather, Then and now, Streak and rest, Your helpers and The interrupter. See the [changelog](CHANGELOG.md).
 
 ## What you get
 

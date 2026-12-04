@@ -66,6 +66,8 @@ if (people) {
 // Each file the page loads carries a fingerprint of its content, so a browser or GitHub Pages never pairs
 // a new page with an old stylesheet.
 for (const f of ['site.css', 'site.js', 'story.js']) html = html.replace(new RegExp(`(["'])${f.replace('.', '\\.')}(\\?v=\\w+)?\\1`, 'g'), `$1${f}?v=${createHash('sha256').update(readFileSync(doc(f))).digest('hex').slice(0, 10)}$1`);
+// The version comes from package.json, so the page and the plugin never drift apart.
+html = html.replace(/"softwareVersion": "[^"]*"/, `"softwareVersion": "${JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')).version}"`);
 writeFileSync(doc('index.html'), html);
 writeFileSync(doc('sitemap.xml'), readFileSync(doc('sitemap.xml'), 'utf8').replace(/<lastmod>[^<]*<\/lastmod>/, `<lastmod>${new Date().toISOString().slice(0, 10)}</lastmod>`));
 console.log(`site: ${repo ? plural(repo.stargazers_count, 'star') : 'stars kept'}, ${issues ? plural(issues.length, 'idea') : 'roadmap kept'}, ${rel ? plural(rel.length, 'release') : 'news kept'}, ${people ? plural(people.length, 'person') : 'people kept'}`);

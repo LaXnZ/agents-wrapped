@@ -1,0 +1,46 @@
+# Changelog
+
+Every release of Agents Wrapped. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/): a new chapter or option is a minor version, a fix is a patch.
+
+## [1.8.0] - 2026-12-05
+
+### Added
+- Five new chapters, each with something to do with your hands:
+  - **Your weather**: a sky made from how you wrote. Sun for "perfect", rain for "not working". Only fixed phrases, never your words.
+  - **Then and now**: your message from the first month shrinks or grows into the last.
+  - **Streak and rest**: light up your longest streak, then flip to your longest break.
+  - **Your helpers**: every sub agent you sent, gathered around you until you send them out.
+  - **The interrupter**: a reply keeps typing until you stop it.
+- A roadmap you vote on: every idea is a GitHub issue, and the most thumbs up get built first.
+- Issue forms for ideas, adding an agent, a number that looks wrong, something that broke and sharing your card.
+- `SECURITY.md`: what is read, what is never read, what is kept, and how each promise is tested.
+- `CONTRIBUTING.md`: how to add an agent or a screen.
+- Website: what's next, made with you, five new chapters, help slips beside the questions, a phone menu, and a header that names the part you are in.
+
+### Changed
+- The website's safety section now names secrets and code plainly.
+- The made up year gets shorter messages through the year, so Then and now has a story to tell.
+
+### Security
+- Tests now plant fake API keys, tokens, passwords, a private key, a `.env` line and a code block in every agent's history, and check none of them gets out.
+- The no network test covers every script, not only the page.
+
+## [1.7.0] - 2026-12-04
+
+### Added
+- Your year in squares: a GitHub style heatmap you colour in yourself, with your strongest weekday.
+- The note from Claude is a real letter you open, with your spark on the stamp.
+- Real logos for models and agents, and a card pattern for every model family.
+- Tips come one at a time, each with its own picture.
+- A website with a playable demo.
+
+## [1.6.0] - 2026-12-04
+
+### Added
+- Every chapter asks you to do something before the next one opens.
+- One run makes three things: the interactive page, a 9:16 video with music, and a picture of every chapter.
+- Installing takes one command, with nothing to clone.
+
+[1.8.0]: https://github.com/LaXnZ/agents-wrapped/compare/v1.7.0...v1.8.0
+[1.7.0]: https://github.com/LaXnZ/agents-wrapped/compare/v1.6.0...v1.7.0
+[1.6.0]: https://github.com/LaXnZ/agents-wrapped/releases/tag/v1.6.0
