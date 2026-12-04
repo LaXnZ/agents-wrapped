@@ -1,0 +1,31 @@
+name: Something broke
+description: It didn't run, the page or the video didn't work.
+title: "Broken: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: "**Please never attach your history or the story page.** An error message and what you ran is enough."
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      placeholder: I ran ... and saw ...
+    validations:
+      required: true
+  - type: textarea
+    id: error
+    attributes:
+      label: The error, if there was one
+      description: Check it for anything private, like folder names, before pasting.
+      render: text
+  - type: input
+    id: version
+    attributes:
+      label: Node version and browser
+      placeholder: Node 22, Chrome 132
+  - type: dropdown
+    id: os
+    attributes:
+      label: Your computer
+      options: [macOS, Windows, Linux]

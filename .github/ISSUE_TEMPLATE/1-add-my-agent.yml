@@ -1,0 +1,41 @@
+name: Add my agent
+description: Your coding agent isn't read yet, or not all of it is.
+title: "Add: "
+labels: ["new agent"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping. **Please never attach your history, prompts or session files.** They are private, and we never need the words to add an agent.
+        Readers are usually 10 to 30 lines in `skills/agents-wrapped/scripts/agents.mjs`. If you want to write one yourself, see [CONTRIBUTING.md](https://github.com/LaXnZ/agents-wrapped/blob/main/CONTRIBUTING.md).
+  - type: input
+    id: agent
+    attributes:
+      label: Which agent?
+      placeholder: For example, Amp, Zed, Warp
+    validations:
+      required: true
+  - type: input
+    id: where
+    attributes:
+      label: Where does it keep its history?
+      description: The folder, if you know it. A folder path is fine to share; the files inside are not.
+      placeholder: ~/.config/amp/threads
+  - type: textarea
+    id: shape
+    attributes:
+      label: The shape of one record (optional)
+      description: 'Only the keys and their types, never the values. For example `{ "ts": number, "role": string, "content": string }`.'
+      render: json
+  - type: dropdown
+    id: os
+    attributes:
+      label: Your computer
+      options: [macOS, Windows, Linux]
+  - type: checkboxes
+    id: help
+    attributes:
+      label: Can you help?
+      options:
+        - label: I can test a reader on my computer and tell you the numbers.
+        - label: I'd like to write the reader myself.

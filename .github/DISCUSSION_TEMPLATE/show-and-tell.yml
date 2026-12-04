@@ -1,0 +1,25 @@
+title: "My year: "
+labels: ["show your year"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Post your share card or a picture from your story. **Only the picture, never your history or the story file** (the story file has your note from Claude in it).
+  - type: textarea
+    id: card
+    attributes:
+      label: Your card
+      description: Drag the picture in here.
+    validations:
+      required: true
+  - type: input
+    id: agents
+    attributes:
+      label: Which agents? (optional)
+      placeholder: Claude Code, Codex
+  - type: checkboxes
+    id: show
+    attributes:
+      label: On the website
+      options:
+        - label: You may show my card on the Agents Wrapped website, with my GitHub name.

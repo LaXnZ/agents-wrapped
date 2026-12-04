@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Suggest an idea or vote on one
+    url: https://github.com/LaXnZ/agents-wrapped/discussions/categories/ideas
+    about: New screens, new things to make, anything you wish it did. Vote with a thumbs up on the ones you want.
+  - name: Show your year
+    url: https://github.com/LaXnZ/agents-wrapped/discussions/categories/show-and-tell
+    about: Post your share card. Only the picture, never your history.

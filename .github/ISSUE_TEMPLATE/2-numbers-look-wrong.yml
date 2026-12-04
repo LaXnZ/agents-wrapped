@@ -1,0 +1,39 @@
+name: A number looks wrong
+description: Something in your story doesn't add up.
+title: "Numbers: "
+labels: ["numbers"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Please never attach your history, prompts, session files or the story page.** Tell us the numbers you see and the ones you expected; that is all we need.
+  - type: input
+    id: chapter
+    attributes:
+      label: Which chapter?
+      placeholder: For example, "Your hour is", "You wrote", the heatmap
+    validations:
+      required: true
+  - type: textarea
+    id: saw
+    attributes:
+      label: What it says, and what you expected
+      placeholder: It says 1,200 messages. I think it was closer to 4,000, because...
+    validations:
+      required: true
+  - type: input
+    id: agents
+    attributes:
+      label: Which agents do you use?
+      placeholder: Claude Code and Cursor
+  - type: textarea
+    id: look
+    attributes:
+      label: The --look table (optional)
+      description: Run `npx github:LaXnZ/agents-wrapped --look` and paste the table. It only has agent names, counts and dates.
+      render: text
+  - type: dropdown
+    id: os
+    attributes:
+      label: Your computer
+      options: [macOS, Windows, Linux]

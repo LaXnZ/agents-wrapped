@@ -195,7 +195,14 @@ If someone's device asks for less motion, the pouring and the springs are switch
 
 ## Help it along
 
-A star helps other people find it. If your agent is missing or a number looks wrong, [open an issue](https://github.com/LaXnZ/agents-wrapped/issues). If you post your card, I would love to see it.
+A star helps other people find it. Beyond that:
+
+- **Have an idea?** Post it in [Ideas](https://github.com/LaXnZ/agents-wrapped/discussions/categories/ideas), or give a thumbs up to one you want. The most wanted get built first.
+- **Show your year.** Post your card in [Show your year](https://github.com/LaXnZ/agents-wrapped/discussions/categories/show-and-tell).
+- **Agent missing, or a number looks wrong?** [Open an issue](https://github.com/LaXnZ/agents-wrapped/issues/new/choose). There's a form for each.
+- **Want to add an agent or a screen yourself?** See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+Never attach your history anywhere. We never need the words.
 
 Made by [LaXnZ](https://laxnz.me).
 
