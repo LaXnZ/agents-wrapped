@@ -9,7 +9,8 @@ const parts = [...document.querySelectorAll('[data-bg]')].map((el) => {
   return { el, id, ch, st, text: el.querySelector('.text, .wide'), pinned: !!el.querySelector('.pin'), bg: C[el.dataset.bg], dark: el.classList.contains('dark'), scrub: el.classList.contains('scrub'), left: el.classList.contains('left') };
 });
 const top_ = $('header'); let last = 0; addEventListener('scroll', () => { const y = scrollY; top_.classList.toggle('away', y > H * 0.4 && y > last + 2); if (y < 30) top_.style.backgroundColor = ''; else if (now) top_.style.backgroundColor = rgb(now.bg); last = y; }, { passive: true });
-let W = 0, H = 0, now = 0, then = 0, pull = 0, from = null;
+const bars = parts.map(() => { const b = document.createElement('b'), i = document.createElement('i'); i.append(b); $('#track').append(i); return b; });
+let soft = null, W = 0, H = 0, now = 0, then = 0, pull = 0, from = null;
 const m = { x: -999, y: -999, px: 0, py: 0, on: 0, book: -1, tx: -999, ty: -999, in: false };
 
 /** Where the picture goes: beside the words on a wide screen, above them on a phone. */
@@ -31,20 +32,28 @@ const art = (p, i, t, box) => { if (!p.ch) return gone(W * noise(i), H * 1.1, C.
 function frame(ms) {
   requestAnimationFrame(frame); if (document.hidden) return; const dt = Math.min(0.04, (ms - then) / 1000); then = ms; const t = calm.matches ? 4 : ms / 1000;
   const tops = parts.map((p) => p.el.getBoundingClientRect()); let at = tops.findLastIndex((r) => r.top <= 0); if (at < 0) at = 0; const next = parts[at + 1], cur = parts[at], k = next ? clamp(1 - tops[at + 1].top / H) : 0;
-  for (const [i, p] of [[at, cur], [at + 1, next]]) if (p?.scrub) { const r = tops[i]; p.st.p = calm.matches ? 1 : clamp((-r.top + H * 0.12) / Math.max(1, r.height - H * 0.95)); if (p.id === 'count') p.st.p **= 1.2; }
+  parts.forEach((p, i) => { const r = tops[i]; if (p.scrub) { const to = calm.matches ? 1 : clamp((-r.top + H * 0.12) / Math.max(1, r.height - H * 0.95)) ** (p.id === 'count' ? 1.2 : 1); p.st.p += (to - p.st.p) * (calm.matches ? 1 : 1 - Math.exp(-dt * 11)); } const w = clamp((H - r.top) / r.height - (i ? 0 : H / r.height)) / (i ? 1 : 1 - H / r.height || 1); if (bars[i].was !== (bars[i].was = w.toFixed(3))) bars[i].style.transform = `scaleX(${clamp(w)})`; });
+  // The paper follows the scroll a moment later, so a mouse wheel doesn't make it jump.
+  const g = at + k; if (soft === null || calm.matches) soft = g; soft += (g - soft) * (1 - Math.exp(-dt * (9 + Math.abs(g - soft) * 22))); if (Math.abs(g - soft) < 0.0006) soft = g;
+  const sa = Math.min(parts.length - 1, Math.floor(soft)), sk = soft - sa, was = parts[sa], to = parts[sa + 1];
   if (cur.id === 'open' || from) { pull += ((from ? from.pull : 0) - pull) * (1 - Math.exp(-dt * (from ? 30 : 9))); cur.st.pull = pull; cur.st.lean = (cur.st.lean || 0) + ((m.in ? clamp((m.tx - cur.box.cx) / cur.box.r, -1, 1) : 0) - (cur.st.lean || 0)) * (1 - Math.exp(-dt * 7)); }
   ctx.fillStyle = rgb(cur.bg); ctx.fillRect(0, 0, W, H); if (k > 0) { ctx.fillStyle = rgb(next.bg); edge(tops[at + 1].top, t); }
   // The pointer, smoothed, so paper can answer it.
   const b = cur.box, inside = m.in && k < 0.08 && cur.ch?.touch && m.tx > b.x - 20 && m.tx < b.x + b.w + 20 && m.ty > b.y - 10 && m.ty < b.y + b.h + 10, s = 1 - Math.exp(-dt * 16); if (inside && m.on < 0.02) { m.x = m.tx; m.y = m.ty; } m.px = m.x; m.py = m.y; m.x += (m.tx - m.x) * s; m.y += (m.ty - m.y) * s; m.on += ((inside ? 1 : 0) - m.on) * (1 - Math.exp(-dt * 9));
   // Words step aside while the paper is on its way.
   parts.forEach((p, i) => { const o = calm.matches ? 1 : p === cur && p.pinned ? clamp(1.1 - k * 2.6) : p === next ? clamp((k - (p.pinned ? 0.5 : 0.3)) * 3) : 1, v = o > 0.99 ? '' : o.toFixed(2); if (p.seen !== v) { p.seen = v; p.text.style.opacity = v; } });
-  const A0 = cur.box, A1 = next?.box;
+  const A0 = was.box, A1 = to?.box;
   paint(ctx, (i) => {
-    const a = art(cur, i, t, A0); if (k <= 0.001) return calm.matches ? a : Touch.move(cur.ch?.touch, i, a, m, A0, cur.st, dt);
-    const z = art(next, i, t, A1), e = ease(clamp(k * (next.ch ? 1.5 : 2.6) - noise(i) * 0.45)); if (e <= 0) return a; if (e >= 1) return z;
+    const a = art(was, i, t, A0); if (sk <= 0.001 || !to) return calm.matches ? a : Touch.move(was.ch?.touch, i, a, m, A0, was.st, dt);
+    const z = art(to, i, t, A1), e = ease(clamp(sk * (to.ch ? 1.5 : 2.6) - noise(i) * 0.45)); if (e <= 0) return a; if (e >= 1) return z;
     const sway = Math.sin(e * PI) * Math.min(W, 1200) * 0.045, f = a[0] * 0.01 + i * 0.02; const o = [0, 1, 2, 3, 4, 5].map((j) => lerp(a[j], z[j], e) + (j > 3 ? 0 : (j % 2 ? Math.sin(f) : Math.cos(f)) * sway)); o.push(mix(a[6], z[6], e), lerp(a[7], z[7], e)); return o;
   }, 1.3);
-  for (const [p, o] of [[cur, 1 - k * 7], [next, k * 7 - 6]]) if (p?.ch?.over && o > 0 && p.id !== 'travel') { ctx.globalAlpha = clamp(o); p.ch.over(ctx, p.box, p.st, rgb(p.dark ? C.ivory : C.ink)); ctx.globalAlpha = 1; }
+  for (const [p, o] of [[was, 1 - sk * 7], [to, sk * 7 - 6]]) if (p?.ch?.over && o > 0 && p.id !== 'travel') { ctx.globalAlpha = clamp(o); p.ch.over(ctx, p.box, p.st, rgb(p.dark ? C.ivory : C.ink)); ctx.globalAlpha = 1; }
+  // Point at a strip or a square to read its day.
+  if ((cur.id === 'year' || cur.id === 'squares') && m.in && sk < 0.05) {
+    const v = cur.box, d = Math.hypot(m.tx - v.cx, m.ty - v.cy), on = cur.id === 'year' ? d > v.r * 0.1 && d < v.r * 1.05 : m.tx > v.x && m.tx < v.x + v.w && m.ty > v.y && m.ty < v.y + v.h, i = !on ? -1 : cur.id === 'year' ? Math.min(DAYS - 1, (((Math.atan2(m.ty - v.cy, m.tx - v.cx) + PI / 2 + TAU) % TAU) / TAU * ROUND) | 0) : sheet(v).find(m.tx, m.ty);
+    if (i !== cur.st.pick) { cur.st.pick = i; const p = $(`[data-day=${cur.id}]`); p.first ||= p.textContent; p.textContent = i < 0 ? p.first : `${dayName(i)}: ${STORY.daily[i] ? s_(STORY.daily[i], 'message') : 'a day off'}`; }
+  } else if (cur.st.pick >= 0 && !m.in) cur.st.pick = -1;
   const up = tops.findLastIndex((r) => r.top <= 38), P = parts[Math.max(0, up)]; if (P !== now) { now = P; document.body.classList.toggle('dark', P.dark); $('meta[name=theme-color]').content = rgb(P.bg); top_.style.backgroundColor = scrollY > 30 ? rgb(P.bg) : ''; }
 }
 
@@ -68,5 +77,9 @@ for (const b of document.querySelectorAll('.cmd .copy')) b.addEventListener('cli
   try { await navigator.clipboard.writeText(code.textContent.trim()); say_.textContent = 'Copied'; } catch { getSelection().selectAllChildren(code); say_.textContent = 'Selected'; }
   setTimeout(() => (say_.textContent = 'Copy'), 1800);
 });
+// Links inside the page glide. Going back to the top rewinds the whole year. Any touch of the wheel takes over.
+let ride = 0; const stop = () => { if (ride) cancelAnimationFrame(ride); ride = 0; document.body.classList.remove('riding'); }; for (const n of ['wheel', 'touchstart', 'keydown', 'pointerdown']) addEventListener(n, stop, { passive: true });
+function glide(to) { stop(); const y0 = scrollY, d = to - y0, len = calm.matches ? 0 : Math.min(3600, 700 + Math.abs(d) / H * 210), t0 = performance.now(); if (!len || !d) return scrollTo(0, to); document.body.classList.toggle('riding', Math.abs(d) > H); const go = (ms) => { const k = clamp((ms - t0) / len), e = k < 0.5 ? 8 * k ** 4 : 1 - (-2 * k + 2) ** 4 / 2; scrollTo(0, y0 + d * lerp(e, k * k * (3 - 2 * k), 0.6)); if (k > 0.94) document.body.classList.remove('riding'); ride = k < 1 ? requestAnimationFrame(go) : 0; }; ride = requestAnimationFrame(go); }
+for (const a of document.querySelectorAll('a[href^="#"]:not(.skip)')) a.addEventListener('click', (e) => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; const el = $(a.getAttribute('href')); e.preventDefault(); history.replaceState(null, '', a.hash === '#top' ? location.pathname : a.hash); glide(Math.min(el.getBoundingClientRect().top + scrollY, document.documentElement.scrollHeight - innerHeight)); if (e.detail === 0) { el.tabIndex = -1; el.focus({ preventScroll: true }); } });
 addEventListener('resize', size); size(); document.fonts.ready.then(size); requestAnimationFrame(frame);
 })();
