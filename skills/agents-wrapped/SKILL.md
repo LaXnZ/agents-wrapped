@@ -62,7 +62,7 @@ Claude Code deletes session files after 30 days by default. The script makes up 
 | Git | Commits that credit Claude, for as long as the repo exists | `--git`. It runs `git log` in folders where they used an agent, so ask first |
 | Any other agent | Its whole history | `--import <file>`. Read `references/import-format.md`, then write a small converter that runs on their computer |
 
-To keep more next time, they can add `"cleanupPeriodDays": 400` to `~/.claude/settings.json`. Explain it and offer. Only change their settings if they say yes.
+Work with what is there. Never change anyone's settings or configuration, and don't suggest it. Running this again every few weeks is enough, because the diary keeps the numbers.
 
 ## What it promises
 

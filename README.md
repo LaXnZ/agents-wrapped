@@ -113,7 +113,7 @@ Found something that doesn't add up for your agent? Please [open an issue](https
 
 ## "But my old sessions are gone"
 
-Claude Code deletes session files after 30 days unless you tell it otherwise. This skill doesn't stop there:
+Claude Code deletes session files after 30 days by default. This skill doesn't stop there:
 
 - **Your prompt history** normally goes back much further than the sessions, so your messages, days, hours, words and streaks can cover the whole year.
 - **A diary.** Each time you run it, it keeps the numbers for each day. Run it every few weeks and next year's story has every month in it, even after the sessions are deleted.
@@ -123,13 +123,7 @@ Claude Code deletes session files after 30 days unless you tell it otherwise. Th
 
 Chapters that need the session files, such as models and tools, say how many days they cover.
 
-To keep a full year of sessions from now on, add this to `~/.claude/settings.json`:
-
-```json
-{ "cleanupPeriodDays": 400 }
-```
-
-The skill never changes your settings by itself.
+It works with what is already on your computer. It never changes your settings, your sessions or anything else.
 
 ## Privacy
 
