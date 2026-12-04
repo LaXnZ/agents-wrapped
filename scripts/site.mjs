@@ -32,7 +32,7 @@ function roadmap(issues) {
     kind: i.labels.some((l) => l.name === 'screen') ? 'screen' : i.labels.some((l) => l.name === 'make it yours') ? 'yours' : 'thing', line: (i.body || '').split('\n')[0].trim(),
   }));
   const open = items.filter((i) => !i.done).sort((a, b) => b.votes - a.votes || a.n - b.n), max = Math.max(1, ...open.map((i) => i.votes));
-  const li = (i) => `<li data-kind="${i.kind}"><a class="idea" href="${esc(i.url)}" style="--v:${(0.035 + 0.965 * i.votes / max).toFixed(3)}"><span class="votes"><b>${i.votes}</b> ${i.votes === 1 ? 'vote' : 'votes'}</span><span class="what"><strong>${esc(i.title)}</strong><span>${esc(i.line)}</span></span><span class="tag">${{ screen: 'Screen', yours: 'Make it yours', thing: 'New thing' }[i.kind]}</span></a></li>`;
+  const li = (i) => `<li data-kind="${i.kind}"><a class="idea" href="${esc(i.url)}" style="--v:${(0.035 + 0.965 * i.votes / max).toFixed(3)}">${i.votes ? `<span class="votes"><b>${i.votes}</b> ${i.votes === 1 ? 'vote' : 'votes'}</span>` : '<span class="votes first"><b>+1</b>Be first</span>'}<span class="what"><strong>${esc(i.title)}</strong><span>${esc(i.line)}</span></span><span class="tag">${{ screen: 'Screen', yours: 'Make it yours', thing: 'New thing' }[i.kind]}</span></a></li>`;
   const done = items.filter((i) => i.done);
   return `<ul class="board" id="board">${open.map(li).join('')}</ul>${done.length ? `<p class="built"><b>Built:</b> ${done.map((i) => `<a href="${esc(i.url)}">${esc(i.title)}</a>`).join(', ')}.</p>` : ''}`;
 }
