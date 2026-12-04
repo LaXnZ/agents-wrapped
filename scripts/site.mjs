@@ -27,7 +27,7 @@ const plural = (n, w) => `${n.toLocaleString('en')} ${w}${n === 1 ? '' : 's'}`;
 
 /** The roadmap: one issue per idea, voted on with a thumbs up. Built ones move to the bottom. */
 function roadmap(issues) {
-  const items = issues.filter((i) => !i.pull_request).map((i) => ({
+  const items = issues.filter((i) => !i.pull_request && i.state_reason !== 'not_planned').map((i) => ({
     n: i.number, title: i.title, url: i.html_url, votes: i.reactions?.['+1'] || 0, done: i.state === 'closed',
     kind: i.labels.some((l) => l.name === 'screen') ? 'screen' : i.labels.some((l) => l.name === 'make it yours') ? 'yours' : 'thing', line: (i.body || '').split('\n')[0].trim(),
   }));
@@ -41,7 +41,7 @@ function roadmap(issues) {
 function releases(list) {
   return `<ol class="news">${list.slice(0, 3).map((r) => {
     const first = (r.body || '').split('\n').find((l) => /^\s*-\s/.test(l))?.replace(/^\s*-\s*/, '').replace(/\*\*/g, '').trim() || '';
-    return `<li><a href="${esc(r.html_url)}"><span class="v">${esc(r.tag_name.replace(/^v/, '').replace(/\.0$/, ''))}</span><span><strong>${esc(r.name || r.tag_name)}</strong><span class="small">${day(r.published_at)}</span><span>${esc(first)}</span></span></a></li>`;
+    return `<li><a href="${esc(r.html_url)}"><span class="v">${esc(r.tag_name.replace(/^v/, '').replace(/\.0$/, ''))}</span><span class="when">${day(r.published_at)}</span><span class="what">${esc(first)}</span></a></li>`;
   }).join('')}</ol>`;
 }
 

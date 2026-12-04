@@ -96,24 +96,38 @@ dialog{margin:auto;padding:0;border:0;background:none;overflow:visible;max-width
 .built{font-size:1rem}
 html.on .board:not(.seen) .idea::before{transform:scaleX(0)}
 @media (prefers-reduced-motion:reduce){.idea::before{transition:none}}
-/* Made with you */
-.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(24px,4vw,64px);align-items:start;margin-top:clamp(8px,2vh,20px)}
-.trio>div{display:grid;gap:14px;align-content:start}
-.news{list-style:none;padding:0;display:grid;gap:10px}
-.news a{display:grid;grid-template-columns:3.4rem minmax(0,1fr);gap:14px;align-items:start;background:var(--white);border-radius:6px;padding:14px;text-decoration:none;outline:2px solid transparent;outline-offset:-2px}
+/* Made with you: a wall with room for your card, a timeline, open seats and a ticket. */
+.together{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(28px,4vw,64px) clamp(28px,5vw,88px);margin-top:clamp(8px,2vh,20px)}
+.together>div{display:grid;gap:14px;align-content:start;justify-items:start}
+.together h3{font-size:clamp(1.5rem,2vw,1.875rem)}
+.wall{list-style:none;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(10px,1.4vw,20px);width:100%;margin:6px 0 8px}
+.wall li{aspect-ratio:9/16}
+.wall .pinned img{width:100%;height:100%;object-fit:cover;border-radius:6px;rotate:-2.5deg;box-shadow:0 0 0 1px rgb(20 20 19/.18),0 12px 30px rgb(20 20 19/.22)}
+.slot a{display:grid;place-content:center;justify-items:center;gap:8px;height:100%;border-radius:6px;border:2px dashed color-mix(in srgb,var(--ink) 35%,transparent);color:color-mix(in srgb,var(--ink) 70%,transparent);text-decoration:none;font-weight:600;font-size:.9375rem;transition:background .15s,border-color .15s}
+.slot:nth-child(2) a{rotate:1.5deg}.slot:nth-child(3) a{rotate:-1deg}.slot:nth-child(4) a{rotate:2deg}
+.slot a:hover{background:var(--white);border-color:var(--ink);color:var(--ink)}
+.slot .i{width:26px;height:26px}
+.news{list-style:none;padding:0;display:grid;gap:0;width:100%;border-left:2px solid var(--ink);margin-left:8px}
+.news li{position:relative;padding:0 0 20px 26px}
+.news li::before{content:"";position:absolute;left:-8px;top:6px;width:14px;height:14px;border-radius:50%;background:var(--oat,#e3dacc);border:2px solid var(--ink)}
+.news li:first-child::before{background:var(--ink)}
+.news a{display:grid;gap:4px;text-decoration:none;border-radius:6px;padding:4px 10px 8px;margin:-4px -10px 0;outline:2px solid transparent;outline-offset:0}
 .news a:hover{outline-color:var(--ink)}
-.news .v{font:600 1.5rem/1 var(--serif);background:var(--ink);color:var(--ivory);border-radius:4px;padding:10px 0;text-align:center}
-.news a>span:last-child{display:grid;gap:3px;font-size:.9375rem;line-height:1.4}.news strong{font-size:1.0625rem}
-.post{display:grid;grid-template-columns:42% minmax(0,1fr);gap:14px;align-items:center;background:var(--white);border-radius:6px;padding:12px;text-decoration:none;outline:2px dashed color-mix(in srgb,var(--ink) 35%,transparent);outline-offset:-2px}
-.post:hover{outline:2px solid var(--ink)}
-.post img{width:100%;height:auto;border-radius:4px;transform:rotate(-2deg)}
-.post span{font-size:.9375rem;line-height:1.45}
-.people{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:10px}
-.people a{display:flex;align-items:center;gap:9px;background:var(--white);border-radius:999px;padding:5px 14px 5px 5px;text-decoration:none;font-weight:600}
+.news .v{font:600 1.75rem/1 var(--serif);letter-spacing:-.02em}
+.news .when{font-size:.875rem;font-weight:600;opacity:.75}
+.news .what{font-size:1rem;line-height:1.45;max-width:30em}
+.people{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.people a{display:flex;align-items:center;gap:9px;background:var(--white);border-radius:999px;padding:5px 16px 5px 5px;text-decoration:none;font-weight:600;min-height:48px}
 .people a:hover{outline:2px solid var(--ink)}
-.people img{width:36px;height:36px;border-radius:50%}
-.share{display:grid;gap:14px;margin-top:clamp(20px,5vh,56px);border-top:1.5px solid;padding-top:clamp(20px,4vh,40px)}
-.share .btn{min-height:48px}
+.people img{width:38px;height:38px;border-radius:50%}
+.seat a,.seat span{display:grid;place-items:center;width:48px;height:48px;padding:0;border-radius:50%;border:2px dashed color-mix(in srgb,var(--ink) 40%,transparent);background:none}
+.seat a:hover{outline:none;background:var(--white);border-color:var(--ink)}
+.seat .i{width:20px;height:20px}
+/* A paper ticket with two notches. */
+.ticket{--n:14px;background:var(--ink);color:var(--ivory);--fg:var(--ivory);border-radius:8px;padding:clamp(20px,2.6vw,32px);width:100%;-webkit-mask:radial-gradient(circle var(--n) at 0 50%,#0000 98%,#000) left/51% 100% no-repeat,radial-gradient(circle var(--n) at 100% 50%,#0000 98%,#000) right/51% 100% no-repeat;mask:radial-gradient(circle var(--n) at 0 50%,#0000 98%,#000) left/51% 100% no-repeat,radial-gradient(circle var(--n) at 100% 50%,#0000 98%,#000) right/51% 100% no-repeat}
+.ticket .row{gap:10px}
+.ticket .btn{min-height:46px;padding:0 16px}
+.ticket .btn.line:hover{background:var(--ivory);color:var(--ink)}
 /* After the made up year */
 .thanks{position:fixed;z-index:30;left:50%;bottom:max(16px,env(safe-area-inset-bottom));translate:-50% 0;display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center;background:var(--ink);color:var(--ivory);border-radius:8px;padding:10px 10px 10px 18px;box-shadow:0 10px 40px rgb(0 0 0/.3);width:max-content;max-width:calc(100% - 32px)}
 .thanks .btn{min-height:44px;--fg:var(--ivory)}
@@ -132,7 +146,8 @@ html.on .flow .wide>*,html.on footer .wide>*{animation:pull linear both;animatio
 }
 @keyframes pull{from{clip-path:inset(-80px -80px 100% -80px);translate:0 56px}to{clip-path:inset(-80px -80px -80px -80px);translate:0 0}}
 @media (max-width:860px){
-.versus,.trio,.plus{grid-template-columns:minmax(0,1fr)}
+.versus,.together,.plus{grid-template-columns:minmax(0,1fr)}
+.wall{grid-template-columns:repeat(2,minmax(0,1fr));max-width:360px}.wall li:nth-child(n+3){display:none}
 .versus{gap:36px}.ours .fan{aspect-ratio:1/1}
 .board{grid-template-columns:minmax(0,1fr)}
 .idea{grid-template-columns:3.4rem minmax(0,1fr);min-height:68px;gap:12px}
