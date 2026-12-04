@@ -6,10 +6,10 @@ const $ = (q) => document.querySelector(q), calm = matchMedia('(prefers-reduced-
 const parts = [...document.querySelectorAll('[data-bg]')].map((el) => {
   const id = el.dataset.art, ch = id === 'end' ? CHAPTERS.find((c) => c.id === 'year') : CHAPTERS.find((c) => c.id === id), base = ch?.q?.() || {}, st = { ...base, ...(id !== 'note' && 'p' in base && { p: 1 }) };
   if (id === 'travel') st.month = null;
-  return { el, id, ch, st, text: el.querySelector('.text, .wide'), pinned: !!el.querySelector('.pin'), bg: C[el.dataset.bg], dark: el.classList.contains('dark'), scrub: el.classList.contains('scrub'), left: el.classList.contains('left') };
+  return { el, id, ch, st, name: (el.querySelector('h1,h2,.last')?.textContent || '').trim(), text: el.querySelector('.text, .wide'), pinned: !!el.querySelector('.pin'), bg: C[el.dataset.bg], dark: el.classList.contains('dark'), scrub: el.classList.contains('scrub'), left: el.classList.contains('left') };
 });
-const top_ = $('header'), band = (c) => { top_.style.backgroundColor = c; document.documentElement.style.setProperty('--now', c || 'transparent'); }; let last = 0; addEventListener('scroll', () => { const y = scrollY; top_.classList.toggle('away', y > H * 0.4 && y > last + 2); if (y < 30) band(''); else if (now) band(rgb(now.bg)); last = y; }, { passive: true });
-const bars = parts.map(() => { const b = document.createElement('b'), i = document.createElement('i'); i.append(b); $('#track').append(i); return b; });
+const top_ = $('header'), band = (c) => { top_.style.backgroundColor = c; document.documentElement.style.setProperty('--now', c || 'transparent'); }; let last = 0; addEventListener('scroll', () => { const y = scrollY;  if (y < 30) band(''); else if (now) band(rgb(now.bg)); last = y; }, { passive: true });
+const where = $('.where'), bars = parts.map((p) => { const b = document.createElement('b'), i = document.createElement('i'); i.append(b); i.title = p.name; i.onclick = () => glide(p.el.getBoundingClientRect().top + scrollY); $('#track').append(i); return b; });
 let soft = null, W = 0, H = 0, now = 0, then = 0, pull = 0, from = null;
 const m = { x: -999, y: -999, px: 0, py: 0, on: 0, book: -1, tx: -999, ty: -999, in: false };
 
@@ -54,7 +54,7 @@ function frame(ms) {
     const v = cur.box, d = Math.hypot(m.tx - v.cx, m.ty - v.cy), on = cur.id === 'year' ? d > v.r * 0.1 && d < v.r * 1.05 : m.tx > v.x && m.tx < v.x + v.w && m.ty > v.y && m.ty < v.y + v.h, i = !on ? -1 : cur.id === 'year' ? Math.min(DAYS - 1, (((Math.atan2(m.ty - v.cy, m.tx - v.cx) + PI / 2 + TAU) % TAU) / TAU * ROUND) | 0) : sheet(v).find(m.tx, m.ty);
     if (i !== cur.st.pick) { cur.st.pick = i; const p = $(`[data-day=${cur.id}]`); p.first ||= p.textContent; p.textContent = i < 0 ? p.first : `${dayName(i)}: ${STORY.daily[i] ? s_(STORY.daily[i], 'message') : 'a day off'}`; }
   } else if (cur.st.pick >= 0 && !m.in) cur.st.pick = -1;
-  const up = tops.findLastIndex((r) => r.top <= 38), P = parts[Math.max(0, up)]; if (P !== now) { now = P; document.body.classList.toggle('dark', P.dark); $('meta[name=theme-color]').content = rgb(P.bg); band(scrollY > 30 ? rgb(P.bg) : ''); }
+  const up = tops.findLastIndex((r) => r.top <= 38), P = parts[Math.max(0, up)]; if (P !== now) { now = P; where.textContent = P.name; bars.forEach((b, j) => b.parentNode.classList.toggle('now', parts[j] === P)); document.body.classList.toggle('dark', P.dark); $('meta[name=theme-color]').content = rgb(P.bg); band(scrollY > 30 ? rgb(P.bg) : ''); }
 }
 
 addEventListener('pointermove', (e) => { m.tx = e.clientX; m.ty = e.clientY; m.in = e.pointerType === 'mouse' && !e.target.closest('a,button'); if (from) { from.pull = clamp(Math.hypot(e.clientX - from.x, e.clientY - from.y) / (parts[0].box.r * 0.7)); if (from.pull >= 1) { from = null; document.body.classList.remove('pulling'); play(); } } }, { passive: true });

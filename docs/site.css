@@ -12,12 +12,17 @@ html:not(.on) [data-bg=sky]{background:#6a9bcc}html:not(.on) [data-bg=ink]{backg
 a{color:inherit;text-underline-offset:3px;text-decoration-thickness:1.5px}a:hover{text-decoration-thickness:3px}
 :focus-visible{outline:3px solid var(--fg);outline-offset:3px;border-radius:4px}
 .skip{position:absolute;left:-999px;z-index:20}.skip:focus{left:12px;top:12px;background:var(--white);color:var(--ink);padding:10px 14px}
-header{position:fixed;z-index:10;inset:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:16px;height:76px;padding-inline:var(--pad);transition:color .25s,transform .35s;color:var(--ink)}body.dark header{color:var(--ivory)}header.away:not(:focus-within),.riding header{transform:translateY(-100%)}
+header{position:fixed;z-index:10;inset:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:16px;height:76px;padding-inline:var(--pad);transition:color .25s,transform .35s;color:var(--ink)}body.dark header{color:var(--ivory)}
 header a{pointer-events:auto}
 .name{font:600 1.4375rem/1 var(--serif);letter-spacing:-.015em;text-decoration:none;padding:12px 0}
 nav{display:flex;align-items:center;gap:clamp(14px,2.2vw,30px)}nav a{text-decoration:none;padding:10px 0;font-size:1.0625rem}nav a:hover{text-decoration:underline}
 .gh{border:1.5px solid;border-radius:6px;padding:7px 14px!important}.gh:hover{text-decoration:none!important;background:color-mix(in srgb,currentColor 14%,transparent)}
-#track{position:fixed;z-index:11;inset:8px var(--pad) auto;display:flex;gap:4px;color:var(--ink);transition:color .25s;pointer-events:none}body.dark #track{color:var(--ivory)}#track i{flex:1;height:3px;background:color-mix(in srgb,currentColor 24%,transparent);overflow:hidden}#track b{display:block;height:100%;background:currentColor;transform-origin:0 0;transform:scaleX(0)}
+#track{position:fixed;z-index:11;inset:66px var(--pad) auto;display:flex;gap:5px;color:var(--ink);transition:color .25s}body.dark #track{color:var(--ivory)}#track i{flex:1;height:18px;padding-block:7px;background:color-mix(in srgb,currentColor 22%,transparent);background-clip:content-box;border-radius:3px;cursor:pointer;position:relative}
+#track i b{border-radius:3px}
+#track i:hover{background-color:color-mix(in srgb,currentColor 45%,transparent)}
+#track i.now{padding-block:6px}#track b{display:block;height:100%;background:currentColor;transform-origin:0 0;transform:scaleX(0)}
+.where{position:absolute;left:50%;translate:-50% 0;font-size:.9375rem;font-weight:600;opacity:.75;white-space:nowrap;pointer-events:none;max-width:30vw;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:1100px){.where{display:none}}
 h1,h2,h3,.last{font-family:var(--serif);font-weight:600;letter-spacing:-.028em;text-wrap:balance}
 h1{font-size:clamp(2.875rem,min(6.6vw,12.4vh),8.5rem);line-height:.95}
 h2,.last{font-size:clamp(2.625rem,min(5.8vw,11vh),7.25rem);line-height:.97}
@@ -68,7 +73,7 @@ dialog{margin:auto;padding:0;border:0;background:none;overflow:visible;max-width
 @media (prefers-reduced-motion:reduce){.btn,.copy,.filter button{transition:none}}
 
 /* The progress bar sits on a band of the section's colour, so nothing scrolls under it. */
-#track::before{content:"";position:absolute;inset:-8px calc(-1 * var(--pad)) -8px;background:var(--now,transparent);z-index:-1}
+
 /* Menu: links in a row on wide screens, folded behind a button on phones. */
 .menu-btn{display:none}
 .links{display:contents}
