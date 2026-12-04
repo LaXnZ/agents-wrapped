@@ -47,7 +47,7 @@ export function page(story) {
 <footer>
   <button id="back" type="button" aria-label="Back" title="Back">${ico('back')}</button>
   <button id="keep" type="button" aria-label="Save this picture" title="Save this picture">${ico('save')}</button>
-  <button id="next" type="button"><span>Next</span>${ico('next')}${ico('again')}</button>
+  <button id="next" type="button"><span>Next</span>${ico('next')}</button>
 </footer>
 <p id="say" role="status"></p>
 </div>

@@ -36,15 +36,16 @@ const A = {
     return ray(b.cx, b.cy, a, r0, r0 + len * (mine ? 1.06 : 1), w * 0.16, n ? w * (mine ? 1.9 : 0.86) : w * 0.24, mine ? (o.hot || C.white) : c, i >= DAYS ? 0.4 : lit ? 1 : 0.14);
   },
   dawn(i, b, t, p) {
-    const R = Math.min(b.w * 0.86, b.h * 0.96), cy = b.y + b.h - 8 + R * 0.6 * (1 - out(p)), a = PI + ((i + 0.5) / STRIPS) * PI, l = 0.78 + 0.22 * Math.sin(i * 0.9 + t * 0.7) * Math.sin(i * 0.23 - t * 0.4);
-    return ray(b.cx, cy, a, R * 0.42, R * l, 1.5, R * 0.011, mix(C.white, C.kraft, noise(i) * 0.75));
+    const R = Math.min(b.w * 0.86, b.h * 0.96), land = b.y + b.h - 8, cy = land + R * 0.74 * (1 - p), a = PI + ((i + 0.5) / STRIPS) * PI, l = 0.78 + 0.22 * Math.sin(i * 0.9 + t * 0.7) * Math.sin(i * 0.23 - t * 0.4);
+    const up = -Math.sin(a), r0 = Math.max(R * 0.42, (cy - land) / Math.max(up, 0.001)); const under = r0 - R * l; if (under > 0) { const z = Math.min(1, under / (R * 0.25)) * (1 + noise(i + 2) ** 3 * 5) * (0.75 + 0.25 * Math.sin(t * 2 + i)) * b.k, sx = b.x + noise(i + 90) * b.w, sy = b.y + noise(i + 91) * (b.h * 0.9 - R * 0.14); return [sx - 0.5, sy, sx + 0.5, sy, z, z, C.white, 0.95]; } // still below the ground, so it is a star
+    return ray(b.cx, cy, a, r0, R * l, 1.5, R * 0.011, mix(C.white, C.kraft, noise(i) * 0.75));
   },
   /** Strips drop onto a heap as the count goes up. */
   pile(i, b, t, p) {
     const k = i / STRIPS, on = out((p * 1.08 - k) * 9), g = (noise(i) + noise(i + 77) + noise(i + 191)) / 3 - 0.5, x = b.cx + g * b.w * 1.08;
-    const top = b.h * 0.86 * Math.exp(-((g * 4.1) ** 2)), y = b.y + b.h * 0.93 - top * (k ** 0.8), a = (noise(i + 31) - 0.5) * 2.4, L = Math.min(b.w, b.h) * (0.07 + noise(i + 5) * 0.07), fall = (1 - on) * (b.h + 260);
+    const top = b.h * 0.86 * Math.exp(-((g * 4.1) ** 2)), y = b.y + b.h * 0.93 - top * (k ** 0.8), a = (noise(i + 31) - 0.5) * 2.4, L = Math.min(b.w, b.h) * (0.07 + noise(i + 5) * 0.07), cols = Math.max(6, Math.round(Math.sqrt((STRIPS * b.w) / b.h) * 0.62)), rows = Math.ceil(STRIPS / cols), X = b.x + (((i % cols) + 0.5) / cols) * b.w, Y = b.y + (rows - 0.5 - ((i / cols) | 0)) * (b.h / rows), L0 = (b.w / cols) * (0.2 + noise(i + 5) * 0.2); // lined up like a long chat, until someone shakes them
     const c = [C.ivory, C.ink, C.white, C.oat, C.fig, C.sky][(noise(i + 400) * 6) | 0];
-    return [x - Math.cos(a) * L, y - Math.sin(a) * L - fall, x + Math.cos(a) * L, y + Math.sin(a) * L - fall, 5, 7, c, on > 0 ? 1 : 0];
+    const a1 = a * on, L1 = lerp(L0, L, on), x1 = lerp(X, x, on), y1 = lerp(Y, y, on * on); return [x1 - Math.cos(a1) * L1, y1 - Math.sin(a1) * L1, x1 + Math.cos(a1) * L1, y1 + Math.sin(a1) * L1, 5, 7, c, 1];
   },
   dial(i, b, t, q) {
     if (i >= ROUND) return gone(b.cx, b.cy);
@@ -53,7 +54,7 @@ const A = {
   },
   books(i, b, t, q) {
     const n = q.spines.length, gap = 5, per = STRIPS / n, s = Math.min(n - 1, (i / per) | 0), k = (i - s * per) / per, all = q.spines.reduce((x, z) => x + z.w, 0), W = Math.min(b.w, b.h * 1.5), tilt = b.h * q.spines[n - 1].h * 0.11, u = (W - tilt - gap * (n - 1)) / all;
-    const x0 = b.cx - W / 2 + q.spines.slice(0, s).reduce((x, z) => x + z.w * u + gap, 0), w = q.spines[s].w * u, h = b.h * q.spines[s].h, lean = s === n - 1 ? tilt : 0, x = x0 + (k + 0.5 / per) * w + lean, base = b.y + b.h - 6;
+    const x0 = b.cx - W / 2 + q.spines.slice(0, s).reduce((x, z) => x + z.w * u + gap, 0), w = q.spines[s].w * u, h = b.h * q.spines[s].h, lean = s === n - 1 ? tilt : 0, x = x0 + (k + 0.5 / per) * w + lean, base = b.y + b.h - 6 - (s === q.out ? b.h * 0.085 * (q.lift ?? 1) : 0);
     const band = k > 0.14 && k < 0.2;
     return [x, base, x - lean, base - h, w / per + 0.9, w / per + 0.9, band ? C.ivory : mix(q.spines[s].c, C.ink, noise(i) * 0.07), 1];
   },
@@ -100,8 +101,10 @@ const A = {
   },
   /** The biggest day as a skyline, one building for each hour. */
   skyline(i, b, t, q) {
-    const h = (i / 15.25) | 0, k = (i % 15.25) / 15.25, m = Math.max(1, ...q.hours), v = q.hours[h] / m, cw = b.w / 24, x = b.x + (h + 0.06 + k * 0.88) * cw, H = (b.h - 26 * b.k) * (v ? 0.08 + 0.92 * v : 0.012) * out(q.p * 2 - h / 24), base = b.y + b.h - 22 * b.k, top = q.hours[h] === m;
-    return [x, base, x, base - H, cw / 13, cw / 13, top ? C.ivory : mix(C.ink, C.rust, noise(h) * 0.35), 1];
+    const h = (i / 15.25) | 0, k = (i % 15.25) / 15.25, m = Math.max(1, ...q.hours), v = q.hours[h] / m, cw = b.w / 24, x = b.x + (h + 0.06 + k * 0.88) * cw, on = out(q.p * 2 - h / 24), H = (b.h - 26 * b.k) * (v ? 0.08 + 0.92 * v : 0.012), base = b.y + b.h - 22 * b.k, top = q.hours[h] === m;
+    // Before it is built it is a stack of planks.
+    const j = (i * 47) % STRIPS, th = (b.h * 0.74) / STRIPS, row = (j / 3) | 0, pw = b.w / 3, px = b.x + (j % 3) * pw + (noise(i + 4) - 0.5) * 8, py = base - row * th * 3 - th * 1.5, w = lerp(th * 2.5, cw / 13, on);
+    return [lerp(px + 8, x, on), lerp(py, base, on), lerp(px + pw - 8, x, on), lerp(py, base - H, on), w, w, top ? C.ivory : mix(C.ink, C.rust, noise(h) * 0.35), 1];
   },
   warp(i, b, t, q) {
     const a = noise(i) * TAU, sp = 0.16 + noise(i + 5) * 0.3, z = (noise(i + 9) + t * sp * 0.5 + (q.jump || 0) * 0.4) % 1, R = Math.hypot(b.W, b.H) * 0.6, r = 0.13 + z * z * 0.95, l = 0.02 + z * 0.12;
@@ -110,8 +113,9 @@ const A = {
   /** A picture engraved in upright lines. */
   engrave(i, b, t, q) {
     const g = q.lines[i]; if (!g) return gone(b.cx, b.cy, C.ivory);
-    const s = b.r / 50, x = b.cx + (g[0] - 50) * s, k = out(q.p * 1.8 - g[0] / 130), mid = (g[1] + g[2]) / 2, sway = Math.sin(t * 0.9 + g[0] * 0.1) * 0.5 * s;
-    return [x, b.cy + (lerp(mid, g[1], k) - 50) * s + sway, x, b.cy + (lerp(mid, g[2], k) - 50) * s + sway, g[3] * s, g[3] * s, q.ink || C.ivory, k > 0 ? 1 : 0];
+    const s = b.r / 50, x = b.cx + (g[0] - 50) * s, k = out(q.p * 1.8 - g[0] / 130), [y0, y1] = (q.ends ||= [Math.min(...q.lines.map((z) => z[1])), Math.max(...q.lines.map((z) => z[2]))]), w = lerp(0.28, g[3], k) * s, // a sheet of lined paper, until someone brushes it
+      sway = Math.sin(t * 0.9 + g[0] * 0.1) * 0.5 * s;
+    return [x, b.cy + (lerp(y0, g[1], k) - 50) * s + sway, x, b.cy + (lerp(y1, g[2], k) - 50) * s + sway, w, w, q.ink || C.ivory, lerp(0.75, 1, k)];
   },
   /** Two rings that sit close together or far apart. */
   rings(i, b, t, q) {

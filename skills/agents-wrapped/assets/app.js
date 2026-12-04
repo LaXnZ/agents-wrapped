@@ -82,7 +82,11 @@ const api = {
     const [x, y] = hand || [VW / 2, FY + (box.y + box.h) * zoom]; floods.push({ c, dark, was, x, y, t0: ms, seed: noise(turn) * 9 }); if (floods.length > 4) { bgNow = floods[0].c.slice(); floods.shift(); }
   },
   /** Puts a new headline in the same place, as big as that place allows. */
-  head(e, text) { const loose = !ruler.isConnected; if (loose) stage.firstElementChild.append(ruler); e.now = text; e.textContent = text; e.style.fontSize = headSize(e, [text], e.slot * 0.96) + 'px'; if (loose) ruler.remove(); },
+  head(e, text) { const loose = !ruler.isConnected; if (loose) stage.firstElementChild.append(ruler); e.now = text; e.textContent = text; e.style.fontSize = headSize(e, [text], e.slot * 0.88) + 'px'; if (loose) ruler.remove(); },
+  /** The chapter got what it asked for. */
+  did() { const ch = CHAPTERS[at]; if (!todo(ch.id)) return; did.add(ch.id); Sound.land(); q.tell?.(); button(); },
+  /** Changes what the main button asks for next. */
+  next: (a) => todo(CHAPTERS[at].id) && button(a),
   start() { started = true; Sound.start(); document.body.classList.add('going'); go(1); },
   save: (canvas, name) => canvas.toBlob((blob) => hand_(blob, `${name}.png`), 'image/png'),
   finalCard(cv, [, bg, ink]) {
@@ -130,15 +134,39 @@ async function saveFilm(button) {
   filming = false; button.removeAttribute('aria-busy'); back_('film', 'Save video');
 }
 
+// Every chapter asks for something first. The main button does it, and so does a hand on the artwork.
+// When it is done the button turns into Next. Chapters you have done stay open until you play again.
+const did = new Set(), todo = (id) => !did.has(id) && !!CHAPTERS.find((c) => c.id === id)?.act, act = () => (todo(CHAPTERS[at].id) ? CHAPTERS[at].act : null);
+function button(a = act()) {
+  const b = $('next'), ch = CHAPTERS[at]; b.replaceChildren(...(a ? [icon(a.icon), h('span', null, a.label)] : [h('span', null, ch.last ? 'Play again' : 'Next'), icon(ch.last ? 'again' : 'next')])); document.body.classList.toggle('todo', !!act()); $('keep').hidden = !ch.card || !ch.card(q);
+}
+/** Before it is done, the words ask instead of tell. They use the same room, so nothing moves later. */
+function ask(words, a) {
+  const [l, b, t] = a.ask, e = (c) => words.querySelector(c), head = e('.big'), answer = head?.textContent, was = [[e('.lead'), l], [e('.tail'), t]].filter((x) => x[1] && x[0]).map(([el, text]) => { const nodes = [...el.childNodes]; el.textContent = text; return () => el.replaceChildren(...nodes); });
+  words.classList.add('wait'); if (b) api.head(head, b); q.tell = () => { for (const f of was) f(); if (b) api.head(head, answer); words.classList.remove('wait'); };
+}
+/** Does what the chapter asks for. */
+function perform() {
+  const a = act(); if (!a || q.busy) return; if (a.run) return a.run(api, q);
+  q.busy = true; const k0 = q.k || 0; api.run(Math.max(350, a.len * (1 - k0)), (k) => a.step(api, q, (q.k = k0 + (1 - k0) * k)), 30).then((d) => { if (d) { q.busy = false; api.did(); } });
+}
+/** The same thing by hand: every bit you drag brings it a bit closer. */
+function scrub(x, y) {
+  const a = act(), l = held.last || [x, y]; held.last = [x, y]; if (!a?.step || q.busy) return; const dx = x - l[0], dy = y - l[1], d = a.axis === 'y' ? -dy / (box.h * 0.75) : a.axis === 'x' ? dx / (box.w * 0.85) : Math.hypot(dx, dy) / (box.w * 1.9), k = clamp((q.k || 0) + d);
+  if (((k * 26) | 0) !== (((q.k || 0) * 26) | 0)) Sound.count(k); q.k = k; a.step(api, q, k); if (k >= 1) api.did();
+}
+/** Trying to go on too early makes the button light up. */
+const remind = () => { const b = $('next'); b.classList.remove('look'); void b.offsetWidth; b.classList.add('look'); };
+
 let telling; const tell = (t) => { $('say').replaceChildren(icon('check'), t); $('say').classList.add('on'); clearTimeout(telling); telling = setTimeout(() => $('say').classList.remove('on'), 2400); };
 
 function show(n, first = false) {
   const ms = performance.now() - clock0; if (!first) before = Array.from({ length: STRIPS }, (_, i) => (still ? CHAPTERS[at].art(i, box, 4, q) : strip(i, ms / 1000)));
   for (const j of tasks) j.done(false); tasks.clear(); at = n; changed = ms; const ch = CHAPTERS[at], id = ++turn; q = ch.q ? ch.q() : {}; Sound.mood(ch.mood || {});
-  const words = h('section', { class: `words is-${ch.id}${ch.tiny ? ' tiny' : ''}`, 'aria-label': ch.title }, ch.body(api, q)); [...words.children].forEach((e, i) => e.style.setProperty('--i', String(i))); stage.replaceChildren(words); size(); api.bg(ch.bg, ch.dark);
-  $('back').disabled = at === 0; $('next').firstElementChild.textContent = ch.last ? 'Play again' : 'Next'; $('next').classList.toggle('last', !!ch.last); setTimeout(() => words.classList.toggle('scrolls', words.scrollHeight > words.clientHeight + 3), still ? 0 : 1300); $('keep').hidden = !ch.card || !ch.card(q); [...$('track').children].forEach((e, i) => e.classList.toggle('on', i <= at));
-  stage.classList.toggle('grab', !!ch.drag); if (!first) { Sound.turn(); stage.focus({ preventScroll: true }); } hand = null;
-  if (ch.begin) setTimeout(() => id === turn && ch.begin(api, q), still ? 0 : 60);
+  const words = h('section', { class: `words is-${ch.id}${ch.tiny ? ' tiny' : ''}`, 'aria-label': ch.title }, ch.body(api, q)); [...words.children].forEach((e, i) => e.style.setProperty('--i', String(i))); stage.replaceChildren(words); size(); api.bg(...(act()?.bg || [ch.bg, ch.dark]));
+  button(); if (act()?.ask) ask(words, act()); $('back').disabled = at === 0; setTimeout(() => words.classList.toggle('scrolls', words.scrollHeight > words.clientHeight + 3), still ? 0 : 1300); [...$('track').children].forEach((e, i) => e.classList.toggle('on', i <= at));
+  stage.classList.toggle('grab', !!ch.drag || !!act()?.step); if (!first) { Sound.turn(); stage.focus({ preventScroll: true }); } hand = null;
+  setTimeout(() => { if (id !== turn) return; ch.begin?.(api, q); if (act() || !ch.act) return; if (ch.act.step) api.run(Math.min(1500, ch.act.len), (k) => ch.act.step(api, q, k)); else ch.act.again?.(api, q); }, still ? 0 : 60);
 }
 /** Remembers where you pressed, so the colour starts there. */
 addEventListener('pointerdown', (e) => { hand = [e.clientX, e.clientY]; }, true);
@@ -154,9 +182,9 @@ function pointer(dt, ch) {
   m_.book = ch.book ? ch.book(q, box, m_.x) : -1; ch.tick?.(q, box, m_, dt); return m_;
 }
 
-const go = (d) => { if (!started && d > 0) return api.start(); const n = at + d; if (n < 0) return; show(n >= CHAPTERS.length ? 0 : n); };
+const go = (d) => { if (!started && d > 0) return api.start(); const n = at + d; if (n < 0) return; if (d > 0 && act()) return remind(); if (n >= CHAPTERS.length) did.clear(); show(n >= CHAPTERS.length ? 0 : n); };
 
-$('next').onclick = () => go(1); $('back').onclick = () => go(-1); $('keep').onclick = saveChapter;
+$('next').onclick = () => (act() ? perform() : go(1)); $('back').onclick = () => go(-1); $('keep').onclick = saveChapter;
 $('sound').onclick = () => { const on = Sound.toggle(), b = $('sound'); b.classList.toggle('off', !on); b.title = `Turn the sound ${on ? 'off' : 'on'}`; b.setAttribute('aria-label', b.title); };
 const all = $('all');
 $('menu').onclick = () => { all.replaceChildren(h('div', { class: 'top' }, h('h2', null, 'All chapters'), h('button', { type: 'button', class: 'shut', 'aria-label': 'Close', title: 'Close', onclick: () => all.close() }, icon('shut'))), h('ol', null, CHAPTERS.map((c, i) => { const b = h('button', { type: 'button', 'aria-current': i === at ? 'true' : undefined, onclick: () => { all.close(); started = true; document.body.classList.add('going'); Sound.start(); show(i); } }, icon(c.icon), h('span', null, c.title)); b.style.setProperty('--c', rgb(c.bg)); b.classList.toggle('dark', !!c.dark); return h('li', null, b); }))); all.showModal(); };
@@ -164,7 +192,7 @@ all.addEventListener('click', (e) => e.target === all && all.close());
 
 addEventListener('keydown', (e) => {
   if (all.open || e.metaKey || e.ctrlKey || e.altKey) return; const on = document.activeElement, inField = on?.matches?.('input'), inBtn = on?.matches?.('button');
-  if ((!inField && ['ArrowRight', 'ArrowDown'].includes(e.key)) || e.key === 'PageDown' || (e.key === ' ' && !inBtn && !inField)) { e.preventDefault(); go(1); }
+  if ((!inField && ['ArrowRight', 'ArrowDown'].includes(e.key)) || e.key === 'PageDown' || (e.key === ' ' && !inBtn && !inField)) { e.preventDefault(); started && act() ? perform() : go(1); }
   else if ((!inField && ['ArrowLeft', 'ArrowUp'].includes(e.key)) || e.key === 'PageUp') { e.preventDefault(); go(-1); }
   else if (e.key === 'm') $('sound').click();
 });
@@ -173,10 +201,10 @@ let wheel = 0; addEventListener('wheel', (e) => { const el = e.target.closest?.(
 // Dragging on the artwork turns the dial, the spark or the clock. Anywhere else, a swipe changes the chapter.
 const spot = (e) => { const r = phone.getBoundingClientRect(); return [(e.clientX - r.left) / zoom, (e.clientY - r.top) / zoom]; };
 stage.addEventListener('pointerdown', (e) => {
-  if (e.target.closest('button,input,a')) return; const [x, y] = spot(e), d = Math.hypot(x - box.cx, y - box.cy), ch = CHAPTERS[at], inArt = ch.drag && (ch.id === 'kinds' ? x > box.x && x < box.x + box.w && y > box.y && y < box.y + box.h : d < box.r * 1.1);
-  held = { x: e.clientX, y: e.clientY, art: inArt, id: e.pointerId, touch: e.pointerType !== 'mouse' }; if (inArt) { stage.setPointerCapture(e.pointerId); ch.drag(q, box, x, y, api); }
+  if (e.target.closest('button,input,a')) return; const [x, y] = spot(e), d = Math.hypot(x - box.cx, y - box.cy), ch = CHAPTERS[at], inArt = act()?.step ? y < box.y + box.h + 12 : ch.drag && (ch.id === 'kinds' || ch.id === 'words' ? x > box.x && x < box.x + box.w && y > box.y && y < box.y + box.h : d < box.r * 1.1);
+  held = { x: e.clientX, y: e.clientY, art: inArt, id: e.pointerId, touch: e.pointerType !== 'mouse' }; if (inArt) { stage.setPointerCapture(e.pointerId); if (act()?.step) scrub(x, y); else ch.drag?.(q, box, x, y, api); }
 });
-stage.addEventListener('pointermove', (e) => { if (held?.art && e.pointerId === held.id) CHAPTERS[at].drag?.(q, box, ...spot(e), api); });
+stage.addEventListener('pointermove', (e) => { if (held?.art && e.pointerId === held.id) { if (act()?.step) scrub(...spot(e)); else CHAPTERS[at].drag?.(q, box, ...spot(e), api); } });
 stage.addEventListener('pointerup', (e) => { if (held?.art) CHAPTERS[at].drop?.(q); if (held && !held.art && held.touch) { const dy = e.clientY - held.y, dx = e.clientX - held.x, el = e.target.closest?.('.words'), scrolls = el && el.scrollHeight > el.clientHeight + 4; if (Math.abs(dx) > 56 && Math.abs(dx) > Math.abs(dy)) go(dx < 0 ? 1 : -1); else if (!scrolls && Math.abs(dy) > 56) go(dy < 0 ? 1 : -1); } held = null; });
 stage.addEventListener('pointercancel', () => { if (held?.art) CHAPTERS[at].drop?.(q); held = null; });
 

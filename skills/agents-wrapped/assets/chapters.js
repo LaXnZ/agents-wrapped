@@ -32,7 +32,9 @@ const b_ = (x) => h('b', null, String(x)), lead = (...x) => h('p', { class: 'lea
 /** A slider that looks the same everywhere and works with a finger, a mouse or the arrow keys. */
 const slider = (label, max, value, oninput, text) => { const r = h('input', { type: 'range', min: '0', max: String(max), value: String(value), 'aria-label': label, oninput: () => { oninput(+r.value); r.setAttribute('aria-valuetext', text(+r.value)); } }); r.setAttribute('aria-valuetext', text(value)); return r; };
 /** A row of choices. */
-const choices = (label, items, on, pick) => { const g = h('div', { class: 'choices', role: 'group', 'aria-label': label }, items.map((x, i) => h('button', { type: 'button', 'aria-pressed': String(i === on), onclick: (e) => { for (const o of g.children) o.setAttribute('aria-pressed', String(o === e.currentTarget)); pick(i); } }, x))); return g; };
+const choices = (label, items, on, pick) => { const g = h('div', { class: 'choices', role: 'group', 'aria-label': label }, items.map((x, i) => h('button', { type: 'button', 'aria-pressed': String(i === on), onclick: (e) => { for (const o of g.children) o.setAttribute('aria-pressed', String(o === e.currentTarget)); pick(i); api.did(); } }, x))); return g; };
+/** Presses the next choice in a row. */
+const another = (g) => { const all = [...g.children], x = all[(all.findIndex((o) => o.getAttribute('aria-pressed') === 'true') + 1) % all.length]; g.scrollLeft = x.offsetLeft - 70; x.click(); };
 
 const share = (arr, max) => { const t = arr.reduce((a, x) => a + x.v, 0) || 1; let left = max; return arr.map((x, i) => { const n = i === arr.length - 1 ? left : Math.max(6, Math.round((x.v / t) * max)); left -= n; return { ...x, n: Math.max(4, n) }; }); };
 const label = (ctx, text, x, y, size, colour, align = 'center', weight = 600) => { ctx.font = `${weight} ${size}px "Wrapped Sans",system-ui,sans-serif`; ctx.textAlign = align; ctx.textBaseline = 'middle'; ctx.fillStyle = colour; ctx.fillText(text, x, y); };
@@ -80,7 +82,8 @@ const quirkChapter = (n) => {
   const k = S.quirks[n]; if (!k) return null; const said = k.tail.replace('{day}', k.day >= 0 ? dayName(k.day) : '');
   return {
     id: `only${n + 1}`, fit: true, icon: 'star', title: n ? 'Also very you' : 'Very you', bg: MINE.bold(n + 4), touch: 'string', mood: { root: n ? 5 : 2, level: 2 }, q: () => ({ p: 0, lines: engraving(k.picture), ink: n ? C.ink : C.ivory }), art: A.engrave,
-    body: () => [lead(k.lead), one(k.big, k.big), tail(said)], begin: (api, q) => api.run(1900, (x) => (q.p = x), 30),
+    body: () => [lead(k.lead), one(k.big, k.big), tail(said)],
+    act: { icon: 'eye', label: 'Reveal it', axis: 'any', len: 1900, ask: [n ? 'And one more thing' : 'One thing stood out', 'Brush the paper', 'Drag across it to see the picture.'], step: (api, q, k) => (q.p = k) },
     card: () => ({ lead: k.lead.replace(/\bYou\b/, 'I').replace(/\byou\b/g, 'I').replace(/\byour\b/g, 'my').replace('I don\u2019t ask. You', 'I don\u2019t ask. I'), big: k.big, tail: 'in my year with agents', q: { p: 1 } }),
   };
 };
@@ -102,13 +105,13 @@ const CHAPTERS = [
   {
     id: 'first', icon: 'sunrise', touch: 'light', title: 'The first message', bg: MINE.bold(0), mood: { root: 0, level: 0 }, when: () => S.first, art: (i, b, t, q) => A.dawn(i, b, t, q.p), q: () => ({ p: 0 }),
     body(api, q) { q.out = h('span', null, dayName(0)); q.time = h('span', null, '12:00 am'); return [lead('Let’s start where you started'), two(one([...EVERY.slice(0, S.first.day + 1).map(dayName), '12:00 am'], h('span', { class: 'line' }, q.out), h('span', { class: 'line' }, q.time))), q.tail = tail(`${dateOf(S.first.day).toLocaleDateString('en', { weekday: 'long' })}. Your first message of ${YEAR ? S.label : 'these days'}. ${S.first.day < 1 ? 'Not even a day off.' : S.first.minute < 300 ? 'Yes, at that hour.' : S.first.minute < 540 ? 'Bright and early.' : S.first.minute >= 1260 ? 'The day was almost over.' : S.first.day > 30 ? 'Better late than never.' : 'And off you went.'}`)]; },
-    begin: (api, q) => api.run(2600, (k) => { const m = Math.round((S.first.day * 1440 + S.first.minute) * k); q.p = k; q.out.textContent = dayName((m / 1440) | 0); q.time.textContent = clockTime(m % 1440); }, 2600),
+    act: { icon: 'sunrise', label: 'Raise the sun', axis: 'y', len: 2600, bg: [C.navy, true], ask: [null, null, 'It is still dark. Drag the sun up to the moment you first wrote.'], step(api, q, k) { api.bg(mix(C.navy, MINE.bold(0), ease(clamp(k * 1.25))), k < 0.4, true); const m = Math.round((S.first.day * 1440 + S.first.minute) * k); q.p = k; q.out.textContent = dayName((m / 1440) | 0); q.time.textContent = clockTime(m % 1440); } },
     card: () => ({ lead: 'My first message', big: dayName(S.first.day), tail: `at ${clockTime(S.first.minute)}` }),
   },
   {
     id: 'count', icon: 'chat', touch: 'push', title: 'Messages sent', bg: C.heather, mood: { root: 0, level: 1 }, art: (i, b, t, q) => A.pile(i, b, t, q.p), q: () => ({ p: 0 }),
     body(api, q) { q.word = lead('You said hello'); q.n = one(fmt(S.prompts), '0'); return [q.word, q.n, tail(`messages on ${s_(S.active, 'day')}. That is about ${fmt(perDay)} on a day you showed up${S.images > 20 ? `, with ${fmt(S.images)} pictures along the way` : ''}.`)]; },
-    begin(api, q) { api.run(3400, (k) => { const n = S.prompts * k * k, s = talked(n); q.p = k; q.n.textContent = fmt(n); if (q.word.textContent !== s[1]) { q.word.textContent = s[1]; api.bg(s[2], false, true); } }, 40); },
+    act: { icon: 'chat', label: 'Shake them out', axis: 'any', len: 3400, ask: [null, null, 'All your messages, neatly lined up. Drag around to shake them loose.'], step(api, q, k) { const n = S.prompts * k * k, s = talked(n); q.p = k; q.n.textContent = fmt(n); if (q.word.textContent !== s[1]) { q.word.textContent = s[1]; api.bg(s[2], false, true); } } },
     card: () => ({ lead: 'This year I sent', big: fmt(S.prompts), tail: `messages on ${s_(S.active, 'day')}` }),
   },
   {
@@ -117,12 +120,13 @@ const CHAPTERS = [
     body(api, q) {
       q.mid = h('p', { class: 'mid', 'aria-hidden': 'true' }, fmt(q.guess)); q.say = big('How many days did you show up?'); q.tail = tail(`Out of ${ROUND}${ROUND > DAYS ? `, with ${ROUND - DAYS} still to come` : ''}. Turn the dial, then lock it in.`); room(q.tail, [`You said ${ROUND}. You were there more than you think.`]);
       q.r = slider('Your guess in days', ROUND, q.guess, (v) => { q.guess = v; q.mid.textContent = fmt(v); }, (v) => s_(v, 'day'));
-      q.btn = h('button', { class: 'main', type: 'button', onclick: () => {
-        if (q.locked) return; q.locked = true; q.r.disabled = true; q.btn.disabled = true; const from = q.guess, off = Math.abs(S.active - from); q.shown = 0;
-        api.run(2000, (k) => { q.shown = S.active * k; q.mid.textContent = fmt(S.active * k); }, 2000).then((done) => { if (!done) return; Sound.land(); api.head(q.say, s_(S.active, 'day')); q.tail.textContent = off === 0 ? 'Exactly right. That is a little suspicious.' : off <= 7 ? `You were only ${s_(off, 'day')} off. You know yourself.` : `You said ${from}. You were there ${S.active > from ? 'more' : 'less'} than you think.`; });
-      } }, icon('lock'), 'Lock it in');
-      return [q.mid, q.say, q.tail, h('div', { class: 'act row' }, q.r, q.btn)];
+      q.lock = () => {
+        if (q.locked) return; q.locked = true; q.r.disabled = true; const from = q.guess, off = Math.abs(S.active - from); q.shown = 0;
+        api.run(2000, (k) => { q.shown = S.active * k; q.mid.textContent = fmt(S.active * k); }, 2000).then((done) => { if (!done) return; api.head(q.say, s_(S.active, 'day')); q.tail.textContent = off === 0 ? 'Exactly right. That is a little suspicious.' : off <= 7 ? `You were only ${s_(off, 'day')} off. You know yourself.` : `You said ${from}. You were there ${S.active > from ? 'more' : 'less'} than you think.`; api.did(); });
+      };
+      return [q.mid, q.say, q.tail, h('div', { class: 'act row' }, q.r)];
     },
+    act: { icon: 'lock', label: 'Lock it in', run: (api, q) => q.lock() },
     drag(q, b, x, y) { if (q.locked) return; const a = (Math.atan2(y - b.cy, x - b.cx) + PI / 2 + TAU) % TAU; q.guess = Math.round((a / TAU) * ROUND); q.r.value = q.guess; q.mid.textContent = fmt(q.guess); },
     card: () => ({ lead: 'I showed up on', big: s_(S.active, 'day'), tail: `out of ${ROUND}`, q: { guess: S.active, shown: S.active, locked: true } }),
   },
@@ -131,35 +135,38 @@ const CHAPTERS = [
     art: (i, b, t, q) => A.spark(i, b, t, q),
     body(api, q) {
       const st = S.streak, show = (i) => { q.pick = i; q.range = null; q.say.textContent = dayName(i); q.tail.textContent = about(i); };
-      q.show = (i) => { show(i); q.r.value = i; };
+      q.show = (i) => { show(i); q.r.value = i; }; q.streak = () => { q.pick = -1; q.range = [st.from, st.from + st.days]; q.say.textContent = `${s_(st.days, 'day')} in a row`; q.tail.textContent = run; };
       const about = (i) => { const n = S.daily[i]; return n ? `${s_(n, 'message')}${S.dayKind[i] ? `, mostly ${DOING[S.dayKind[i]]}` : ''}.` : 'Nothing. You had a day off.'; }, run = `Your longest run, from ${dayName(st.from)} to ${dayName(st.from + st.days - 1)}.`;
       q.say = one([YEAR ? 'Every day of it' : 'Every day', `${st.days} days in a row`, ...EVERY.map(dayName)], YEAR ? 'Every day of it' : 'Every day'); q.tail = room(tail('Long strips are busy days. Drag around the spark to read them.'), [run, ...EVERY.map(about)]);
       q.r = slider('Pick a day', DAYS - 1, 0, show, (i) => `${dayName(i)}, ${s_(S.daily[i], 'message')}`);
-      return [q.say, q.tail, h('div', { class: 'act row' }, q.r, st.days > 1 && h('button', { type: 'button', onclick: () => { q.pick = -1; q.range = [st.from, st.from + st.days]; q.say.textContent = `${st.days} days in a row`; q.tail.textContent = run; } }, icon('flame'), 'Longest run'))];
+      return [q.say, q.tail, h('div', { class: 'act row' }, q.r)];
     },
+    act: { icon: 'flame', label: 'My longest run', run(api, q) { q.streak(); api.did(); } },
     drag(q, b, x, y) { const a = (Math.atan2(y - b.cy, x - b.cx) + PI / 2 + TAU) % TAU; q.show(Math.min(DAYS - 1, ((a / TAU) * ROUND) | 0)); },
     card: () => ({ lead: 'My year as a spark', big: `${s_(S.streak.days, 'day')} in a row`, tail: `was my longest run` }),
   },
   {
     id: 'words', icon: 'book', touch: 'pick', title: 'Words you wrote', bg: MINE.bold(1), mood: { root: -3, level: 1 }, when: () => S.words > 500,
     q() { const n = 13, cs = [C.ivory, C.ink, C.clay, C.oat, C.pine, C.kraft, C.fig, C.cactus].map((c) => (c === MINE.bold(1) ? C.navy : c)); return { spines: Array.from({ length: n }, (_, i) => ({ w: 0.6 + noise(i * 7 + 2) * 1.2, h: 0.62 + noise(i * 5 + 1) * 0.36, c: cs[(i * 3) % 8] })) }; },
+    act: { icon: 'book', label: 'Pull one out', ask: ['You wrote', 'a whole shelf', 'Pull out a book to see how much.'], run: (api, q) => q.pull(api, (Math.random() * 11 + 1) | 0) },
+    drag(q, b, x, y, api) { if (!q.held) { q.held = true; q.pull(api, this.book(q, b, x)); } }, drop: (q) => (q.held = false),
     art: A.books, book(q, b, x) { const n = q.spines.length, all = q.spines.reduce((t, z) => t + z.w, 0), w = Math.min(b.w, b.h * 1.5), u = (w - b.h * q.spines[n - 1].h * 0.11 - 5 * (n - 1)) / all; let p = b.cx - w / 2; for (let i = 0; i < n; i++) { p += q.spines[i].w * u + 5; if (x < p) return x > b.cx - w / 2 - 6 ? i : -1; } return -1; },
-    body() { const k = likeBooks(S.words); return [lead('You wrote'), one(`${fmt(S.words)} words`, `${fmt(S.words)} words`), tail(k.c ? `That is as long as ${k.c === 1 ? '' : `${COUNT[k.c] || fmt(k.c)} copies of `}${k.t}. Your longest message alone had ${fmt(S.longest)}.` : `Your longest message had ${fmt(S.longest)} of them.`), S.work.words > S.words && small(`The answers came to ${fmt(S.work.words)} words. ${COUNTED}`)]; },
+    body(api, q) { q.pull = (api, i) => { if (i < 0 || i === q.out) return; q.out = i; Sound.count(i / 13); api.run(420, (k) => (q.lift = k)).then(api.did); }; const k = likeBooks(S.words); return [lead('You wrote'), one(`${fmt(S.words)} words`, `${fmt(S.words)} words`), tail(k.c ? `That is as long as ${k.c === 1 ? '' : `${COUNT[k.c] || fmt(k.c)} copies of `}${k.t}. Your longest message alone had ${fmt(S.longest)}.` : `Your longest message had ${fmt(S.longest)} of them.`), S.work.words > S.words && small(`The answers came to ${fmt(S.work.words)} words. ${COUNTED}`)]; },
     card: () => { const k = likeBooks(S.words); return { lead: 'I wrote', big: `${fmt(S.words)} words`, tail: k.c ? `as long as ${k.c === 1 ? '' : `${COUNT[k.c] || fmt(k.c)} copies of `}${k.t}` : 'to my agents' }; },
   },
   quirkChapter(0),
   {
-    id: 'typos', icon: 'shuffle', touch: 'push', title: 'Words you scrambled', bg: MINE.bold(2), mood: { root: -3, level: 2 }, when: () => S.typos.total >= 15, q: () => ({ p: 0, on: 0, fixed: false }), art: (i, b, t, q) => A.knot(i, b, t, q.p),
+    id: 'typos', icon: 'shuffle', touch: 'push', title: 'Words you scrambled', bg: MINE.bold(2), mood: { root: -3, level: 2 }, when: () => S.typos.total >= 15, q: () => ({ p: 0, on: 0 }), art: (i, b, t, q) => A.knot(i, b, t, q.p),
     body(api, q) {
       const words = S.typos.top.map((x) => x[0]).filter((w) => w.length > 3).slice(0, 5);
       q.word = one([...words, ...words.map(scramble)]); q.word.classList.add('word'); q.tail = room(tail('You type fast. Sometimes the letters arrive in the wrong order.'), [`You scrambled ${s_(S.typos.total, 'common word')}. It knew what you meant every time you kept going.`]);
       const write = (w, good) => { const bad = scramble(w); q.word.setAttribute('aria-label', good ? w : bad); if (q.word.dataset.w !== w) { q.word.dataset.w = w; q.word.replaceChildren(...[...bad].map((c) => h('span', { 'aria-hidden': 'true' }, c))); } const ls = [...q.word.children], k = [...w].findIndex((c, i) => c !== bad[i]); ls.forEach((l) => (l.style.transform = '')); if (good && k >= 0) { const d = ls[k + 1].offsetLeft - ls[k].offsetLeft; ls[k].style.transform = `translateX(${ls[k + 1].offsetWidth}px)`; ls[k + 1].style.transform = `translateX(${-d}px)`; } };
-      q.btn = h('button', { class: 'main', type: 'button', onclick: () => {
-        if (!q.fixed) { q.fixed = true; write(words[q.on], true); Sound.land(); const p0 = q.p; api.run(900, (k) => (q.p = lerp(p0, (q.on + 1) / words.length, k))); q.tail.textContent = `You scrambled ${s_(S.typos.total, 'common word')}. It knew what you meant every time you kept going.`; say(q.btn, words.length > 1 ? 'shuffle' : 'check', words.length > 1 ? 'Another one' : 'Understood'); } else { q.on = (q.on + 1) % words.length; q.fixed = false; write(words[q.on], false); if (!q.on) q.p = 0; say(q.btn, 'eye', 'Read it like your agent'); }
-      } }, icon('eye'), 'Read it like your agent');
-      write(words[0], false);
-      return [lead('You wrote'), q.word, q.tail, h('div', { class: 'act' }, q.btn)];
+      const fix = (i) => { const p0 = q.p; q.on = i; write(words[i], true); q.tail.textContent = `You scrambled ${s_(S.typos.total, 'common word')}. It knew what you meant every time you kept going.`; api.run(900, (k) => (q.p = lerp(p0, Math.max(p0, 0.55), k))); api.did(); };
+      q.fix = () => fix(q.on); write(words[0], false);
+      // A new word arrives scrambled, and a moment later your agent reads it.
+      return [lead('You wrote'), q.word, q.tail, h('div', { class: 'act' }, choices('Words you scrambled', words.map(scramble), 0, (i) => { write(words[i], false); q.on = i; api.run(still ? 1 : 260, () => {}).then((d) => d && fix(i)); }))];
     },
+    act: { icon: 'eye', label: 'Unscramble it', run: (api, q) => q.fix() },
     card: () => ({ lead: 'I scrambled', big: `${fmt(S.typos.total)} words`, tail: `like “${scramble(S.typos.top[0][0])}”, and was understood anyway`, q: { p: 0.55 } }),
   },
   {
@@ -168,21 +175,23 @@ const CHAPTERS = [
       const nice = { please: 'Very polite.', 'thank you': 'It can’t drink tea, but it noticed.', sorry: 'It never held it against you.', 'make sure': 'It made sure. Mostly.', properly: 'You have standards.', better: 'Good was never enough.', 'not working': 'And then, eventually, it was.', 'try again': 'And it did.', why: 'A fair question, every time.', wait: 'It was already halfway through.', 'are you sure': 'It was. Then it checked.', okay: 'The quiet sign of a good day.', perfect: 'The best word in the whole list.', quickly: 'As fast as it could.', actually: 'You changed your mind. That is allowed.', 'one more thing': 'There was always one more thing.', haha: 'At least one of you was having fun.', hello: 'Manners first.' };
       q.say = one(S.phrases.map((x) => `“${x[0]}”`), ''); q.tail = room(tail(''), S.phrases.map(([w, n]) => `${s_(n, 'time')}. ${nice[w] || ''} Each mark is 10.`));
       const set = (i) => { const [w, n] = S.phrases[i]; q.on = i; q.count = n; q.each = Math.max(1, Math.ceil(n / 330)); q.say.textContent = `“${w}”`; q.tail.replaceChildren(b_(s_(n, 'time')), `. ${nice[w] || ''}${q.each > 1 ? ` Each mark is ${q.each}.` : ''}`); };
-      set(0); return [lead('You said'), q.say, q.tail, h('div', { class: 'act' }, choices('Pick something you said', S.phrases.map((x) => x[0]), 0, set))];
+      set(0); return [lead('You said'), q.say, q.tail, h('div', { class: 'act' }, q.pick = choices('Pick something you said', S.phrases.map((x) => x[0]), 0, set))];
     },
+    act: { icon: 'quote', label: 'Say another', run: (api, q) => another(q.pick) },
     card: (q) => ({ lead: `I said “${S.phrases[q?.on || 0][0]}”`, big: s_(S.phrases[q?.on || 0][1], 'time'), tail: 'and meant it' }),
   },
   {
     id: 'clock', fit: true, icon: 'clock', title: 'Your hour', bg: C.heather, mood: { root: 5, level: 1 }, q: () => ({ hour: S.clock.indexOf(Math.max(...S.clock)), dark: false }), art: A.clock,
     over: (ctx, b, q, fg) => b.r > 100 && [0, 6, 12, 18].forEach((x) => { const a = -PI / 2 + (x / 24) * TAU + TAU / 48; label(ctx, hourName(x), b.cx + Math.cos(a) * b.r * 0.145, b.cy + Math.sin(a) * b.r * 0.145, Math.max(9, b.r * 0.055), fg); }),
     body(api, q) {
-      const best = q.hour;
-      q.lead = lead('Your hour is'); q.say = one(S.clock.map((_, x) => hourName(x)), hourName(best)); const about = (x) => (S.clock[x] ? `${s_(S.clock[x], 'message')} between ${hourName(x)} and ${hourName(x + 1)}.${x === best ? ' More than any other hour.' : ''}` : 'Not one message. You were probably asleep.'); q.tail = room(tail(''), S.clock.map((_, x) => about(x)));
-      const set = (x) => { q.hour = x; const [c, d] = SKY(x); q.dark = !!d; api.bg(c, !!d, true); q.lead.textContent = x === best ? 'Your hour is' : 'At'; q.say.textContent = hourName(x); q.tail.textContent = about(x); };
-      q.set = (x) => { set(x); q.r.value = x; }; q.r = slider('Pick an hour', 23, best, set, (x) => `${hourName(x)}, ${s_(S.clock[x], 'message')}`);
-      return [q.lead, q.say, q.tail, h('div', { class: 'act' }, q.r, small('Drag through your day.'))];
+      const best = S.clock.indexOf(Math.max(...S.clock)); if (todo('clock')) q.hour = 0;
+      q.lead = lead('Find your busiest hour'); q.say = one(S.clock.map((_, x) => hourName(x)), hourName(best)); const about = (x) => (S.clock[x] ? `${s_(S.clock[x], 'message')} between ${hourName(x)} and ${hourName(x + 1)}.${x === best ? ' More than any other hour.' : ''}` : 'Not one message. You were probably asleep.'); q.tail = room(tail(''), S.clock.map((_, x) => about(x)));
+      const set = (x) => { q.hour = x; const [c, d] = SKY(x); q.dark = !!d; api.bg(c, !!d, true); q.lead.textContent = x === best ? 'Your hour is' : todo('clock') ? 'Find your busiest hour' : 'At'; q.say.textContent = hourName(x); q.tail.textContent = about(x); if (x === best && q.ready) api.did(); };
+      q.best = best; q.set = (x) => { if (x !== q.last) { q.last = x; set(x); q.r.value = x; if (q.ready) Sound.count(S.clock[x] / S.clock[best]); } }; q.r = slider('Pick an hour', 23, best, set, (x) => `${hourName(x)}, ${s_(S.clock[x], 'message')}`);
+      return [q.lead, q.say, q.tail, h('div', { class: 'act' }, q.r, small('Drag through the day, or around the clock.'))];
     },
-    begin: (api, q) => q.set(q.hour),
+    begin: (api, q) => { q.set(q.hour); q.ready = true; },
+    act: { icon: 'clock', label: 'Play my day', run: (api, q) => api.run(3000, (k) => q.set(Math.min(q.best - 1, (k * q.best) | 0) < 0 ? 0 : Math.min(q.best, (k * (q.best + 0.999)) | 0))).then((d) => { if (d) { q.set(q.best); api.did(); } }) },
     drag(q, b, x, y) { q.set((((Math.atan2(y - b.cy, x - b.cx) + PI / 2 + TAU) % TAU) / TAU * 24) | 0); },
     card: () => ({ lead: 'My hour is', big: hourName(S.clock.indexOf(Math.max(...S.clock))), tail: 'when I talk to my agents the most' }),
   },
@@ -196,6 +205,7 @@ const CHAPTERS = [
       const set = (i) => { const c = q.cols[i]; q.on = i; if (q.lead) q.lead.textContent = i ? 'Some of the time, you were' : 'Mostly, you were'; q.say.textContent = DOING[c.k]; q.tail.textContent = about(c); }; q.set = set; set(0);
       return [q.lead = lead('Mostly, you were'), q.say, q.tail, h('div', { class: 'act' }, q.pick = choices('Kinds of work', q.cols.map((c) => [icon(c.k), DOING[c.k]]), 0, set))];
     },
+    act: { icon: 'build', label: 'Show another', run: (api, q) => another(q.pick) },
     drag(q, b, x) { const i = clamp(((x - b.x) / b.w) * q.cols.length, 0, q.cols.length - 1) | 0; if (i !== q.on) q.pick.children[i].click(); },
     card: () => { const [k, v] = Object.entries(S.kinds).sort((x, y) => y[1] - x[1])[0], t = Object.values(S.kinds).reduce((a, x) => a + x); return { lead: 'Mostly, I was', big: DOING[k], tail: `${pct(v / t)} of the time` }; },
   },
@@ -211,8 +221,9 @@ const CHAPTERS = [
     body(api, q) {
       const about = (a) => `${s_(a.prompts, 'message')}, ${pct(a.prompts / S.prompts)} of them all, on ${s_(a.days, 'day')} between ${dayName(a.first)} and ${dayName(a.last)}.`; q.say = one(S.agents.map((a) => a.name), ''); q.tail = room(tail(''), S.agents.map(about));
       const set = (i) => { const a = S.agents[i]; q.on = i; q.say.textContent = a.name; q.tail.textContent = about(a); }; set(0);
-      return [lead(`You worked with ${COUNT[S.agents.length] || S.agents.length} agents`), q.say, q.tail, h('div', { class: 'act' }, choices('Your agents', q.crew.map((x) => x.name), 0, set))];
+      return [lead(`You worked with ${COUNT[S.agents.length] || S.agents.length} agents`), q.say, q.tail, h('div', { class: 'act' }, q.pick = choices('Your agents', q.crew.map((x) => x.name), 0, set))];
     },
+    act: { icon: 'people', label: 'Meet another', run: (api, q) => another(q.pick) },
     card: () => ({ lead: 'My crew this year', big: S.agents[0].name, tail: `with ${list(S.agents.slice(1, 5).map((a) => a.name))}` }),
   },
   {
@@ -224,25 +235,26 @@ const CHAPTERS = [
       const deck = h('div', { class: 'deck' }, cards); const pack = h('button', { type: 'button', class: 'pack', 'aria-label': 'Tear the pack open' }, h('span', { class: 'strip', 'aria-hidden': 'true' }), h('span', { class: 'sheet' }, cover(9, [C.clay, C.rust]), h('strong', null, word), h('span', null, S.label)));
       const place = () => cards.forEach((c, i) => { const d = at - i; c.classList.remove('over'); c.classList.toggle('done', d < 0); c.inert = d !== 0; c.style.zIndex = String(i + 1); c.style.setProperty('--d', String(Math.max(0, d))); });
       const name = () => { api.head(q.say, S.models[at].name); q.tail.textContent = at ? `Your number ${at + 1}. Tap the card to turn it over.` : `Your top model. It gave ${pct(S.models[0].share)} of all the replies.`; };
-      q.btn = h('button', { class: 'main', type: 'button', onclick: () => { if (!deck.classList.contains('out')) return open(); if (at === 0) { at = n - 1; } else at--; place(); name(); if (!at) { Sound.land(); } else { Sound.count(0.7); } say(q.btn, at ? 'cards' : 'again', at ? 'Next card' : 'See them again'); } }, icon('scissors'), 'Tear it open');
-      const open = () => { if (deck.classList.contains('out')) return; Sound.tear(); pack.classList.add('torn'); deck.classList.add('out'); pack.inert = true; place(); name(); if (n === 1) q.btn.remove(); else say(q.btn, 'cards', 'Next card'); };
+      const open = () => { if (deck.classList.contains('out')) return; Sound.tear(); pack.classList.add('torn'); deck.classList.add('out'); pack.inert = true; place(); name(); if (n === 1) api.did(); else api.next({ icon: 'cards', label: 'Next card' }); };
+      q.deal = () => { if (!deck.classList.contains('out')) return open(); at--; place(); name(); if (at) Sound.count(0.7); else api.did(); }; q.top = () => { open(); at = 0; place(); name(); };
       pack.addEventListener('click', open); cards.forEach((c) => (c.inert = true)); place(); cards.forEach((c) => (c.inert = true));
-      return [h('div', { class: 'table' }, deck, pack), q.say, q.tail, COUNTED && small(COUNTED), h('div', { class: 'act' }, q.btn)];
+      return [h('div', { class: 'table' }, deck, pack), q.say, q.tail, COUNTED && small(COUNTED)];
     },
+    act: { icon: 'scissors', label: 'Tear it open', run: (api, q) => q.deal(), again: (api, q) => q.top() },
     card: () => ({ lead: 'My top model', big: S.models[0].name, tail: S.models.length > 1 ? `then ${list(S.models.slice(1, 4).map((m) => m.name))}` : 'all the way', q: { c: C.coral } }),
   },
   {
     id: 'hands', icon: 'terminal', title: 'What they did for you', bg: MINE.pale(1), mood: { root: 0, level: 2 }, when: () => S.tools.length > 1, q: () => ({ p: 0, rows: S.tools.slice(0, 5).map(([k, v]) => ({ k, n: v, v: v / S.tools[0][1] })) }), art: A.rows,
     over: (ctx, b, q, fg) => q.rows.forEach((r, i) => { const rh = b.h / q.rows.length, y = b.y + rh * (i + 0.38), z = Math.min(19 * b.k, rh * 0.28), n = DID[r.k]; if (n) drawIcon(ctx, n, b.x, y - z * 0.06, z * 1.25, fg); label(ctx, r.k, b.x + (n ? z * 1.62 : 0), y, z, fg, 'left'); label(ctx, fmt(r.n * q.p), b.x + b.w, y, z, fg, 'right'); }),
     body: () => { const w = S.work, x = [w.commits > 4 && `saved ${s_(w.commits, 'commit')}`, w.helpers > 4 && `called in ${s_(w.helpers, 'helper')}`, w.right > 2 && `told you that you were right ${s_(w.right, 'time')}`].filter(Boolean); return [lead('While you waited, they'), one(S.tools[0][0].toLowerCase(), S.tools[0][0].toLowerCase()), tail(`${s_(S.tools[0][1], 'time')}. ${S.langs.length ? `Mostly in ${list(S.langs.slice(0, 3).map((l) => l[0]))}.` : ''}${x.length ? ` They also ${list(x)}.` : ''}`), COUNTED && small(COUNTED), h('ul', { class: 'hidden' }, S.tools.map(([k, v]) => h('li', null, `${k}: ${fmt(v)}`)))]; },
-    begin: (api, q) => api.run(1500, (k) => (q.p = k)),
+    act: { icon: 'terminal', label: 'Start the work', axis: 'x', len: 1700, ask: ['While you waited, they', 'got to work', 'Drag across to see what they did.'], step: (api, q, k) => (q.p = k) },
     card: () => ({ lead: 'While I waited, they', big: S.tools[0][0].toLowerCase(), tail: s_(S.tools[0][1], 'time'), q: { p: 1 } }),
   },
   {
     id: 'peak', icon: 'trophy', title: 'Your biggest day', bg: MINE.bold(3), mood: { root: 2, level: 3 }, when: () => S.best.day >= 0, q: () => ({ p: 0, hours: S.best.hours }), art: A.skyline,
     over: (ctx, b, q, fg) => [0, 6, 12, 18].forEach((x) => label(ctx, hourName(x), b.x + (b.w / 24) * x, b.y + b.h - 9 * b.k, 12 * b.k, fg, 'left')),
     body: () => { const h2 = S.best.hours.indexOf(Math.max(...S.best.hours)), on = S.best.hours.filter(Boolean).length; return [lead('Your biggest day was'), one(dayName(S.best.day), dayName(S.best.day)), tail(`${s_(S.best.prompts, 'message')} across ${s_(on, 'different hour')}${S.best.prompts >= perDay * 2 ? `, ${fmt(S.best.prompts / perDay)} times a normal day` : ''}. The tallest tower is ${hourName(h2)}.`)]; },
-    begin: (api, q) => api.run(2200, (k) => (q.p = k), 40),
+    act: { icon: 'trophy', label: 'Build it up', axis: 'y', len: 2200, ask: ['Your biggest day was', 'a big one', 'Drag up to build it, hour by hour.'], step: (api, q, k) => (q.p = k) },
     card: () => ({ lead: 'My biggest day', big: dayName(S.best.day), tail: s_(S.best.prompts, 'message'), q: { p: 1 } }),
   },
   {
@@ -253,30 +265,34 @@ const CHAPTERS = [
       q.say = one(stops.map((m) => m.t), ''); q.tail = room(tail(''), stops.map(about));
       const set = (i) => { const m = stops[i], j = q.jump; Sound.turn(); api.run(700, (k) => (q.jump = j + k)); q.month = m.month; q.year = fmt(m.n); q.say.textContent = m.t; q.tail.textContent = about(m); };
       const start = (S.before || []).length; q.go = () => set(start);
-      const m = stops[start]; q.say.textContent = m.t; return [lead('Step into the time machine'), q.say, q.tail, h('div', { class: 'act' }, choices('Where to', stops.map((x) => x.t), start, set))];
+      const m = stops[start]; q.say.textContent = m.t; return [lead('Step into the time machine'), q.say, q.tail, h('div', { class: 'act' }, q.pick = choices('Where to', stops.map((x) => x.t), start, set))];
     },
+    act: { icon: 'again', label: 'Travel', run: (api, q) => another(q.pick) },
     begin: (api, q) => q.go(),
     card: () => { const m = [...S.months].sort((a, b) => b.prompts - a.prompts)[0]; return { lead: 'My busiest month', big: MONTH[+m.key.slice(5) - 1], tail: `${s_(m.prompts, 'message')} on ${s_(m.days, 'day')}`, q: { month: monthOf(m.key) } }; },
   },
   {
     id: 'bond', icon: 'heart', title: 'You and your agents', bg: C.oat, mood: { root: 2, level: 2 }, q: () => ({ p: 0, close: S.bond.close }), art: A.rings,
-    body: () => [lead('So what are you two, really?'), big(S.bond.name), tail(S.bond.line)], begin: (api, q) => api.run(2400, (k) => (q.p = k), 30).then((d) => d && Sound.land()),
+    body: () => [lead('So what are you two, really?'), big(S.bond.name), tail(S.bond.line)],
+    act: { icon: 'heart', label: 'Pull them apart', axis: 'any', len: 2400, ask: [null, 'Let’s find out', 'Pull the two rings apart until they stop.'], step: (api, q, k) => (q.p = k) },
     card: () => ({ lead: 'My agents and I are', big: S.bond.name.toLowerCase(), tail: 'according to the numbers', q: { p: 1 } }),
   },
   {
     id: 'you', fit: true, icon: 'person', touch: 'string', title: 'Who you are', bg: MINE.deep, dark: true, mood: { root: 5, level: 3 }, q: () => ({ p: 0, lines: engraving(S.persona.picture, S.persona.sky) }), art: A.engrave,
     body: () => { const best = S.clock.indexOf(Math.max(...S.clock)), t = Object.values(S.kinds).reduce((a, x) => a + x, 0) || 1; return [lead('All of that makes you'), big(S.persona.name), tail(`${S.persona.line}${S.persona.second ? ` You also have ${S.persona.second}.` : ''}`), small(`Because your hour is ${hourName(best)}, and ${pct((S.kinds[S.persona.kind] || 0) / t)} of your work was ${DOING[S.persona.kind]}.${S.questions / S.prompts > 0.2 ? ` You asked ${s_(S.questions, 'question')}.` : ''}`)]; },
-    begin: (api, q) => api.run(2600, (k) => (q.p = k), 60).then((d) => { if (d) { Sound.land(); } }),
+    act: { icon: 'person', label: 'Show me', axis: 'any', len: 2600, ask: [null, 'who, exactly?', 'Brush across the paper to find out.'], step: (api, q, k) => (q.p = k) },
     card: () => ({ lead: 'I am', big: S.persona.name, tail: S.persona.line, q: { p: 1 } }),
   },
   {
-    id: 'note', icon: 'letter', title: 'A note from Claude', bg: C.ivory, mood: { root: 0, level: 0 }, when: () => S.note, art: A.lines, tiny: true,
-    body: () => [h('h1', { class: 'mediumbig' }, 'A note from Claude'), h('div', { class: 'note' }, S.note.split(/\n\s*\n/).map((p) => h('p', null, p)))],
+    id: 'note', icon: 'letter', title: 'A note from Claude', q: () => ({}), bg: C.ivory, mood: { root: 0, level: 0 }, when: () => S.note, art: A.lines, tiny: true,
+    body: (api, q) => [(q.open = () => { q.seal.classList.add('open'); q.seal.inert = true; q.note.classList.add('open'); api.did(); }) && h('h1', { class: 'mediumbig' }, 'A note from Claude'), h('div', { class: 'letter' }, q.note = h('div', { class: 'note' }, S.note.split(/\n\s*\n/).map((p) => h('p', null, p))), q.seal = h('button', { type: 'button', class: 'seal', 'aria-label': `${S.name ? `For ${S.name}` : 'For you'}, open the letter`, onclick: () => q.open() }, icon('letter'), h('span', null, S.name ? `For ${S.name}` : 'For you')))],
+    act: { icon: 'letter', label: 'Open it', run: (api, q) => q.open(), again: (api, q) => q.open() },
     card: () => null,
   },
   {
-    id: 'next', icon: 'bulb', title: 'Three things to try', bg: MINE.pale(2), mood: { root: 0, level: 1 }, art: A.lines, tiny: true,
-    body: () => [h('h1', { class: 'mediumbig' }, `${S.next.length === 3 ? 'Three things' : 'Something'} to try next`), h('ol', { class: 'tips' }, S.next.map(([t, d, i]) => h('li', null, icon(i || 'bulb'), h('h2', null, t), h('p', null, d))))],
+    id: 'next', icon: 'bulb', title: 'Three things to try', q: () => ({}), bg: MINE.pale(2), mood: { root: 0, level: 1 }, art: A.lines, tiny: true,
+    body: (api, q) => [h('h1', { class: 'mediumbig' }, S.next.length > 1 ? 'Pick one to try next' : 'Something to try next'), h('ol', { class: 'tips' }, q.tips = S.next.map(([t, d, i]) => h('li', null, h('button', { type: 'button', 'aria-pressed': 'false', onclick: (e) => { const b = e.currentTarget, on = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', String(on)); b.firstChild.replaceWith(icon(on ? 'check' : i || 'bulb')); if (on) api.did(); } }, icon(i || 'bulb'), h('strong', null, t), h('span', null, d)))))],
+    act: { icon: 'check', label: 'I’ll try this', run: (api, q) => q.tips[0].firstChild.click() },
     card: () => null,
   },
   {

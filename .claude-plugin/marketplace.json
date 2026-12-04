@@ -2,5 +2,5 @@
   "name": "laxnz",
   "owner": { "name": "LaXnZ", "url": "https://github.com/LaXnZ" },
   "metadata": { "description": "Skills by LaXnZ" },
-  "plugins": [{ "name": "agents-wrapped", "source": "./", "description": "Your year with Claude and every other coding agent, as a private interactive story." }]
+  "plugins": [{ "name": "agents-wrapped", "source": "./", "description": "Your year with Claude and every other coding agent, as a private interactive story, a video and pictures." }]
 }

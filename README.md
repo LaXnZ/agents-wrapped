@@ -6,7 +6,7 @@ Your year with Claude Code, Codex, Cursor, Copilot and every other coding agent,
 
 Every day of your year is one strip of paper. The same 366 strips become a parcel, a heap, a spark, a shelf of books, a clock, tally marks, a pack of cards and, at the end, a picture of who you are. The shape of your spark comes from your own days, so no two look the same.
 
-Everything is paper, so it behaves like paper. Pull the bow and the parcel opens. Run your cursor over the books and one slides up, brush the engraved pictures and the lines vibrate like strings, push the loose strips aside and they fall back. Only the colour is liquid: every chapter pours in from where you pressed.
+**You make it happen.** Every chapter asks you for something before the next one opens: pull the bow, drag the sun up out of the night, shake your messages loose, brush a sheet of paper until a picture appears, tear the pack open. Do it with your hand on the artwork, or press the button, which turns into Next when it is done. Everything is paper and behaves like paper. Only the colour is liquid: it pours in from where you pressed.
 
 **Want a look first?** Download [docs/demo.html](docs/demo.html) and open it, or watch [docs/demo.mp4](docs/demo.mp4). Both show a made up year.
 
@@ -35,33 +35,30 @@ Nothing is random. The same year always tells the same story, and every sentence
 
 ## Install
 
-You need [Node](https://nodejs.org) 18 or newer. Then pick one.
+You need [Node](https://nodejs.org) 18 or newer. Pick **one**. Nothing has to be cloned or built.
 
-**As a plugin in Claude Code** (easy to update later):
+**Claude Code**, as a plugin that can be updated later. Type these two lines inside Claude Code:
 
 ```
 /plugin marketplace add LaXnZ/agents-wrapped
 /plugin install agents-wrapped@laxnz
 ```
 
-**Or ask Claude to do it.** Paste this into Claude Code:
-
-```
-Clone https://github.com/LaXnZ/agents-wrapped and copy its skills/agents-wrapped folder into ~/.claude/skills
-```
-
-**Or do it yourself** on a Mac or Linux:
+**Any agent that uses skills** (Claude Code, Codex, Cursor and others), in your terminal:
 
 ```bash
-git clone https://github.com/LaXnZ/agents-wrapped
-mkdir -p ~/.claude/skills && cp -r agents-wrapped/skills/agents-wrapped ~/.claude/skills/
+npx skills add LaXnZ/agents-wrapped
 ```
 
-On Windows, copy the same folder to `%USERPROFILE%\.claude\skills\`.
+**No agent at all.** This runs it once and installs nothing:
+
+```bash
+npx github:LaXnZ/agents-wrapped --name Nilu
+```
 
 ## Use it
 
-Start a new Claude Code session and say:
+Start a new session and say:
 
 > make my Agents Wrapped
 
@@ -75,21 +72,18 @@ Start a new Claude Code session and say:
 
 Leave an agent out, pick another year, add your name, or add an export.
 
-**2. Then it wraps.** The page opens in your browser. Turn the sound on. The story is always a tall 9:16 picture, so it looks the same on a phone, on a big screen and in a screen recording. You can drag the dial, turn the spark, tear the pack and flip the cards. A little later the video and the pictures are ready next to it. Every chapter can also be saved from the page itself.
+**2. Then it wraps.** The page opens in your browser. Turn the sound on. The story is always a tall 9:16 picture, so it looks the same on a phone, on a big screen and in a screen recording. A little later the video and the pictures are ready next to it. Every chapter can also be saved from the page itself.
 
 The reading is done by a script, not by Claude, so thousands of prompts cost almost no tokens. Claude only sees the table.
 
-### Without Claude
-
-The script works on its own too:
+### Without an agent
 
 ```bash
-cd ~/.claude/skills/agents-wrapped
-node scripts/wrapped.mjs --look                  # see what was found
-node scripts/wrapped.mjs --again --name Nilu     # make everything from it
-node scripts/wrapped.mjs --again --no-video      # the page only, in a second
-node scripts/wrapped.mjs --demo                  # a made up year
-node scripts/wrapped.mjs --help                  # everything else
+npx github:LaXnZ/agents-wrapped --look                  # see what was found, make nothing
+npx github:LaXnZ/agents-wrapped --again --name Nilu     # make everything from it
+npx github:LaXnZ/agents-wrapped --again --no-video      # the page only, in a second
+npx github:LaXnZ/agents-wrapped --demo                  # a made up year
+npx github:LaXnZ/agents-wrapped --help                  # everything else
 ```
 
 The tab icon is a small spark made from your own year. Your page is saved as `~/agents-wrapped/agents-wrapped-2026.html`. It is one file that works without the internet.
@@ -181,9 +175,19 @@ skills/agents-wrapped/
 tests/                     npm test
 ```
 
-There is nothing to install and nothing to build. To add an agent, write a reader in `agents.mjs` (most are 10 to 30 lines) and add a sample to `tests/home.mjs`.
+There is nothing to build and there are no dependencies. Run `npm test` after a change. To add an agent, write a reader in `agents.mjs` (most are 10 to 30 lines) and add a sample to `tests/home.mjs`.
 
 If someone's device asks for less motion, the pouring and the springs are switched off. Slower computers get fewer pixels instead of a stutter.
+
+## Questions
+
+**Which browser do I need?** Any recent one for the story. The video and the pictures need Chrome, Edge, Brave or Chromium somewhere on the computer.
+
+**Can I send the page to someone?** Yes. It is one file with numbers in it, and it has your first name if you gave one. The note near the end is in there too, so read it first.
+
+**How do I update?** In Claude Code, `/plugin marketplace update laxnz`. With skills, `npx skills update`. Your diary stays.
+
+**How do I remove it?** `/plugin uninstall agents-wrapped@laxnz`, then delete the `agents-wrapped` folder in your home folder.
 
 ## Credits
 
