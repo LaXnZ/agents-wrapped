@@ -29,18 +29,19 @@ export function tell(days, { from, to, name = '', label, note = '' }) {
   const s = { v: 1, label, name, note, from: dayKey(from), days: D, round: /^\d{4}$/.test(label) ? (new Date(+label, 1, 29).getMonth() === 1 ? 366 : 365) : D, daily: Array(D).fill(0), dayKind: Array(D).fill(null), prompts: 0, words: 0, images: 0, questions: 0, longest: 0, chats: 0, clock: Array(24).fill(0), active: 0 };
   const kinds = {}, phrases = {}, typos = {}, projects = {}, tools = {}, langs = {}, models = {}, agents = {}, months = {};
   const work = { replies: 0, words: 0, right: 0, helpers: 0, plans: 0, skills: 0, commits: 0, stopped: 0 };
-  let slots = 0, run = 0, streak = [0, 0], best = [-1, 0], workFrom = null, workDays = 0, bestHours = null, first = null;
+  let slots = 0, last = -1, rest = [0, 0], stops = [-1, 0], helpers = [-1, 0], run = 0, streak = [0, 0], best = [-1, 0], workFrom = null, workDays = 0, bestHours = null, first = null;
   for (let i = 0; i < D; i++) {
     const date = new Date(from.getFullYear(), from.getMonth(), from.getDate() + i), key = dayKey(date), d = days[key];
-    const mk = key.slice(0, 7), mo = (months[mk] ||= { prompts: 0, days: 0, kinds: {}, models: {}, agents: {}, best: [0, 0] });
+    const mk = key.slice(0, 7), mo = (months[mk] ||= { prompts: 0, words: 0, hours: Array(24).fill(0), days: 0, kinds: {}, models: {}, agents: {}, best: [0, 0] });
     if (!d?.p && !d?.a) { run = 0; continue; }
     slots += slotCount(or(d.p?.slots, d.a?.slots));
     if (d.p) {
       const p = d.p, n = p.n;
-      s.daily[i] = n; s.prompts += n; s.active++; mo.prompts += n; mo.days++;
+      s.daily[i] = n; s.prompts += n; s.active++; mo.prompts += n; mo.days++; mo.words += p.words || 0;
+      if (last >= 0 && i - last - 1 > rest[0]) rest = [i - last - 1, last + 1]; last = i;
       for (const k of ['words', 'images', 'questions']) s[k] += p[k] || 0;
       s.chats += p.sessions || 0; s.longest = Math.max(s.longest, p.longest || 0);
-      p.hours.forEach((v, h) => (s.clock[h] += v));
+      p.hours.forEach((v, h) => { s.clock[h] += v; mo.hours[h] += v; });
       add(kinds, p.kinds); add(mo.kinds, p.kinds); add(phrases, p.phrases); add(typos, p.typos); add(projects, p.projects); add(mo.agents, d.agents);
       s.dayKind[i] = top(p.kinds, 1)[0]?.[0] || null;
       if (!first) first = { day: i, minute: p.first };
@@ -51,6 +52,7 @@ export function tell(days, { from, to, name = '', label, note = '' }) {
     } else run = 0;
     if (d.a) {
       for (const k in work) work[k] += d.a[k] || 0;
+      if ((d.a.stopped || 0) > stops[1]) stops = [i, d.a.stopped]; if ((d.a.helpers || 0) > helpers[1]) helpers = [i, d.a.helpers];
       add(tools, d.a.tools); add(langs, d.a.langs);
       if (!d.a.partial) { workFrom ??= i; workDays++; }
       for (const [m, [r, tok]] of Object.entries(d.a.models || {})) {
@@ -60,7 +62,8 @@ export function tell(days, { from, to, name = '', label, note = '' }) {
     }
   }
   s.hours = Math.round(slots / 12); s.first = first;
-  s.streak = { days: streak[0], from: streak[1] };
+  s.streak = { days: streak[0], from: streak[1] }; s.rest = { days: rest[0], from: rest[1] };
+  s.stopBest = { day: stops[0], n: stops[1] }; s.helperBest = { day: helpers[0], n: helpers[1] };
   s.best = { day: best[0], prompts: best[1], hours: bestHours };
   s.kinds = kinds; s.phrases = top(phrases, 8); s.typos = { total: total(typos), top: top(typos, 6) };
   s.projects = { count: Object.keys(projects).length, share: total(projects) ? (top(projects, 1)[0]?.[1] || 0) / total(projects) : 0 };
@@ -69,7 +72,9 @@ export function tell(days, { from, to, name = '', label, note = '' }) {
   s.models = Object.entries(models).filter(([, m]) => m.replies).sort((a, b) => b[1].replies - a[1].replies).slice(0, 5).map(([n, m]) => ({ name: n, replies: m.replies, share: m.replies / replies, days: m.days, first: m.first, month: top(m.by, 1)[0]?.[0] }));
   s.modelCount = Object.values(models).filter((m) => m.replies).length;
   s.tools = top(tools, 6); s.langs = top(langs, 4); s.work = work;
-  s.months = Object.entries(months).map(([k, m]) => ({ key: k, prompts: m.prompts, days: m.days, kind: top(m.kinds, 1)[0]?.[0] || null, model: top(m.models, 1)[0]?.[0] || null, agent: top(m.agents, 1)[0]?.[0] || null, best: m.best }));
+  s.months = Object.entries(months).map(([k, m]) => ({ key: k, prompts: m.prompts, days: m.days, kind: top(m.kinds, 1)[0]?.[0] || null, model: top(m.models, 1)[0]?.[0] || null, agent: top(m.agents, 1)[0]?.[0] || null, best: m.best, words: m.prompts ? Math.round(m.words / m.prompts) : 0, hour: m.prompts ? m.hours.indexOf(Math.max(...m.hours)) : null }));
+  // Then and now: the first and the last month with enough messages to say something.
+  const full = s.months.filter((m) => m.prompts >= 15); s.then = full.length > 1 ? { from: full[0], to: full.at(-1) } : null;
   s.coverage = { workFrom, workDays, partial: workFrom !== null && s.active > 20 && workDays < s.active * 0.6 };
   Object.assign(s, person(s, from));
   s.next = advice(s, workDays > 5);

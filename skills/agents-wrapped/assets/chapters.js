@@ -116,6 +116,11 @@ const quirkChapter = (n) => {
   };
 };
 
+// For the newer chapters: the first and last month worth comparing, and how many month rows the year has.
+const TN = S.then && { f: S.then.from, t: S.then.to, F: MONTH[+S.then.from.key.slice(5) - 1], T: MONTH[+S.then.to.key.slice(5) - 1] };
+const ROWS = (() => { const a = dateOf(0), z = dateOf(DAYS - 1); return (z.getFullYear() - a.getFullYear()) * 12 + z.getMonth() - a.getMonth() + 1; })();
+const span = (from, n) => `${dayName(from)} to ${dayName(from + n - 1)}`;
+
 const CHAPTERS = [
   {
     id: 'open', icon: 'gift', touch: 'riffle', title: 'The beginning', bg: C.ivory, mood: { root: 0, level: 0 }, art: A.parcel, q: () => ({ pull: 0, lean: 0, from: null }),
@@ -243,6 +248,18 @@ const CHAPTERS = [
     card: () => ({ lead: 'My year in squares', big: `${WEEK.best.name}s`, tail: `are when I talk to my agents the most`, q: { p: 1 } }),
   },
   {
+    id: 'rest', icon: 'calendar', title: 'Streak and rest', bg: C.oat, mood: { root: 0, level: 1 }, when: () => DAYS >= 56 && S.streak.days >= 3 && S.rest.days >= 7,
+    q: () => ({ k: 0, show: 'streak', s: [S.streak.from, S.streak.days], r: [S.rest.from, S.rest.days], rows: ROWS }), art: A.chain,
+    body(api, q) {
+      const says = [['Your longest streak', s_(S.streak.days, 'day'), `${span(S.streak.from, S.streak.days)}, every single day.`], ['Your longest break', s_(S.rest.days, 'day'), `${span(S.rest.from, S.rest.days)}. Rest counts too, and you came back.`]];
+      q.lead = lead(says[0][0]); q.say = one(says.map((x) => x[1]), says[0][1]); q.tail = room(tail(says[0][2]), says.map((x) => x[2]));
+      const pick = (i) => { q.show = i ? 'rest' : 'streak'; q.k = 1; [q.lead.textContent, q.say.textContent, q.tail.textContent] = says[i]; Sound.turn(); };
+      return [q.lead, q.say, q.tail, h('div', { class: 'act' }, choices('Show', ['Streak', 'Break'], 0, pick))];
+    },
+    act: { icon: 'calendar', label: 'Light it up', axis: 'x', len: 2000, ask: ['Your longest streak', 'Pull the chain', 'Drag along the year to light it up, day by day.'], step: (api, q, k) => (q.k = k) },
+    card: () => ({ lead: 'My longest streak', big: s_(S.streak.days, 'day'), tail: `and a ${S.rest.days} day break. Rest counts too.`, q: { k: 1 } }),
+  },
+  {
     id: 'kinds', icon: 'build', title: 'What you worked on', bg: MINE.pale(0), mood: { root: 0, level: 2 }, when: () => Object.keys(S.kinds).length > 1,
     q() { const a = Object.entries(S.kinds).sort((x, y) => y[1] - x[1]).map(([k, v]) => ({ k, v, c: KIND_C[k] })); return { cols: share(a, STRIPS), on: 0 }; }, art: A.stacks,
     over: (ctx, b, q, fg) => q.cols.forEach((c, i) => { const w = b.w / q.cols.length; label(ctx, c.k === 'explore' ? 'find' : c.k, b.x + w * (i + 0.5), b.y + b.h - 10 * b.k, Math.min(15 * b.k, w * 0.27), fg); }),
@@ -298,6 +315,19 @@ const CHAPTERS = [
     card: () => ({ lead: 'While I waited, they', big: S.tools[0][0].toLowerCase(), tail: s_(S.tools[0][1], 'time'), q: { p: 1 } }),
   },
   {
+    id: 'helpers', icon: 'people', title: 'Your helpers', bg: MINE.pale(1), mood: { root: 2, level: 2 }, when: () => S.work.helpers >= 15, q: () => ({ p: 0, n: Math.min(STRIPS, S.work.helpers) }), art: A.swarm,
+    over: (ctx, b, q, fg) => { ctx.fillStyle = fg; ctx.beginPath(); ctx.arc(b.cx, b.cy, 7 * b.k, 0, TAU); ctx.fill(); label(ctx, 'you', b.cx, b.cy + 20 * b.k, 12 * b.k, fg); },
+    body: () => [lead('You sent out'), one(s_(S.work.helpers, 'helper'), s_(S.work.helpers, 'helper')), tail(`Sub agents that went off to read, search and check, then came back with one answer.${S.helperBest.n > 1 ? ` The most in one day was ${fmt(S.helperBest.n)}, on ${dayName(S.helperBest.day)}.` : ''} ${COUNTED}`)],
+    act: { icon: 'people', label: 'Send them out', axis: 'y', len: 1800, ask: ['Your helpers are waiting', 'Send them out', 'Drag up to send them off.'], step: (api, q, k) => (q.p = k) },
+    card: () => ({ lead: 'I sent out', big: s_(S.work.helpers, 'helper'), tail: 'to look things up for me', q: { p: 1 } }),
+  },
+  {
+    id: 'stop', icon: 'shut', title: 'The interrupter', bg: C.ivory, mood: { root: -3, level: 2 }, when: () => S.work.stopped >= 10 && S.work.replies > 0, q: () => ({ p: 0, cut: null }), art: A.typing,
+    body: () => [lead('You stopped your agent'), one(s_(S.work.stopped, 'time'), s_(S.work.stopped, 'time')), tail(`About once every ${fmt(S.work.replies / S.work.stopped)} replies.${S.stopBest.n > 2 ? ` Your record was ${dayName(S.stopBest.day)}: ${S.stopBest.n} times in one day.` : ''} Stopping early is a skill. ${COUNTED}`)],
+    act: { icon: 'shut', label: 'Stop it', len: 900, ask: ['It keeps on typing', 'Stop it', 'Press and drag anywhere, the way you hit Esc.'], step: (api, q, k) => (q.p = k) },
+    card: () => ({ lead: 'I stopped my agent', big: s_(S.work.stopped, 'time'), tail: 'mid reply', q: { p: 1, cut: 90 } }),
+  },
+  {
     id: 'peak', icon: 'trophy', title: 'Your biggest day', bg: MINE.bold(3), mood: { root: 2, level: 3 }, when: () => S.best.day >= 0, q: () => ({ p: 0, hours: S.best.hours }), art: A.skyline,
     over: (ctx, b, q, fg) => [0, 6, 12, 18].forEach((x) => label(ctx, hourName(x), b.x + (b.w / 24) * x, b.y + b.h - 9 * b.k, 12 * b.k, fg, 'left')),
     body: () => { const h2 = S.best.hours.indexOf(Math.max(...S.best.hours)), on = S.best.hours.filter(Boolean).length; return [lead('Your biggest day was'), one(dayName(S.best.day), dayName(S.best.day)), tail(`${s_(S.best.prompts, 'message')} across ${s_(on, 'different hour')}${S.best.prompts >= perDay * 2 ? `, ${fmt(S.best.prompts / perDay)} times a normal day` : ''}. The tallest tower is ${hourName(h2)}.`)]; },
@@ -317,6 +347,15 @@ const CHAPTERS = [
     act: { icon: 'again', label: 'Travel', run: (api, q) => another(q.pick) },
     begin: (api, q) => q.go(),
     card: () => { const m = [...S.months].sort((a, b) => b.prompts - a.prompts)[0]; return { lead: 'My busiest month', big: MONTH[+m.key.slice(5) - 1], tail: `${s_(m.prompts, 'message')} on ${s_(m.days, 'day')}`, q: { month: monthOf(m.key) } }; },
+  },
+  {
+    id: 'then', icon: 'again', title: 'Then and now', bg: MINE.pale(2), mood: { root: 2, level: 2 }, when: () => !!TN && Math.abs(TN.f.words - TN.t.words) >= 3, q: () => ({ p: 0, a: TN.f.words, b: TN.t.words }), art: A.words,
+    body: () => {
+      const less = TN.t.words < TN.f.words, moved = TN.f.hour !== null && TN.t.hour !== null && Math.abs(TN.f.hour - TN.t.hour) >= 3 ? ` You also moved from ${hourName(TN.f.hour)} to ${hourName(TN.t.hour)}.` : '', who = TN.f.agent && TN.t.agent && TN.f.agent !== TN.t.agent ? ` And from ${TN.f.agent} to ${TN.t.agent}.` : '';
+      return [lead(`From ${TN.F} to ${TN.T}, your messages went from`), one(`${fmt(TN.f.words)} to ${fmt(TN.t.words)} words`, `${fmt(TN.f.words)} to ${fmt(TN.t.words)} words`), tail(`${less ? 'You learned to say more with less.' : 'You learned to give it more to go on.'}${moved}${who}`)];
+    },
+    act: { icon: 'again', label: 'Bring it to now', axis: 'x', len: 2200, ask: TN && [`In ${TN.F}, your messages were`, `${fmt(TN.f.words)} words`, `Drag across to bring it to ${TN.T}.`], step: (api, q, k) => (q.p = k) },
+    card: () => ({ lead: 'My messages went from', big: `${fmt(TN.f.words)} to ${fmt(TN.t.words)} words`, tail: `${TN.F} to ${TN.T}`, q: { p: 1 } }),
   },
   {
     id: 'bond', icon: 'heart', title: 'You and your agents', bg: C.oat, mood: { root: 2, level: 2 }, q: () => ({ p: 0, close: S.bond.close }), art: A.rings,

@@ -16,7 +16,47 @@ const gone = (x, y, c = C.ivory) => [x, y, x, y, 0, 0, c, 0];
 const DAYS = STORY.days, ROUND = STORY.round, MOST = Math.max(1, ...STORY.daily), BUSY = [...STORY.daily].filter(Boolean).sort((a, b) => a - b).at(-Math.ceil(STORY.active * 0.06)) || 1, FROM = new Date(STORY.from + 'T12:00');
 const dateOf = (i) => new Date(FROM.getFullYear(), FROM.getMonth(), FROM.getDate() + i, 12);
 
+/** Lays strips out like words in a message: lines of different lengths. Kept on q, so it is worked out once per size. */
+function layWords(q, b, count, per = 7) {
+  if (q.lay && q.lay.w === b.w && q.lay.h === b.h && q.lay.n === count) return q.lay;
+  const lines = Math.max(1, Math.ceil(count / per)), lh = Math.min((b.h * 0.92) / lines, 30 * b.k), W = b.w * 0.9, unit = W / (per * 1.22), at = [];
+  for (let l = 0, y = b.cy - (lines * lh) / 2 + lh / 2; l < lines; l++, y += lh) {
+    let x = b.x + b.w * 0.05;
+    for (let j = 0; j < per && at.length < count; j++) { const w = unit * (0.45 + noise(at.length + 11) * 0.9); at.push([x, y, x + w]); x += w + unit * 0.24; }
+  }
+  return (q.lay = { w: b.w, h: b.h, n: count, lh, at });
+}
+
 const A = {
+  /** Then and now: one message as lines of words. It shrinks or grows from the first month's length to the last. */
+  words(i, b, t, q) {
+    const most = Math.max(q.a, q.b), per = Math.max(1, Math.ceil(most / 300)), L = layWords(q, b, Math.ceil(most / per)), s = L.at[i];
+    if (!s) return gone(b.cx, b.cy);
+    const n = lerp(q.a, q.b, ease(clamp(q.p))) / per, keep = i < Math.min(q.a, q.b) / per;
+    return [s[0], s[1], s[2], s[1], L.lh * 0.4, L.lh * 0.4, keep ? C.ink : C.clay, clamp(n - i)];
+  },
+  /** Streak and rest: the year as rows of months. The longest streak lights up, or the longest break opens. */
+  chain(i, b, t, q) {
+    if (i >= DAYS) return gone(b.cx, b.y + b.h);
+    const d = dateOf(i), row = (d.getFullYear() - FROM.getFullYear()) * 12 + d.getMonth() - FROM.getMonth(), cw = b.w / 31, rh = b.h / q.rows;
+    const x = b.x + (d.getDate() - 0.5) * cw, y = b.y + (row + 0.5) * rh, n = STORY.daily[i], [from, len] = q.show === 'rest' ? q.r : q.s, lit = i >= from && i < from + len * q.k;
+    const h = lit ? rh * 0.78 : n ? rh * (0.22 + 0.42 * Math.min(1, n / BUSY)) : rh * 0.1;
+    return [x, y + h / 2, x, y - h / 2, cw * 0.56, cw * 0.56, lit ? (q.show === 'rest' ? C.sky : C.clay) : C.ink, lit ? 1 : n ? 0.6 : 0.2];
+  },
+  /** The interrupter: a reply types itself out, line by line, until you stop it. */
+  typing(i, b, t, q) {
+    const L = layWords(q, b, 120, 8), s = L.at[i];
+    if (!s) return gone(b.cx, b.cy);
+    const run = 24 + (t * 14) % 110; if (i === 0 && q.p > 0 && q.cut == null) q.cut = run;
+    const shown = i < (q.cut ?? run), k = clamp(q.p), fall = k * (noise(i) - 0.35) * L.lh * 0.7;
+    return [s[0], s[1] + fall, s[2], s[1] + fall * 0.6, L.lh * 0.34, L.lh * 0.34, mix(C.ink, C.clay, k), shown ? 1 : 0];
+  },
+  /** Helpers: one strip for each helper you sent, gathered around you and then sent out. */
+  swarm(i, b, t, q) {
+    if (i >= q.n) return gone(b.cx, b.cy);
+    const k = ease(clamp(q.p * 1.2 - noise(i) * 0.2)), a = noise(i) * TAU + t * 0.04, r = b.r * (0.1 + 0.86 * Math.sqrt(noise(i + 7)) * k + 0.04), x = b.cx + Math.cos(a) * r, y = b.cy + Math.sin(a) * r * 0.9, l = (7 + 9 * noise(i + 3)) * b.k;
+    return [x - Math.cos(a) * l / 2, y - Math.sin(a) * l / 2, x + Math.cos(a) * l / 2, y + Math.sin(a) * l / 2, 4 * b.k, 4 * b.k, [C.sky, C.olive, C.fig, C.clay, C.kraft][i % 5], 1];
+  },
   /** A parcel tied with ribbon. */
   parcel(i, b, t, q = {}) {
     const w = Math.min(b.w * 0.97, b.h * 1.2), h = Math.min(w * 0.92, b.h * 0.84), s = w * 0.9, x = b.cx - w / 2, y = b.cy - h / 2 + s * 0.03, sway = Math.sin(t * 1.4) * 0.03 + Math.max(0, Math.sin(t * 1.15) - 0.86) * Math.sin(t * 21) * 0.5; // a small wiggle now and then, asking to be pulled
