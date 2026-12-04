@@ -21,6 +21,7 @@ button:has(>.i){display:inline-flex;align-items:center;justify-content:center;ga
 .safe{display:flex;align-items:center;gap:7px}.safe .i{width:16px;height:16px}
 .tips li{display:grid;grid-template-columns:auto 1fr;column-gap:12px;align-items:start}.tips .i{width:24px;height:24px;margin-top:1px}.tips p{grid-column:2}
 #say{display:flex;align-items:center;gap:8px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}.pair button{justify-content:center;padding-inline:8px;font-variant-numeric:tabular-nums;white-space:nowrap}
 button:disabled{cursor:default;opacity:.35}
 :focus-visible{outline:3px solid var(--fg);outline-offset:3px}
 #stage:focus{outline:none}

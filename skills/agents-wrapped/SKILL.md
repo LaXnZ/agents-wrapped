@@ -1,12 +1,12 @@
 ---
 name: agents-wrapped
-description: Builds a person's "Wrapped", an interactive year in review of how they worked with Claude and every other coding agent on their computer (Claude Code, Codex, Cursor, Copilot, Gemini CLI, OpenCode, Cline and more), like Spotify Wrapped. Use it whenever someone says "claude wrapped", "my wrapped", "/agents-wrapped", "my year with Claude", "my AI year in review", "how much did I use Claude or Codex this year", or wants fun stats, a recap or a share card about their own agent or chat history, even if they don't say Wrapped. It first shows what it found so they can change things, then makes one private HTML page. Nothing is uploaded and no history is changed.
+description: Builds a person's "Wrapped", an interactive year in review of how they worked with Claude and every other coding agent on their computer (Claude Code, Codex, Cursor, Copilot, Gemini CLI, OpenCode, Cline and more), like Spotify Wrapped. Use it whenever someone says "claude wrapped", "my wrapped", "/agents-wrapped", "my year with Claude", "my AI year in review", "how much did I use Claude or Codex this year", or wants fun stats, a recap or a share card about their own agent or chat history, even if they don't say Wrapped. It first shows what it found so they can change things, then makes a private interactive page, a 9:16 MP4 video with music, and pictures to share. Nothing is uploaded and no history is changed.
 argument-hint: "[--year 2026] [--name Nilu] [path to a chat export]"
 ---
 
 # Agents Wrapped
 
-Makes one HTML page that tells someone the story of their year with their coding agents: 366 strips of paper, one for each day, that turn into a spark, a clock, a pack of cards and a picture of who they are. It is a tall 9:16 story, and its paper pictures answer when touched.
+Makes an interactive HTML page that tells someone the story of their year with their coding agents: 366 strips of paper, one for each day, that turn into a spark, a clock, a pack of cards and a picture of who they are. It is a tall 9:16 story, and its paper pictures answer when touched. The same run also makes a video and a picture of every chapter, for posting.
 
 A script does all the reading. You only ever see a short table and a file of numbers, so a year of history costs almost no tokens. Keep it that way: don't open session files, `history.jsonl` or exports yourself. Those are private, and the script already has what the page needs.
 
@@ -43,11 +43,11 @@ node "SKILL/scripts/wrapped.mjs" --again --name "Nilu" --skip "Cursor"
 
 Leave out the options they don't need. If they added a source after the look, run `--look` once more with it first, then `--again`.
 
-The page opens in their browser and its path is printed. Tell them to turn the sound on and to pull the bow. Give a teaser of one or two lines, and don't spoil the big reveals (the guess, the top model, the chapters only they get, who they are).
+It prints three paths: the page, the video (`.mp4`, 9:16, about 45 seconds, with music) and the folder of pictures. The page opens in their browser first, and the video is ready up to a minute later, so give the command at least three minutes. Tell them where all three are and what each is for: the page to play with, the video and pictures to post. Tell them to turn the sound on and to pull the bow. Give a teaser of one or two lines, and don't spoil the big reveals (the guess, the top model, the chapters only they get, who they are).
 
 ### The note from Claude
 
-A short note near the end makes the page feel personal. Offer it, or just do it if they said to go ahead. Read only `~/agents-wrapped/stats-<year>.json`, which holds numbers and no prompts. Write two to four short sentences to them as yourself: something specific that the numbers show, something kind that is true, and a look ahead. No flattery, no guesses about their work or life, and no dashes. Save it as a plain text file outside the skill folder, then build again with `--note <file>`.
+A short note near the end makes the page feel personal. Offer it, or just do it if they said to go ahead. Read only `~/agents-wrapped/stats-<year>.json`, which holds numbers and no prompts. Write two to four short sentences to them as yourself: something specific that the numbers show, something kind that is true, and a look ahead. No flattery, no guesses about their work or life, and no dashes. Save it as a plain text file outside the skill folder, then build again with `--note <file>`. While you are still changing things, add `--no-video` so each build takes a second, and leave it out for the last one.
 
 ## When history is missing
 
@@ -69,12 +69,13 @@ To keep more next time, they can add `"cleanupPeriodDays": 400` to `~/.claude/se
 People will ask whether this is safe. The answers, and why they are true:
 
 - It opens history for reading only. SQLite files are opened in a mode that can't create lock or journal files. It refuses to save inside any agent's own folder.
-- It makes no network requests. The page has a security policy that blocks them too.
+- It makes no network requests. The video is drawn by a hidden window of their own browser, with a fresh empty profile and no internet, which is deleted afterwards. The page has a security policy that blocks them too.
 - The page holds numbers, dates, and names from fixed lists (agents, models, languages, common words). No prompts, replies, file names, project names, skill names or paths.
 - The diary is numbers per day. They can delete it at any time, or use `--no-diary`.
 
 ## If something goes wrong
 
+- **No video:** it needs Chrome, Edge, Brave or Chromium on the computer. `CHROME_PATH` can point to one in an unusual place. Without one, they can open the page, go to the last chapter and press Save video. Don't install a browser without asking.
 - **No history found:** they may mostly use the app. Explain the export.
 - **An agent they use isn't in the table:** see the import row above. Run `--help` for the built in list.
 - **"couldn't read its history" for one agent:** the rest still works. SQLite based agents (Cursor, OpenCode, Goose) need the `sqlite3` command or Node 22.5 or newer.

@@ -49,6 +49,23 @@ const scramble = (w) => { const k = Math.max(1, Math.min(w.length - 3, (w.length
 // Colours are chosen for the person, from sets where every choice stays readable.
 const BOLD = [C.sky, C.olive, C.fig, C.clay, C.kraft], PALE = [C.cactus, C.coral, C.heather], DEEP = [C.plum, C.navy, C.pine], MINE = { bold: (i) => BOLD[(i + S.colours) % 5], pale: (i) => PALE[(i + S.colours) % 3], deep: DEEP[((S.colours / 3) | 0) % 3] };
 
+const SKY = (x) => (x >= 21 || x < 5 ? [C.navy, 1] : x < 8 ? [C.coral] : x < 17 ? [C.sky] : [C.kraft]);
+const TALK = [[0, 'You said hello', C.heather], [50, 'You kept talking', C.cactus], [400, 'You had a lot to say', C.kraft], [1500, 'You really got going', C.clay], [6000, 'You never put it down', C.coral]], talked = (n) => TALK.findLast((x) => n >= x[0]);
+/** The colour a chapter ends on, and if that is a dark one. */
+const tone = (ch, q) => (ch.id === 'clock' ? [...SKY(q.hour), false].slice(0, 2) : ch.id === 'count' ? [talked(S.prompts)[2], false] : [ch.bg, !!ch.dark]);
+/** The artwork on a model's card. */
+const SKIN = [[C.clay, C.ivory], [C.navy, C.heather], [C.olive, C.ivory], [C.fig, C.coral], [C.plum, C.kraft]];
+const cover = (seed, c) => { const cv = h('canvas', { width: 480, height: 420, 'aria-hidden': 'true' }), x = cv.getContext('2d'), m = 46 + seed * 7; x.fillStyle = rgb(c[1]); for (let i = 0; i < m; i++) { const a = (i / m) * TAU, r = 120 + 190 * noise(i * 3 + seed * 11), w = 0.045 + noise(i + seed) * 0.03; x.beginPath(); x.moveTo(240 + Math.cos(a) * 26, 210 + Math.sin(a) * 26); x.lineTo(240 + Math.cos(a - w) * r, 210 + Math.sin(a - w) * r); x.lineTo(240 + Math.cos(a + w) * r, 210 + Math.sin(a + w) * r); x.fill(); } return cv; };
+/** The cards on a table, dealt one after another until the top model lies on top. */
+function dealt(x, b, k) {
+  const n = S.models.length, w = b.h * 0.66, t = b.h * 0.92;
+  for (let i = n - 1; i >= 0; i--) {
+    const e = out(clamp(k * (n + 0.4) - (n - 1 - i))); if (e <= 0) continue; const [bg, fg] = SKIN[i], m = S.models[i].name; x.save(); x.translate(b.cx + (1 - e) * 820, b.cy - (1 - e) * 160); x.rotate((i ? (noise(i + 4) - 0.5) * 0.34 : -0.02) + (1 - e) * 0.5); x.globalAlpha = 1;
+    x.fillStyle = 'rgba(20,20,19,.16)'; x.beginPath(); x.roundRect(-w / 2 + 5, -t / 2 + 9, w, t, 18); x.fill(); x.fillStyle = rgb(bg); x.beginPath(); x.roundRect(-w / 2, -t / 2, w, t, 18); x.fill(); x.clip(); x.drawImage((S.models[i].cv ||= cover(i + 1, SKIN[i])), -w / 2, -t / 2, w, (w * 420) / 480);
+    const ink = i === 0 || i === 2 || i === 3 ? C.ink : C.ivory; x.fillStyle = rgb(ink); x.textAlign = 'left'; x.textBaseline = 'alphabetic'; x.font = '500 26px "Wrapped Sans"'; x.fillText(`Number ${i + 1}`, -w / 2 + 36, t / 2 - 98); let z = 62; do { x.font = `600 ${z}px "Wrapped Serif"`; z -= 2; } while (x.measureText(m).width > w - 72); x.fillText(m, -w / 2 + 36, t / 2 - 38); x.restore();
+  }
+}
+
 /** A chapter that only some people get, about what stands out most in their year. */
 const quirkChapter = (n) => {
   const k = S.quirks[n]; if (!k) return null; const said = k.tail.replace('{day}', k.day >= 0 ? dayName(k.day) : '');
@@ -82,7 +99,7 @@ const CHAPTERS = [
   {
     id: 'count', icon: 'chat', touch: 'push', title: 'Messages sent', bg: C.heather, mood: { root: 0, level: 1 }, art: (i, b, t, q) => A.pile(i, b, t, q.p), q: () => ({ p: 0 }),
     body(api, q) { q.word = lead('You said hello'); q.n = one(fmt(S.prompts).length, '0'); return [q.word, q.n, tail(`messages on ${s_(S.active, 'day')}. That is about ${fmt(perDay)} on a day you showed up${S.images > 20 ? `, with ${fmt(S.images)} pictures along the way` : ''}.`)]; },
-    begin(api, q) { const steps = [[0, 'You said hello', C.heather], [50, 'You kept talking', C.cactus], [400, 'You had a lot to say', C.kraft], [1500, 'You really got going', C.clay], [6000, 'You never put it down', C.coral]]; api.run(3400, (k) => { const n = S.prompts * k * k, s = steps.findLast((x) => n >= x[0]); q.p = k; q.n.textContent = fmt(n); if (q.word.textContent !== s[1]) { q.word.textContent = s[1]; api.bg(s[2], false, true); } }, 40); },
+    begin(api, q) { api.run(3400, (k) => { const n = S.prompts * k * k, s = talked(n); q.p = k; q.n.textContent = fmt(n); if (q.word.textContent !== s[1]) { q.word.textContent = s[1]; api.bg(s[2], false, true); } }, 40); },
     card: () => ({ lead: 'This year I sent', big: fmt(S.prompts), tail: `messages on ${s_(S.active, 'day')}` }),
   },
   {
@@ -149,9 +166,9 @@ const CHAPTERS = [
     id: 'clock', icon: 'clock', title: 'Your hour', bg: C.heather, mood: { root: 5, level: 1 }, q: () => ({ hour: S.clock.indexOf(Math.max(...S.clock)), dark: false }), art: A.clock,
     over: (ctx, b, q, fg) => b.r > 100 && [0, 6, 12, 18].forEach((x) => { const a = -PI / 2 + (x / 24) * TAU + TAU / 48; label(ctx, hourName(x), b.cx + Math.cos(a) * b.r * 0.145, b.cy + Math.sin(a) * b.r * 0.145, Math.max(9, b.r * 0.055), fg); }),
     body(api, q) {
-      const best = q.hour, sky = (x) => (x >= 21 || x < 5 ? [C.navy, 1] : x < 8 ? [C.coral] : x < 17 ? [C.sky] : [C.kraft]);
+      const best = q.hour;
       q.lead = lead('Your hour is'); q.say = one(5, hourName(best)); q.tail = tail('');
-      const set = (x) => { q.hour = x; const [c, d] = sky(x); q.dark = !!d; api.bg(c, !!d, true); q.lead.textContent = x === best ? 'Your hour is' : 'At'; q.say.textContent = hourName(x); q.tail.textContent = S.clock[x] ? `${s_(S.clock[x], 'message')} between ${hourName(x)} and ${hourName(x + 1)}.${x === best ? ' More than any other hour.' : ''}` : 'Not one message. You were probably asleep.'; };
+      const set = (x) => { q.hour = x; const [c, d] = SKY(x); q.dark = !!d; api.bg(c, !!d, true); q.lead.textContent = x === best ? 'Your hour is' : 'At'; q.say.textContent = hourName(x); q.tail.textContent = S.clock[x] ? `${s_(S.clock[x], 'message')} between ${hourName(x)} and ${hourName(x + 1)}.${x === best ? ' More than any other hour.' : ''}` : 'Not one message. You were probably asleep.'; };
       q.set = (x) => { set(x); q.r.value = x; }; q.r = slider('Pick an hour', 23, best, set, (x) => `${hourName(x)}, ${s_(S.clock[x], 'message')}`);
       return [q.lead, q.say, q.tail, h('div', { class: 'act' }, q.r, small('Drag through your day.'))];
     },
@@ -189,14 +206,12 @@ const CHAPTERS = [
     card: () => ({ lead: 'My crew this year', big: S.agents[0].name, tail: `with ${list(S.agents.slice(1, 5).map((a) => a.name))}` }),
   },
   {
-    id: 'models', icon: 'cards', title: 'Your top models', bg: C.ivory, mood: { root: -5, level: 3 }, when: () => S.models.length > 0, q: () => ({ c: C.coral }), art: A.burst, solo: true,
+    id: 'models', icon: 'cards', title: 'Your top models', bg: C.ivory, mood: { root: -5, level: 3 }, when: () => S.models.length > 0, q: () => ({ c: C.coral }), art: A.burst, poster: dealt, solo: true,
     body(api, q) {
       const n = S.models.length, word = n === 1 ? 'Your model' : `Your top ${COUNT[n] || n}`; let at = n - 1;
       q.say = big(S.modelCount === 1 ? 'One model answered you' : `${S.modelCount > 8 ? S.modelCount : COUNT[S.modelCount][0].toUpperCase() + COUNT[S.modelCount].slice(1)} models answered you`); q.tail = tail(n === 1 ? 'Open the pack to meet it.' : `${word} ${n === 1 ? 'is' : 'are'} sealed inside.`);
-      const art = (seed, c) => { const cv = h('canvas', { width: 480, height: 420, 'aria-hidden': 'true' }), x = cv.getContext('2d'), m = 46 + seed * 7; x.fillStyle = rgb(c[1]); for (let i = 0; i < m; i++) { const a = (i / m) * TAU, r = 120 + 190 * noise(i * 3 + seed * 11), w = 0.045 + noise(i + seed) * 0.03; x.beginPath(); x.moveTo(240 + Math.cos(a) * 26, 210 + Math.sin(a) * 26); x.lineTo(240 + Math.cos(a - w) * r, 210 + Math.sin(a - w) * r); x.lineTo(240 + Math.cos(a + w) * r, 210 + Math.sin(a + w) * r); x.fill(); } return cv; };
-      const skin = [[C.clay, C.ivory], [C.navy, C.heather], [C.olive, C.ivory], [C.fig, C.coral], [C.plum, C.kraft]];
-      const cards = S.models.map((m, i) => { const c = h('button', { type: 'button', class: 'card' }, h('span', { class: 'face' }, art(i + 1, skin[i]), h('span', { class: 'rank' }, `Number ${i + 1}`), h('strong', null, m.name)), h('span', { class: 'face rear' }, h('strong', null, m.name), ...[['Replies', fmt(m.replies)], ['Share of all replies', pct(m.share)], ['Days together', fmt(m.days)], ['First seen', dayName(m.first)], ['Busiest month', m.month ? MONTH[+m.month.slice(5) - 1] : '']].map(([k, v]) => h('span', { class: 'fact' }, h('span', null, k), h('b', null, v))))); c.style.setProperty('--c', rgb(skin[i][0])); c.style.setProperty('--n', String(m.name.length)); c.addEventListener('click', () => { c.classList.toggle('over'); Sound.count(0.4); }); return c; });
-      const deck = h('div', { class: 'deck' }, cards); const pack = h('button', { type: 'button', class: 'pack', 'aria-label': 'Tear the pack open' }, h('span', { class: 'strip', 'aria-hidden': 'true' }), h('span', { class: 'sheet' }, art(9, [C.clay, C.rust]), h('strong', null, word), h('span', null, S.label)));
+      const cards = S.models.map((m, i) => { const c = h('button', { type: 'button', class: 'card' }, h('span', { class: 'face' }, cover(i + 1, SKIN[i]), h('span', { class: 'rank' }, `Number ${i + 1}`), h('strong', null, m.name)), h('span', { class: 'face rear' }, h('strong', null, m.name), ...[['Replies', fmt(m.replies)], ['Share of all replies', pct(m.share)], ['Days together', fmt(m.days)], ['First seen', dayName(m.first)], ['Busiest month', m.month ? MONTH[+m.month.slice(5) - 1] : '']].map(([k, v]) => h('span', { class: 'fact' }, h('span', null, k), h('b', null, v))))); c.style.setProperty('--c', rgb(SKIN[i][0])); c.style.setProperty('--n', String(m.name.length)); c.addEventListener('click', () => { c.classList.toggle('over'); Sound.count(0.4); }); return c; });
+      const deck = h('div', { class: 'deck' }, cards); const pack = h('button', { type: 'button', class: 'pack', 'aria-label': 'Tear the pack open' }, h('span', { class: 'strip', 'aria-hidden': 'true' }), h('span', { class: 'sheet' }, cover(9, [C.clay, C.rust]), h('strong', null, word), h('span', null, S.label)));
       const place = () => cards.forEach((c, i) => { const d = at - i; c.classList.remove('over'); c.classList.toggle('done', d < 0); c.inert = d !== 0; c.style.zIndex = String(i + 1); c.style.setProperty('--d', String(Math.max(0, d))); });
       const name = () => { q.say.textContent = S.models[at].name; q.tail.textContent = at ? `Your number ${at + 1}. Tap the card to turn it over.` : `Your top model. It gave ${pct(S.models[0].share)} of all the replies.`; };
       q.btn = h('button', { class: 'main', type: 'button', onclick: () => { if (!deck.classList.contains('out')) return open(); if (at === 0) { at = n - 1; } else at--; place(); name(); if (!at) { Sound.land(); } else { Sound.count(0.7); } say(q.btn, at ? 'cards' : 'again', at ? 'Next card' : 'See them again'); } }, icon('scissors'), 'Tear it open');
@@ -259,7 +274,7 @@ const CHAPTERS = [
       const looks = [['Ink', C.ink, C.ivory], ['Deep', MINE.deep, C.ivory], ['Bright', MINE.bold(3), C.ink], ['Ivory', C.ivory, C.ink]]; let on = 0;
       const cv = h('canvas', { width: 1080, height: 1920, role: 'img', 'aria-label': `Your share card: ${S.persona.name}, ${s_(S.prompts, 'message')}, ${s_(S.active, 'day')}` });
       const draw = () => { api.finalCard(cv, looks[on]); return cv; }; q.draw = draw;
-      return [h('div', { class: 'table' }, h('div', { class: 'frame' }, cv)), h('h1', { class: 'mediumbig' }, 'Keep it, or share it'), tail('It has numbers only. No prompts, no project names, no file names.'), h('div', { class: 'act' }, choices('Colour', looks.map((l) => l[0]), 0, (i) => { on = i; draw(); }), h('button', { class: 'main', type: 'button', onclick: () => api.save(draw(), `agents-wrapped-${FILE}`) }, icon('save'), 'Save the card'))];
+      return [h('div', { class: 'table' }, h('div', { class: 'frame' }, cv)), h('h1', { class: 'mediumbig' }, 'Keep it, or share it'), tail('It has numbers only. No prompts, no project names, no file names.'), h('div', { class: 'act' }, choices('Colour', looks.map((l) => l[0]), 0, (i) => { on = i; draw(); }), h('div', { class: 'pair' }, h('button', { class: 'main', type: 'button', onclick: () => api.save(draw(), `agents-wrapped-${FILE}`) }, icon('save'), 'Save card'), h('button', { type: 'button', onclick: (e) => saveFilm(e.currentTarget) }, icon('film'), 'Save video')))];
     },
     begin: (api, q) => q.draw(),
   },

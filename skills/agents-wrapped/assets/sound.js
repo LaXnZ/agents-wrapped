@@ -20,17 +20,29 @@ const Sound = (() => {
     if (L > 2 && s % 4 === 2) hush(at, 0.05, 0.05, 7000, 8000);
     step++;
   };
+  const wire = (end) => { const lim = ac.createDynamicsCompressor(), fb = ac.createGain(); bus = ac.createGain(); echo = ac.createDelay(1); echo.delayTime.value = BEAT * 0.75; fb.gain.value = 0.33; echo.connect(fb).connect(echo); echo.connect(bus); bus.connect(lim).connect(end); };
+  const land = (at) => [0, 4, 7, 12].forEach((n, i) => voice(hz(n + 12 + mood.root), at + i * 0.06, 0.9, { gain: 0.06, wet: 0.6 }));
   return {
+    /** The same music for the video, made all at once instead of while you watch. */
+    film(scenes, seconds, rate) {
+      const live = [ac, bus, echo, step, mood], O = window.OfflineAudioContext, off = new O(2, Math.ceil(seconds * rate), rate); ac = off; step = 0; mood = { root: 0, level: 1 }; const end = ac.createGain(); end.connect(ac.destination); wire(end); bus.gain.value = 0.8; end.gain.setValueAtTime(1, seconds - 1.8); end.gain.linearRampToValueAtTime(0, seconds - 0.05);
+      for (const [i, s] of scenes.entries()) {
+        mood = { ...mood, ...s.ch.mood }; const stop = s.start + s.len - 0.01; while (step * (BEAT / 4) < stop) tick(step * (BEAT / 4));
+        if (i) hush(s.start, 0.5, 0.09, 500, 3600); if (s.id === 'models') hush(s.start + 0.55, 0.45, 0.25, 2500, 6500);
+        if (['count', 'guess', 'words'].includes(s.id)) for (let n = 0; n < 22; n++) voice(hz(12 + n), s.start + 0.45 + n * 0.08, 0.08, { gain: 0.03, wet: 0.1 }); if (['guess', 'bond', 'you', 'card'].includes(s.id)) land(s.start + (s.id === 'card' ? 0.9 : 2.2));
+      }
+      [ac, bus, echo, step, mood] = live; return off.startRendering();
+    },
     start() {
       const AC = window.AudioContext || window.webkitAudioContext; if (ac || !AC) return;
-      ac = new AC(); const lim = ac.createDynamicsCompressor(); bus = ac.createGain(); bus.gain.value = on ? 0.8 : 0; echo = ac.createDelay(1); echo.delayTime.value = BEAT * 0.75; const fb = ac.createGain(); fb.gain.value = 0.33; echo.connect(fb).connect(echo); echo.connect(bus); bus.connect(lim).connect(ac.destination); next = ac.currentTime + 0.08;
+      ac = new AC(); wire(ac.destination); bus.gain.value = on ? 0.8 : 0; next = ac.currentTime + 0.08;
       timer = setInterval(() => { if (document.hidden) { next = ac.currentTime + 0.1; return; } while (next < ac.currentTime + 0.25) { tick(next); next += BEAT / 4; } }, 60);
     },
     toggle() { on = !on; if (ac) bus.gain.setTargetAtTime(on ? 0.8 : 0, ac.currentTime, 0.05); return on; },
     mood(m) { mood = { ...mood, ...m }; },
     turn() { if (ac && on) hush(ac.currentTime, 0.5, 0.09, 500, 3600); },
     count(k) { if (ac && on) voice(hz(12 + Math.round(k * 24)), ac.currentTime, 0.08, { gain: 0.03, wet: 0.1 }); },
-    land() { if (ac && on) [0, 4, 7, 12].forEach((n, i) => voice(hz(n + 12 + mood.root), ac.currentTime + i * 0.06, 0.9, { gain: 0.06, wet: 0.6 })); },
+    land() { if (ac && on) land(ac.currentTime); },
     tear() { if (ac && on) hush(ac.currentTime, 0.45, 0.3, 2500, 6500); },
   };
 })();

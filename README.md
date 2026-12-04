@@ -1,6 +1,6 @@
 # Agents Wrapped
 
-Your year with Claude Code, Codex, Cursor, Copilot and every other coding agent, as one interactive story. It is made on your computer and it stays there.
+Your year with Claude Code, Codex, Cursor, Copilot and every other coding agent, as one interactive story, a video and a set of pictures. They are made on your computer and they stay there.
 
 ![The story playing: someone pulls the bow, the parcel opens, colours pour in, the year turns into a spark, a pack of model cards opens](docs/story.webp)
 
@@ -8,9 +8,19 @@ Every day of your year is one strip of paper. The same 366 strips become a parce
 
 Everything is paper, so it behaves like paper. Pull the bow and the parcel opens. Run your cursor over the books and one slides up, brush the engraved pictures and the lines vibrate like strings, push the loose strips aside and they fall back. Only the colour is liquid: every chapter pours in from where you pressed.
 
-**Want a look first?** Download [docs/demo.html](docs/demo.html) and open it. It shows a made up year.
+**Want a look first?** Download [docs/demo.html](docs/demo.html) and open it, or watch [docs/demo.mp4](docs/demo.mp4). Both show a made up year.
 
 ![Ten chapters: messages, days, words, phrases, hours, kinds of work, agents, a chapter only they get, what they are to each other and a personality](docs/chapters.png)
+
+## What you get
+
+| | File | What it is for |
+|---|---|---|
+| **The story** | `agents-wrapped-2026.html` | To play with. Music, a dial to guess with, a pack of cards to tear open |
+| **The video** | `agents-wrapped-2026.mp4` | To post. 9:16, 1080 by 1920, about 45 seconds, cut to the beat, with the words kept clear of the buttons in TikTok, Reels and Shorts |
+| **The pictures** | `agents-wrapped-2026-pictures/` | To post or send. Your card and one picture for every chapter, also 9:16 |
+
+They all land in `~/agents-wrapped`. The video and the pictures are drawn by a browser you already have (Chrome, Edge, Brave or Chromium), in a hidden window with no internet. If you have none of those, the story still works, and **Save video** in its last chapter makes the same video.
 
 ## No two are the same
 
@@ -65,7 +75,7 @@ Start a new Claude Code session and say:
 
 Leave an agent out, pick another year, add your name, or add an export.
 
-**2. Then it wraps.** The page opens in your browser. Turn the sound on. The story is always a tall 9:16 picture, so it looks the same on a phone, on a big screen and in a screen recording. You can drag the dial, turn the spark, tear the pack and flip the cards. Every chapter can be saved as a picture, and the last one is a card to share.
+**2. Then it wraps.** The page opens in your browser. Turn the sound on. The story is always a tall 9:16 picture, so it looks the same on a phone, on a big screen and in a screen recording. You can drag the dial, turn the spark, tear the pack and flip the cards. A little later the video and the pictures are ready next to it. Every chapter can also be saved from the page itself.
 
 The reading is done by a script, not by Claude, so thousands of prompts cost almost no tokens. Claude only sees the table.
 
@@ -76,7 +86,8 @@ The script works on its own too:
 ```bash
 cd ~/.claude/skills/agents-wrapped
 node scripts/wrapped.mjs --look                  # see what was found
-node scripts/wrapped.mjs --again --name Nilu     # build the page from it
+node scripts/wrapped.mjs --again --name Nilu     # make everything from it
+node scripts/wrapped.mjs --again --no-video      # the page only, in a second
 node scripts/wrapped.mjs --demo                  # a made up year
 node scripts/wrapped.mjs --help                  # everything else
 ```
@@ -123,7 +134,7 @@ The skill never changes your settings by itself.
 | Promise | How it is kept |
 |---|---|
 | Your history is never changed | Files are opened for reading only. Databases are opened in a mode that can't create extra files. It refuses to save inside an agent's folder |
-| Nothing is sent anywhere | The scripts have no network code. The page has a security policy that blocks every request |
+| Nothing is sent anywhere | The scripts have no network code. The page has a security policy that blocks every request. The hidden window that draws the video can't reach the internet and is thrown away after |
 | Your words stay private | Prompts are turned into counts and thrown away. The page has no prompts, replies, file names, project names or paths |
 | Names can't leak | Models, tools and languages are rebuilt from fixed lists. A private model shows up as "Another model" |
 | You can delete it | Everything it makes is in `~/agents-wrapped` |
@@ -155,6 +166,7 @@ skills/agents-wrapped/
     story.mjs              totals, records and what to try
     person.mjs             what makes someone different: personality, own chapters, colours
     page.mjs               puts it all into one safe HTML file
+    export.mjs             makes the video and the pictures with a browser that is already there
     icon.mjs               the tab icon, drawn from the person's own year
     demo.mjs               the made up year
   assets/
@@ -162,6 +174,7 @@ skills/agents-wrapped/
     chapters.js            the chapters
     touch.js               how the paper answers, and how the colour pours
     sound.js               the music, made in the browser
+    film.js                the video: every frame, the music and the MP4 file
     app.js, style.css      moving around, saving pictures, the look
     icons.json             one set of line icons, for buttons and artwork
     fonts/                 Source Serif 4 and Instrument Sans

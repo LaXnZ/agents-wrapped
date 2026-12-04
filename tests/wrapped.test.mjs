@@ -11,11 +11,12 @@ import { modelName, readPrompt, toolName } from '../skills/agents-wrapped/script
 import { joinAgents, mergeDays, slotCount } from '../skills/agents-wrapped/scripts/days.mjs';
 import { hasSqlite, makeHome } from './home.mjs';
 import { demoDays } from '../skills/agents-wrapped/scripts/demo.mjs';
+import { browsers } from '../skills/agents-wrapped/scripts/export.mjs';
 import { tell } from '../skills/agents-wrapped/scripts/story.mjs';
 
 const SKILL = fileURLToPath(new URL('../skills/agents-wrapped/', import.meta.url)), CLI = join(SKILL, 'scripts/wrapped.mjs');
 const env = (home) => ({ PATH: process.env.PATH, HOME: home, USERPROFILE: home });
-const run = (home, ...args) => spawnSync(process.execPath, [CLI, '--no-open', ...args], { env: env(home), encoding: 'utf8' });
+const run = (home, ...args) => spawnSync(process.execPath, [CLI, '--no-open', '--no-video', ...args], { env: env(home), encoding: 'utf8' });
 const files = (d) => readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? files(join(d, e.name)) : [join(d, e.name)]));
 const snapshot = (d, skip) => files(d).filter((f) => !f.startsWith(skip)).sort().map((f) => { const s = statSync(f); return `${f} ${s.size} ${s.mtimeMs} ${createHash('sha256').update(readFileSync(f)).digest('hex')}`; }).join('\n');
 const home = makeHome(), out = join(home, 'agents-wrapped'), all = ['--chat', '~/Downloads/claude.zip', '--chat', '~/Downloads/gpt', '--import', '~/Downloads/other.jsonl'];
@@ -67,7 +68,7 @@ test('the code has no way to reach the network and writes in one place', () => {
     assert.ok(!/\bfetch\(|XMLHttpRequest|WebSocket|\beval\(|new Function/.test(t), f);
     if (f !== 'wrapped.mjs') assert.ok(!/writeFile|appendFile|createWriteStream|unlink|rmSync|rename|mkdir|utimes|chmod/.test(t), `${f} should not write`);
   }
-  for (const f of ['app.js', 'chapters.js', 'strips.js', 'sound.js', 'touch.js']) assert.ok(!/\bfetch\(|XMLHttpRequest|WebSocket|innerHTML|sendBeacon|https?:\/\//.test(readFileSync(join(SKILL, 'assets', f), 'utf8')), f);
+  for (const f of ['app.js', 'chapters.js', 'strips.js', 'sound.js', 'touch.js', 'film.js']) assert.ok(!/\bfetch\(|XMLHttpRequest|WebSocket|innerHTML|sendBeacon|https?:\/\//.test(readFileSync(join(SKILL, 'assets', f), 'utf8')), f);
 });
 
 test('it will not save inside an agent folder, even through a link', () => {
@@ -122,6 +123,15 @@ test('different people get different stories, and the same person always gets th
   assert.deepEqual(tell(people[0], { from, to, label: '2026' }), stories[0]);
   for (const s of stories) for (const q of s.quirks) assert.ok(!/NaN|undefined|Infinity|\b0 /.test(q.big + q.tail + q.lead), JSON.stringify(q));
   if (process.env.SHOW) console.log(who, pair, only, Object.keys(whole).length);
+});
+
+test('it makes a video with music and a picture of every chapter', { skip: !browsers().length && 'no browser here' }, () => {
+  const h = mkdtempSync(join(tmpdir(), 'film-')), r = spawnSync(process.execPath, [CLI, '--no-open', '--demo', '--year', '2025', '--name', 'Nilu'], { env: { ...process.env, ...env(h), CHROME_PATH: browsers()[0] }, encoding: 'utf8' }); assert.equal(r.status, 0, r.stderr);
+  const o = join(h, 'agents-wrapped'), v = readFileSync(join(o, 'agents-wrapped-2025-demo.mp4')), pics = readdirSync(join(o, 'agents-wrapped-2025-demo-pictures'));
+  assert.equal(v.toString('latin1', 4, 8), 'ftyp'); for (const t of ['avcC', 'stss', 'mdat']) assert.ok(v.includes(t), t); assert.ok(v.length > 2e6);
+  assert.ok(pics.length > 10, pics.join()); for (const p of pics) { const b = readFileSync(join(o, 'agents-wrapped-2025-demo-pictures', p)); assert.deepEqual([b.readUInt32BE(16), b.readUInt32BE(20)], [1080, 1920], p); }
+  if (process.platform !== 'win32') for (const f of files(o)) assert.equal(statSync(f).mode & 0o077, 0, f);
+  rmSync(h, { recursive: true });
 });
 
 test('joining days', () => {

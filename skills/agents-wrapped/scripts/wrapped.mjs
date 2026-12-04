@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 // Agents Wrapped. Reads the history your coding agents keep on this computer and writes one HTML page.
 // It opens history for reading only, makes no network requests, and writes only to the output folder.
-import { chmodSync, existsSync, lstatSync, mkdirSync, readFileSync, realpathSync, renameSync, writeFileSync } from 'node:fs';
-import { homedir } from 'node:os';
+import { chmodSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { homedir, tmpdir } from 'node:os';
 import { isAbsolute, join, relative, resolve } from 'node:path';
 import { spawn } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
@@ -13,8 +13,9 @@ import { AGENTS, readImport } from './agents.mjs';
 import { tell, yearsBefore } from './story.mjs';
 import { demoDays } from './demo.mjs';
 import { page } from './page.mjs';
+import { browsers, film } from './export.mjs';
 
-const HELP = `Agents Wrapped: your year with your coding agents, as an interactive page.
+const HELP = `Agents Wrapped: your year with your coding agents, as an interactive page, a video and pictures.
 
   node wrapped.mjs --look        See what was found, and build nothing yet.
   node wrapped.mjs --again       Build the page from that look, without reading again.
@@ -31,6 +32,7 @@ const HELP = `Agents Wrapped: your year with your coding agents, as an interacti
   --note <file>        A short note to show near the end (plain text).
   --out <folder>       Where to save. The default is ~/agents-wrapped.
   --no-diary           Don't keep the diary of daily numbers.
+  --no-video           Make the page only, without the video and the pictures.
   --no-open            Don't open the page.
   --demo               Use a made-up year.
 
@@ -39,7 +41,7 @@ const HELP = `Agents Wrapped: your year with your coding agents, as an interacti
 const list = { type: 'string', multiple: true, default: [] };
 let o;
 try {
-  o = parseArgs({ options: { year: { type: 'string' }, days: { type: 'string' }, name: { type: 'string', default: '' }, only: { type: 'string' }, skip: { type: 'string' }, chat: list, import: list, also: list, git: { type: 'boolean' }, note: { type: 'string' }, again: { type: 'boolean' }, look: { type: 'boolean' }, out: { type: 'string' }, 'no-diary': { type: 'boolean' }, 'no-open': { type: 'boolean' }, demo: { type: 'boolean' }, help: { type: 'boolean', short: 'h' } } }).values;
+  o = parseArgs({ options: { year: { type: 'string' }, days: { type: 'string' }, name: { type: 'string', default: '' }, only: { type: 'string' }, skip: { type: 'string' }, chat: list, import: list, also: list, git: { type: 'boolean' }, note: { type: 'string' }, again: { type: 'boolean' }, look: { type: 'boolean' }, out: { type: 'string' }, 'no-diary': { type: 'boolean' }, 'no-open': { type: 'boolean' }, 'no-video': { type: 'boolean' }, demo: { type: 'boolean' }, help: { type: 'boolean', short: 'h' } } }).values;
 } catch (e) { stop(`${e.message}\n\n${HELP}`); }
 if (o.help) { console.log(HELP); process.exit(0); }
 
@@ -151,4 +153,22 @@ console.log(file);
 if (!o['no-open']) {
   const [cmd, args] = process.platform === 'darwin' ? ['open', [file]] : process.platform === 'win32' ? ['explorer.exe', [file]] : ['xdg-open', [file]];
   spawn(cmd, args, { stdio: 'ignore', detached: true }).on('error', () => {}).unref();
+}
+
+// The video and the pictures, made by a browser that is already here. The page can make them too, if this can't.
+if (!o['no-video']) {
+  const all = browsers(), dir = `agents-wrapped-${id}-pictures`; let done, why = 'there is no Chrome, Edge or Brave on this computer';
+  for (const b of all) {
+    const scratch = mkdtempSync(join(tmpdir(), 'agents-wrapped-')); let last = 0;
+    say('Making the video and the pictures. This takes up to a minute.');
+    try { done = await film(b, file, scratch, (k) => { if (k - last > 0.24) { last = k; say(`  ${Math.round(k * 100)}%`); } }); } catch (e) { why = e.message; }
+    try { rmSync(scratch, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); } catch {}
+    if (done) break;
+  }
+  if (done) {
+    const d = join(out, dir); if (existsSync(d) && lstatSync(d).isSymbolicLink()) stop(`${d} is a link to somewhere else, so I left it alone.`);
+    mkdirSync(d, { recursive: true, mode: 0o700 }); for (const f of readdirSync(d)) if (/^\d\d-[a-z0-9]+\.png$/.test(f)) rmSync(join(d, f)); // an older set may have other chapters
+    if (done.video) { console.log(save(`agents-wrapped-${id}.mp4`, done.video)); if (!done.music) say('This browser could not add the music. Chrome and Edge can.'); } else say('This browser could not make the video. Open the page in Chrome or Edge, go to the last chapter and press Save video.');
+    done.pictures.forEach(([n, png], i) => save(join(dir, `${String(i).padStart(2, '0')}-${n}.png`), png)); console.log(d);
+  } else say(`The video and pictures were not made, because ${why}. The page can do it: go to the last chapter and press Save video.`);
 }

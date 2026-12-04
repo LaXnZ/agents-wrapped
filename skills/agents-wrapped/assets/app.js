@@ -30,11 +30,14 @@ function flooding(f, ms) {
   const k = clamp((ms - f.t0) / 1500); ctx.save(); ctx.clip(pour(f, k, VW, VH)); ground(f.c, f.dark); ctx.restore(); return k >= 1;
 }
 
+/** A strip on its way, `u` seconds after it set off. Each leaves at its own moment and is carried by a current. */
+function carry(a, to, i, u, t, cx, wide) {
+  const k = clamp((u * 1000 - noise(i) * 260 - Math.abs(a[0] - cx) * 0.35) / 1150); if (k >= 1) return to;
+  const e = 1 - (1 - k) ** 3.2, sway = Math.sin(k * PI) * Math.min(wide, 900) * (wide > 500 ? 0.07 : 0.09), fa = Math.sin(a[0] * 0.011 + t * 1.3) * 1.9 + Math.cos(a[1] * 0.009 - t) * 1.7, ox = Math.cos(fa) * sway, oy = Math.sin(fa) * sway, r = [0, 1, 2, 3, 4, 5].map((j) => lerp(a[j], to[j], e) + (j > 3 ? 0 : j % 2 ? oy : ox)); r.push(mix(a[6], to[6], e), lerp(a[7], to[7], e)); return r;
+}
 const strip = (i, t) => {
   const to = CHAPTERS[at].art(i, box, t, q); if (!before) return to;
-  // Each strip leaves at its own moment and is carried by a current on the way.
-  const a = before[i], k = clamp((t * 1000 - changed - noise(i) * 260 - Math.abs(a[0] - box.cx) * 0.35) / 1150); if (k >= 1) return to;
-  const e = 1 - (1 - k) ** 3.2, sway = Math.sin(k * PI) * Math.min(W, 460) * 0.09, fa = Math.sin(a[0] * 0.011 + t * 1.3) * 1.9 + Math.cos(a[1] * 0.009 - t) * 1.7, ox = Math.cos(fa) * sway, oy = Math.sin(fa) * sway, r = [0, 1, 2, 3, 4, 5].map((j) => lerp(a[j], to[j], e) + (j > 3 ? 0 : j % 2 ? oy : ox)); r.push(mix(a[6], to[6], e), lerp(a[7], to[7], e)); return r;
+  return carry(before[i], to, i, t - changed / 1000, t, box.cx, Math.min(W, 460));
 };
 const fg = () => (document.body.classList.contains('dark') ? rgb(C.ivory) : rgb(C.ink));
 let then = 0, slow = 0;
@@ -62,13 +65,7 @@ const api = {
     const [x, y] = hand || [VW / 2, FY + (box.y + box.h) * zoom]; floods.push({ c, dark, was, x, y, t0: ms, seed: noise(turn) * 9 }); if (floods.length > 4) { bgNow = floods[0].c.slice(); floods.shift(); }
   },
   start() { started = true; Sound.start(); document.body.classList.add('going'); go(1); },
-  save(canvas, name) {
-    canvas.toBlob(async (blob) => {
-      const file = new File([blob], `${name}.png`, { type: 'image/png' });
-      if (matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files: [file] })) { try { await navigator.share({ files: [file] }); return; } catch (e) { if (e.name === 'AbortError') return; } }
-      const url = URL.createObjectURL(blob), a = h('a', { href: url, download: file.name }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 5000); tell('Saved to your downloads');
-    }, 'image/png');
-  },
+  save: (canvas, name) => canvas.toBlob((blob) => hand_(blob, `${name}.png`), 'image/png'),
   finalCard(cv, [, bg, ink]) {
     const x = cv.getContext('2d'), M = 84, dark = ink === C.ivory; x.fillStyle = rgb(bg); x.fillRect(0, 0, 1080, 1920);
     const b = { x: 0, y: 130, w: 1080, h: 900, cx: 540, cy: 612, r: 455, W: 1080, H: 1920 }; paint(x, (i) => A.spark(i, b, 0, { still: true, colour: BOLD.includes(bg) ? (i % 7 < 2 ? C.ivory : C.ink) : undefined }), 2);
@@ -80,17 +77,35 @@ const api = {
     write('github.com/LaXnZ/agents-wrapped', M, 1850, 28, 'Sans', 500, 0.75);
   },
 };
-/** Saves a picture of the chapter you are on. */
-function saveChapter() {
-  const ch = CHAPTERS[at], c = ch.card(q), cv = h('canvas', { width: 1080, height: 1920 }), x = cv.getContext('2d'), ink = rgb(document.body.classList.contains('dark') ? C.ivory : C.ink), M = 84, b = { x: M, y: 170, w: 912, h: 880, cx: 540, cy: 610, r: 440, k: 2.3, W: 1080, H: 1920 }, st = { ...q, ...(c.q || {}) };
-  x.fillStyle = rgb(bgTo); x.fillRect(0, 0, 1080, 1920); paint(x, (i) => ch.art(i, b, 4, st), 2); ch.over?.(x, b, st, ink);
-  x.fillStyle = ink; x.textAlign = 'left'; x.textBaseline = 'alphabetic';
-  const wrap = (t, font, max) => { x.font = font; const out = ['']; for (const w of t.split(' ')) { const l = out.at(-1), n = l ? l + ' ' + w : w; if (l && x.measureText(n).width > max) out.push(w); else out[out.length - 1] = n; } return out; };
-  let y = 1240; x.font = '500 46px "Wrapped Sans",sans-serif'; for (const l of wrap(c.lead, x.font, 912)) { x.fillText(l, M, y); y += 58; }
-  let z = 176, ls; do { z -= 6; ls = wrap(c.big, `600 ${z}px "Wrapped Serif",Georgia,serif`, 912); } while (z > 84 && (ls.length > 2 || ls.some((l) => x.measureText(l).width > 912))); y += z * 0.72; for (const l of ls) { x.fillText(l, M, y); y += z * 0.98; }
-  y -= z * 0.4; for (const l of wrap(c.tail, '500 44px "Wrapped Sans",sans-serif', 912)) { x.fillText(l, M, y); y += 58; }
-  x.globalAlpha = 0.75; x.font = '500 28px "Wrapped Sans",sans-serif'; x.fillText(S.name ? `${S.name}’s ${PERIOD}` : `My ${PERIOD}`, M, 1850); x.textAlign = 'right'; x.fillText('Agents Wrapped', 1080 - M, 1850);
-  api.save(cv, `agents-wrapped-${FILE}-${ch.id}`);
+/** Gives a file to the person: the share sheet on a phone, the downloads folder anywhere else. */
+async function hand_(blob, name) {
+  const file = new File([blob], name, { type: blob.type });
+  if (matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files: [file] })) { try { await navigator.share({ files: [file] }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+  const url = URL.createObjectURL(blob), a = h('a', { href: url, download: name }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000); tell('Saved to your downloads');
+}
+/** Lays out a few words, a headline and a few more words for a picture. Returns each line with its place. */
+function setWords(x, c, M, y, wide) {
+  const wrap = (t, font) => { x.font = font; const o = ['']; for (const w of t.split(' ')) { const l = o.at(-1), n = l ? l + ' ' + w : w; if (l && x.measureText(n).width > wide) o.push(w); else o[o.length - 1] = n; } return o; }, sans = (z) => `500 ${z}px "Wrapped Sans",sans-serif`, lines = [];
+  for (const text of wrap(c.lead, sans(46))) { lines.push({ text, x: M, y, font: sans(46) }); y += 58; }
+  let z = 176, ls; const serif = () => `600 ${z}px "Wrapped Serif",Georgia,serif`; do { z -= 6; ls = wrap(c.big, serif()); } while (z > 84 && (ls.length > 2 || ls.some((l) => x.measureText(l).width > wide)));
+  if (ls.length > 1) { const two = [z, ls]; while (z > 118 && ls.length > 1) { z -= 4; ls = wrap(c.big, serif()); } if (ls.length > 1) [z, ls] = two; } // one line is nicer, if it stays big
+  y += z * 0.72; for (const text of ls) { lines.push({ text, x: M, y, font: serif(), big: true }); y += z * 0.98; } y -= z * 0.4;
+  for (const text of wrap(c.tail, sans(44))) { lines.push({ text, x: M, y, font: sans(44) }); y += 58; } return lines;
+}
+/** One chapter as a picture to share. */
+function picture(ch, q, bg, dark) {
+  const c = ch.card(q), cv = h('canvas', { width: 1080, height: 1920 }), x = cv.getContext('2d'), ink = rgb(dark ? C.ivory : C.ink), M = 84, b = { x: M, y: 170, w: 912, h: 880, cx: 540, cy: 610, r: 440, k: 2.3, W: 1080, H: 1920 }, st = { ...q, ...('p' in q && { p: 1 }), ...c.q };
+  x.fillStyle = rgb(bg); x.fillRect(0, 0, 1080, 1920); paint(x, (i) => ch.art(i, b, 4, st), 2); ch.over?.(x, b, st, ink); ch.poster?.(x, b, 1);
+  x.fillStyle = ink; x.textAlign = 'left'; x.textBaseline = 'alphabetic'; for (const l of setWords(x, c, M, 1240, 912)) { x.font = l.font; x.fillText(l.text, l.x, l.y); }
+  x.globalAlpha = 0.75; x.font = '500 28px "Wrapped Sans",sans-serif'; x.fillText(S.name ? `${S.name}’s ${PERIOD}` : `My ${PERIOD}`, M, 1850); x.textAlign = 'right'; x.fillText('Agents Wrapped', 1080 - M, 1850); return cv;
+}
+const saveChapter = () => { const ch = CHAPTERS[at]; api.save(picture(ch, q, bgTo, document.body.classList.contains('dark')), `agents-wrapped-${FILE}-${ch.id}`); };
+let filming = false;
+async function saveFilm(button) {
+  if (filming) return; if (!(await Film.able())) return tell('This browser can’t make videos. Try Chrome or Edge.');
+  filming = true; button.setAttribute('aria-busy', 'true'); const back_ = (n, t) => button.isConnected && say(button, n, t); back_('film', 'Making 0%'); await new Promise((r) => setTimeout(r, 50));
+  try { const f = await Film.make((k) => { const t = `Making ${Math.floor(k * 100)}%`; if (button.lastChild.data !== t) back_('film', t); }); await hand_(f.file, `agents-wrapped-${FILE}.mp4`); if (!f.music) tell('Saved, without music. Chrome can add it.'); } catch { tell('That didn’t work. Try Chrome or Edge.'); }
+  filming = false; button.removeAttribute('aria-busy'); back_('film', 'Save video');
 }
 
 let telling; const tell = (t) => { $('say').replaceChildren(icon('check'), t); $('say').classList.add('on'); clearTimeout(telling); telling = setTimeout(() => $('say').classList.remove('on'), 2400); };

@@ -15,7 +15,7 @@ const ico = (n) => `<svg class="i i-${n}" viewBox="0 0 24 24" aria-hidden="true"
 
 export function page(story) {
   const data = JSON.stringify(story).replace(/</g, '\\u003c');
-  const script = `"use strict";\nconst STORY=${data};\nconst ICON=${ICONS};\n${['strips.js', 'sound.js', 'touch.js', 'chapters.js', 'app.js'].map((f) => asset(f)).join('\n')}`;
+  const script = `"use strict";\nconst STORY=${data};\nconst ICON=${ICONS};\n${['strips.js', 'sound.js', 'touch.js', 'chapters.js', 'film.js', 'app.js'].map((f) => asset(f)).join('\n')}`;
   const style = face('Wrapped Serif', 'serif.woff2', '300 700') + face('Wrapped Sans', 'sans.woff2', '400 700') + asset('style.css');
   const who = story.name ? story.name.replace(/[<>&"]/g, '') + '\u2019s ' : 'My ', title = `${who}${/^\d/.test(story.label) ? story.label : story.label.toLowerCase()} | Agents Wrapped`;
   return `<!doctype html>

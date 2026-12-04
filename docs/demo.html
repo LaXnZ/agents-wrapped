@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-czJMzjwd2SgWau+sZdC32AKwryvi9r+EdZUry0YWRd0='; style-src 'sha256-IQ+IithglleM8d6HLebqQ55gs2PmPAisOj8TW1iUyVg='; font-src data:; img-src data: blob:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-mi99Xq5gy+ISzB4/jullcz1cLW1IcRHiGamDxINpXo8='; style-src 'sha256-SCjK3YH3TvO1maHomcaISUHxmJuInpWB9DyZf0vEaNk='; font-src data:; img-src data: blob:; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex">
@@ -36,6 +36,7 @@ button:has(>.i){display:inline-flex;align-items:center;justify-content:center;ga
 .safe{display:flex;align-items:center;gap:7px}.safe .i{width:16px;height:16px}
 .tips li{display:grid;grid-template-columns:auto 1fr;column-gap:12px;align-items:start}.tips .i{width:24px;height:24px;margin-top:1px}.tips p{grid-column:2}
 #say{display:flex;align-items:center;gap:8px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}.pair button{justify-content:center;padding-inline:8px;font-variant-numeric:tabular-nums;white-space:nowrap}
 button:disabled{cursor:default;opacity:.35}
 :focus-visible{outline:3px solid var(--fg);outline-offset:3px}
 #stage:focus{outline:none}
@@ -207,7 +208,8 @@ const ICON={
   "quote": "M5 6h5v6c0 3-1.5 5-4.5 6M14 6h5v6c0 3-1.5 5-4.5 6",
   "letter": "M5 5.5h14a1.5 1.5 0 0 1 1.5 1.5v10a1.5 1.5 0 0 1 -1.5 1.5h-14a1.5 1.5 0 0 1 -1.5 -1.5v-10a1.5 1.5 0 0 1 1.5 -1.5zM4 7l8 6.2L20 7",
   "camera": "M4 7.5h3.5L9 5h6l1.5 2.5H20v11H4zM8.8 12.8a3.2 3.2 0 1 0 6.4 0a3.2 3.2 0 1 0 -6.4 0z",
-  "share": "M7.6 3.5h8.8a1.6 1.6 0 0 1 1.6 1.6v13.8a1.6 1.6 0 0 1 -1.6 1.6h-8.8a1.6 1.6 0 0 1 -1.6 -1.6v-13.8a1.6 1.6 0 0 1 1.6 -1.6zM9.5 14h5M9.5 17h3M9.8 9a2.2 2.2 0 1 0 4.4 0a2.2 2.2 0 1 0 -4.4 0z"
+  "share": "M7.6 3.5h8.8a1.6 1.6 0 0 1 1.6 1.6v13.8a1.6 1.6 0 0 1 -1.6 1.6h-8.8a1.6 1.6 0 0 1 -1.6 -1.6v-13.8a1.6 1.6 0 0 1 1.6 -1.6zM9.5 14h5M9.5 17h3M9.8 9a2.2 2.2 0 1 0 4.4 0a2.2 2.2 0 1 0 -4.4 0z",
+  "film": "M4.6 5h14.8a1.6 1.6 0 0 1 1.6 1.6v10.8a1.6 1.6 0 0 1-1.6 1.6H4.6A1.6 1.6 0 0 1 3 17.4V6.6A1.6 1.6 0 0 1 4.6 5zM10 9v6l5-3z"
 };
 // One strip of cut paper for each day of the year. Every chapter arranges the same 366 strips its own way,
 // and they travel from one arrangement to the next. A strip is
@@ -397,17 +399,29 @@ const Sound = (() => {
     if (L > 2 && s % 4 === 2) hush(at, 0.05, 0.05, 7000, 8000);
     step++;
   };
+  const wire = (end) => { const lim = ac.createDynamicsCompressor(), fb = ac.createGain(); bus = ac.createGain(); echo = ac.createDelay(1); echo.delayTime.value = BEAT * 0.75; fb.gain.value = 0.33; echo.connect(fb).connect(echo); echo.connect(bus); bus.connect(lim).connect(end); };
+  const land = (at) => [0, 4, 7, 12].forEach((n, i) => voice(hz(n + 12 + mood.root), at + i * 0.06, 0.9, { gain: 0.06, wet: 0.6 }));
   return {
+    /** The same music for the video, made all at once instead of while you watch. */
+    film(scenes, seconds, rate) {
+      const live = [ac, bus, echo, step, mood], O = window.OfflineAudioContext, off = new O(2, Math.ceil(seconds * rate), rate); ac = off; step = 0; mood = { root: 0, level: 1 }; const end = ac.createGain(); end.connect(ac.destination); wire(end); bus.gain.value = 0.8; end.gain.setValueAtTime(1, seconds - 1.8); end.gain.linearRampToValueAtTime(0, seconds - 0.05);
+      for (const [i, s] of scenes.entries()) {
+        mood = { ...mood, ...s.ch.mood }; const stop = s.start + s.len - 0.01; while (step * (BEAT / 4) < stop) tick(step * (BEAT / 4));
+        if (i) hush(s.start, 0.5, 0.09, 500, 3600); if (s.id === 'models') hush(s.start + 0.55, 0.45, 0.25, 2500, 6500);
+        if (['count', 'guess', 'words'].includes(s.id)) for (let n = 0; n < 22; n++) voice(hz(12 + n), s.start + 0.45 + n * 0.08, 0.08, { gain: 0.03, wet: 0.1 }); if (['guess', 'bond', 'you', 'card'].includes(s.id)) land(s.start + (s.id === 'card' ? 0.9 : 2.2));
+      }
+      [ac, bus, echo, step, mood] = live; return off.startRendering();
+    },
     start() {
       const AC = window.AudioContext || window.webkitAudioContext; if (ac || !AC) return;
-      ac = new AC(); const lim = ac.createDynamicsCompressor(); bus = ac.createGain(); bus.gain.value = on ? 0.8 : 0; echo = ac.createDelay(1); echo.delayTime.value = BEAT * 0.75; const fb = ac.createGain(); fb.gain.value = 0.33; echo.connect(fb).connect(echo); echo.connect(bus); bus.connect(lim).connect(ac.destination); next = ac.currentTime + 0.08;
+      ac = new AC(); wire(ac.destination); bus.gain.value = on ? 0.8 : 0; next = ac.currentTime + 0.08;
       timer = setInterval(() => { if (document.hidden) { next = ac.currentTime + 0.1; return; } while (next < ac.currentTime + 0.25) { tick(next); next += BEAT / 4; } }, 60);
     },
     toggle() { on = !on; if (ac) bus.gain.setTargetAtTime(on ? 0.8 : 0, ac.currentTime, 0.05); return on; },
     mood(m) { mood = { ...mood, ...m }; },
     turn() { if (ac && on) hush(ac.currentTime, 0.5, 0.09, 500, 3600); },
     count(k) { if (ac && on) voice(hz(12 + Math.round(k * 24)), ac.currentTime, 0.08, { gain: 0.03, wet: 0.1 }); },
-    land() { if (ac && on) [0, 4, 7, 12].forEach((n, i) => voice(hz(n + 12 + mood.root), ac.currentTime + i * 0.06, 0.9, { gain: 0.06, wet: 0.6 })); },
+    land() { if (ac && on) land(ac.currentTime); },
     tear() { if (ac && on) hush(ac.currentTime, 0.45, 0.3, 2500, 6500); },
   };
 })();
@@ -517,6 +531,23 @@ const scramble = (w) => { const k = Math.max(1, Math.min(w.length - 3, (w.length
 // Colours are chosen for the person, from sets where every choice stays readable.
 const BOLD = [C.sky, C.olive, C.fig, C.clay, C.kraft], PALE = [C.cactus, C.coral, C.heather], DEEP = [C.plum, C.navy, C.pine], MINE = { bold: (i) => BOLD[(i + S.colours) % 5], pale: (i) => PALE[(i + S.colours) % 3], deep: DEEP[((S.colours / 3) | 0) % 3] };
 
+const SKY = (x) => (x >= 21 || x < 5 ? [C.navy, 1] : x < 8 ? [C.coral] : x < 17 ? [C.sky] : [C.kraft]);
+const TALK = [[0, 'You said hello', C.heather], [50, 'You kept talking', C.cactus], [400, 'You had a lot to say', C.kraft], [1500, 'You really got going', C.clay], [6000, 'You never put it down', C.coral]], talked = (n) => TALK.findLast((x) => n >= x[0]);
+/** The colour a chapter ends on, and if that is a dark one. */
+const tone = (ch, q) => (ch.id === 'clock' ? [...SKY(q.hour), false].slice(0, 2) : ch.id === 'count' ? [talked(S.prompts)[2], false] : [ch.bg, !!ch.dark]);
+/** The artwork on a model's card. */
+const SKIN = [[C.clay, C.ivory], [C.navy, C.heather], [C.olive, C.ivory], [C.fig, C.coral], [C.plum, C.kraft]];
+const cover = (seed, c) => { const cv = h('canvas', { width: 480, height: 420, 'aria-hidden': 'true' }), x = cv.getContext('2d'), m = 46 + seed * 7; x.fillStyle = rgb(c[1]); for (let i = 0; i < m; i++) { const a = (i / m) * TAU, r = 120 + 190 * noise(i * 3 + seed * 11), w = 0.045 + noise(i + seed) * 0.03; x.beginPath(); x.moveTo(240 + Math.cos(a) * 26, 210 + Math.sin(a) * 26); x.lineTo(240 + Math.cos(a - w) * r, 210 + Math.sin(a - w) * r); x.lineTo(240 + Math.cos(a + w) * r, 210 + Math.sin(a + w) * r); x.fill(); } return cv; };
+/** The cards on a table, dealt one after another until the top model lies on top. */
+function dealt(x, b, k) {
+  const n = S.models.length, w = b.h * 0.66, t = b.h * 0.92;
+  for (let i = n - 1; i >= 0; i--) {
+    const e = out(clamp(k * (n + 0.4) - (n - 1 - i))); if (e <= 0) continue; const [bg, fg] = SKIN[i], m = S.models[i].name; x.save(); x.translate(b.cx + (1 - e) * 820, b.cy - (1 - e) * 160); x.rotate((i ? (noise(i + 4) - 0.5) * 0.34 : -0.02) + (1 - e) * 0.5); x.globalAlpha = 1;
+    x.fillStyle = 'rgba(20,20,19,.16)'; x.beginPath(); x.roundRect(-w / 2 + 5, -t / 2 + 9, w, t, 18); x.fill(); x.fillStyle = rgb(bg); x.beginPath(); x.roundRect(-w / 2, -t / 2, w, t, 18); x.fill(); x.clip(); x.drawImage((S.models[i].cv ||= cover(i + 1, SKIN[i])), -w / 2, -t / 2, w, (w * 420) / 480);
+    const ink = i === 0 || i === 2 || i === 3 ? C.ink : C.ivory; x.fillStyle = rgb(ink); x.textAlign = 'left'; x.textBaseline = 'alphabetic'; x.font = '500 26px "Wrapped Sans"'; x.fillText(`Number ${i + 1}`, -w / 2 + 36, t / 2 - 98); let z = 62; do { x.font = `600 ${z}px "Wrapped Serif"`; z -= 2; } while (x.measureText(m).width > w - 72); x.fillText(m, -w / 2 + 36, t / 2 - 38); x.restore();
+  }
+}
+
 /** A chapter that only some people get, about what stands out most in their year. */
 const quirkChapter = (n) => {
   const k = S.quirks[n]; if (!k) return null; const said = k.tail.replace('{day}', k.day >= 0 ? dayName(k.day) : '');
@@ -550,7 +581,7 @@ const CHAPTERS = [
   {
     id: 'count', icon: 'chat', touch: 'push', title: 'Messages sent', bg: C.heather, mood: { root: 0, level: 1 }, art: (i, b, t, q) => A.pile(i, b, t, q.p), q: () => ({ p: 0 }),
     body(api, q) { q.word = lead('You said hello'); q.n = one(fmt(S.prompts).length, '0'); return [q.word, q.n, tail(`messages on ${s_(S.active, 'day')}. That is about ${fmt(perDay)} on a day you showed up${S.images > 20 ? `, with ${fmt(S.images)} pictures along the way` : ''}.`)]; },
-    begin(api, q) { const steps = [[0, 'You said hello', C.heather], [50, 'You kept talking', C.cactus], [400, 'You had a lot to say', C.kraft], [1500, 'You really got going', C.clay], [6000, 'You never put it down', C.coral]]; api.run(3400, (k) => { const n = S.prompts * k * k, s = steps.findLast((x) => n >= x[0]); q.p = k; q.n.textContent = fmt(n); if (q.word.textContent !== s[1]) { q.word.textContent = s[1]; api.bg(s[2], false, true); } }, 40); },
+    begin(api, q) { api.run(3400, (k) => { const n = S.prompts * k * k, s = talked(n); q.p = k; q.n.textContent = fmt(n); if (q.word.textContent !== s[1]) { q.word.textContent = s[1]; api.bg(s[2], false, true); } }, 40); },
     card: () => ({ lead: 'This year I sent', big: fmt(S.prompts), tail: `messages on ${s_(S.active, 'day')}` }),
   },
   {
@@ -617,9 +648,9 @@ const CHAPTERS = [
     id: 'clock', icon: 'clock', title: 'Your hour', bg: C.heather, mood: { root: 5, level: 1 }, q: () => ({ hour: S.clock.indexOf(Math.max(...S.clock)), dark: false }), art: A.clock,
     over: (ctx, b, q, fg) => b.r > 100 && [0, 6, 12, 18].forEach((x) => { const a = -PI / 2 + (x / 24) * TAU + TAU / 48; label(ctx, hourName(x), b.cx + Math.cos(a) * b.r * 0.145, b.cy + Math.sin(a) * b.r * 0.145, Math.max(9, b.r * 0.055), fg); }),
     body(api, q) {
-      const best = q.hour, sky = (x) => (x >= 21 || x < 5 ? [C.navy, 1] : x < 8 ? [C.coral] : x < 17 ? [C.sky] : [C.kraft]);
+      const best = q.hour;
       q.lead = lead('Your hour is'); q.say = one(5, hourName(best)); q.tail = tail('');
-      const set = (x) => { q.hour = x; const [c, d] = sky(x); q.dark = !!d; api.bg(c, !!d, true); q.lead.textContent = x === best ? 'Your hour is' : 'At'; q.say.textContent = hourName(x); q.tail.textContent = S.clock[x] ? `${s_(S.clock[x], 'message')} between ${hourName(x)} and ${hourName(x + 1)}.${x === best ? ' More than any other hour.' : ''}` : 'Not one message. You were probably asleep.'; };
+      const set = (x) => { q.hour = x; const [c, d] = SKY(x); q.dark = !!d; api.bg(c, !!d, true); q.lead.textContent = x === best ? 'Your hour is' : 'At'; q.say.textContent = hourName(x); q.tail.textContent = S.clock[x] ? `${s_(S.clock[x], 'message')} between ${hourName(x)} and ${hourName(x + 1)}.${x === best ? ' More than any other hour.' : ''}` : 'Not one message. You were probably asleep.'; };
       q.set = (x) => { set(x); q.r.value = x; }; q.r = slider('Pick an hour', 23, best, set, (x) => `${hourName(x)}, ${s_(S.clock[x], 'message')}`);
       return [q.lead, q.say, q.tail, h('div', { class: 'act' }, q.r, small('Drag through your day.'))];
     },
@@ -657,14 +688,12 @@ const CHAPTERS = [
     card: () => ({ lead: 'My crew this year', big: S.agents[0].name, tail: `with ${list(S.agents.slice(1, 5).map((a) => a.name))}` }),
   },
   {
-    id: 'models', icon: 'cards', title: 'Your top models', bg: C.ivory, mood: { root: -5, level: 3 }, when: () => S.models.length > 0, q: () => ({ c: C.coral }), art: A.burst, solo: true,
+    id: 'models', icon: 'cards', title: 'Your top models', bg: C.ivory, mood: { root: -5, level: 3 }, when: () => S.models.length > 0, q: () => ({ c: C.coral }), art: A.burst, poster: dealt, solo: true,
     body(api, q) {
       const n = S.models.length, word = n === 1 ? 'Your model' : `Your top ${COUNT[n] || n}`; let at = n - 1;
       q.say = big(S.modelCount === 1 ? 'One model answered you' : `${S.modelCount > 8 ? S.modelCount : COUNT[S.modelCount][0].toUpperCase() + COUNT[S.modelCount].slice(1)} models answered you`); q.tail = tail(n === 1 ? 'Open the pack to meet it.' : `${word} ${n === 1 ? 'is' : 'are'} sealed inside.`);
-      const art = (seed, c) => { const cv = h('canvas', { width: 480, height: 420, 'aria-hidden': 'true' }), x = cv.getContext('2d'), m = 46 + seed * 7; x.fillStyle = rgb(c[1]); for (let i = 0; i < m; i++) { const a = (i / m) * TAU, r = 120 + 190 * noise(i * 3 + seed * 11), w = 0.045 + noise(i + seed) * 0.03; x.beginPath(); x.moveTo(240 + Math.cos(a) * 26, 210 + Math.sin(a) * 26); x.lineTo(240 + Math.cos(a - w) * r, 210 + Math.sin(a - w) * r); x.lineTo(240 + Math.cos(a + w) * r, 210 + Math.sin(a + w) * r); x.fill(); } return cv; };
-      const skin = [[C.clay, C.ivory], [C.navy, C.heather], [C.olive, C.ivory], [C.fig, C.coral], [C.plum, C.kraft]];
-      const cards = S.models.map((m, i) => { const c = h('button', { type: 'button', class: 'card' }, h('span', { class: 'face' }, art(i + 1, skin[i]), h('span', { class: 'rank' }, `Number ${i + 1}`), h('strong', null, m.name)), h('span', { class: 'face rear' }, h('strong', null, m.name), ...[['Replies', fmt(m.replies)], ['Share of all replies', pct(m.share)], ['Days together', fmt(m.days)], ['First seen', dayName(m.first)], ['Busiest month', m.month ? MONTH[+m.month.slice(5) - 1] : '']].map(([k, v]) => h('span', { class: 'fact' }, h('span', null, k), h('b', null, v))))); c.style.setProperty('--c', rgb(skin[i][0])); c.style.setProperty('--n', String(m.name.length)); c.addEventListener('click', () => { c.classList.toggle('over'); Sound.count(0.4); }); return c; });
-      const deck = h('div', { class: 'deck' }, cards); const pack = h('button', { type: 'button', class: 'pack', 'aria-label': 'Tear the pack open' }, h('span', { class: 'strip', 'aria-hidden': 'true' }), h('span', { class: 'sheet' }, art(9, [C.clay, C.rust]), h('strong', null, word), h('span', null, S.label)));
+      const cards = S.models.map((m, i) => { const c = h('button', { type: 'button', class: 'card' }, h('span', { class: 'face' }, cover(i + 1, SKIN[i]), h('span', { class: 'rank' }, `Number ${i + 1}`), h('strong', null, m.name)), h('span', { class: 'face rear' }, h('strong', null, m.name), ...[['Replies', fmt(m.replies)], ['Share of all replies', pct(m.share)], ['Days together', fmt(m.days)], ['First seen', dayName(m.first)], ['Busiest month', m.month ? MONTH[+m.month.slice(5) - 1] : '']].map(([k, v]) => h('span', { class: 'fact' }, h('span', null, k), h('b', null, v))))); c.style.setProperty('--c', rgb(SKIN[i][0])); c.style.setProperty('--n', String(m.name.length)); c.addEventListener('click', () => { c.classList.toggle('over'); Sound.count(0.4); }); return c; });
+      const deck = h('div', { class: 'deck' }, cards); const pack = h('button', { type: 'button', class: 'pack', 'aria-label': 'Tear the pack open' }, h('span', { class: 'strip', 'aria-hidden': 'true' }), h('span', { class: 'sheet' }, cover(9, [C.clay, C.rust]), h('strong', null, word), h('span', null, S.label)));
       const place = () => cards.forEach((c, i) => { const d = at - i; c.classList.remove('over'); c.classList.toggle('done', d < 0); c.inert = d !== 0; c.style.zIndex = String(i + 1); c.style.setProperty('--d', String(Math.max(0, d))); });
       const name = () => { q.say.textContent = S.models[at].name; q.tail.textContent = at ? `Your number ${at + 1}. Tap the card to turn it over.` : `Your top model. It gave ${pct(S.models[0].share)} of all the replies.`; };
       q.btn = h('button', { class: 'main', type: 'button', onclick: () => { if (!deck.classList.contains('out')) return open(); if (at === 0) { at = n - 1; } else at--; place(); name(); if (!at) { Sound.land(); } else { Sound.count(0.7); } say(q.btn, at ? 'cards' : 'again', at ? 'Next card' : 'See them again'); } }, icon('scissors'), 'Tear it open');
@@ -727,11 +756,110 @@ const CHAPTERS = [
       const looks = [['Ink', C.ink, C.ivory], ['Deep', MINE.deep, C.ivory], ['Bright', MINE.bold(3), C.ink], ['Ivory', C.ivory, C.ink]]; let on = 0;
       const cv = h('canvas', { width: 1080, height: 1920, role: 'img', 'aria-label': `Your share card: ${S.persona.name}, ${s_(S.prompts, 'message')}, ${s_(S.active, 'day')}` });
       const draw = () => { api.finalCard(cv, looks[on]); return cv; }; q.draw = draw;
-      return [h('div', { class: 'table' }, h('div', { class: 'frame' }, cv)), h('h1', { class: 'mediumbig' }, 'Keep it, or share it'), tail('It has numbers only. No prompts, no project names, no file names.'), h('div', { class: 'act' }, choices('Colour', looks.map((l) => l[0]), 0, (i) => { on = i; draw(); }), h('button', { class: 'main', type: 'button', onclick: () => api.save(draw(), `agents-wrapped-${FILE}`) }, icon('save'), 'Save the card'))];
+      return [h('div', { class: 'table' }, h('div', { class: 'frame' }, cv)), h('h1', { class: 'mediumbig' }, 'Keep it, or share it'), tail('It has numbers only. No prompts, no project names, no file names.'), h('div', { class: 'act' }, choices('Colour', looks.map((l) => l[0]), 0, (i) => { on = i; draw(); }), h('div', { class: 'pair' }, h('button', { class: 'main', type: 'button', onclick: () => api.save(draw(), `agents-wrapped-${FILE}`) }, icon('save'), 'Save card'), h('button', { type: 'button', onclick: (e) => saveFilm(e.currentTarget) }, icon('film'), 'Save video')))];
     },
     begin: (api, q) => q.draw(),
   },
 ].filter((c) => c && (!c.when || c.when()));
+
+// The year as a video: 1080 by 1920, 30 pictures a second, with the music. Every frame is drawn and encoded by the
+// browser, so the result is the same on a slow computer, and the file is put together here. Nothing is uploaded.
+const Film = (() => {
+  const FW = 1080, FH = 1920, FPS = 30, BEAT = 60 / 92, RATE = 48000;
+  // Which chapters, and for how many beats. Words stay clear of the buttons that TikTok and Instagram put on top.
+  const CUT = [['open', 4], ['count', 5], ['guess', 5], ['year', 6], ['words', 5], ['only1', 5], ['clock', 4], ['crew', 5], ['models', 7], ['only2', 5], ['bond', 5], ['you', 7], ['card', 7]];
+  const PIC = { x: 100, y: 250, w: 880, h: 800, cx: 540, cy: 650, r: 400, k: 2.3, W: FW, H: FH }, COUNTS = new Set(['count', 'guess', 'year', 'words']);
+
+  function board() {
+    let start = 0;
+    return CUT.map(([id, beats]) => {
+      const ch = CHAPTERS.find((c) => c.id === id); if (!ch) return null;
+      const q = ch.q ? ch.q() : {}, c = id === 'open' ? { lead: 'Agents Wrapped', big: S.name ? `${S.name}’s ${PERIOD}` : `My ${PERIOD}`, tail: `with ${S.agents.length > 1 ? s_(S.agents.length, 'agent') : S.agents[0]?.name || 'Claude'}` } : id === 'card' ? null : ch.card(q), [bg, dark] = tone(ch, q);
+      const s = { id, ch, c, bg, ink: dark ? C.ivory : C.ink, start, len: beats * BEAT, base: { ...q, ...c?.q } }; start += s.len; return s;
+    }).filter(Boolean);
+  }
+  /** How a chapter stands `u` seconds after it began. */
+  function at_(s, u) {
+    const k = ease(clamp((u - 0.35) / 1.9)), st = { ...s.base };
+    if ('p' in st) st.p = (s.c?.q?.p ?? 1) * k;
+    if (s.id === 'guess') st.shown = S.active * k;
+    if (s.id === 'year' && u > 1.5) st.range = [S.streak.from, S.streak.from + S.streak.days];
+    if (s.id === 'open') st.pull = ease(clamp((u - s.len + 0.75) / 0.7));
+    return { st, k };
+  }
+  const strips = (s, u) => { const { st } = at_(s, u); return (i) => s.ch.art(i, PIC, s.start + u, st); };
+
+  function draw(x, scenes, t, last) {
+    const n = scenes.findLastIndex((s) => t >= s.start), s = scenes[n], u = t - s.start, was = scenes[n - 1], k = was ? clamp(u / 1.15) : 1;
+    x.globalAlpha = 1; x.fillStyle = rgb(k < 1 ? was.bg : s.bg); x.fillRect(0, 0, FW, FH);
+    if (k < 1) { if (u < 0.2) words(x, was, was.len, 1 - u / 0.2); x.fillStyle = rgb(s.bg); const p = pour({ x: 540, y: n % 2 ? 1180 : 760, seed: n * 2.7 }, k, FW, FH); if (s.c) x.fill(p); else { paint(x, strips(was, was.len), 2); x.save(); x.clip(p); x.drawImage(last, 0, 0); x.restore(); return; } }
+    if (!s.c) { x.drawImage(last, 0, 0); return; }
+    const to = strips(s, u), from = k < 1 || u < 1.8 ? was && strips(was, was.len) : null;
+    paint(x, (i) => (from ? carry(from(i), to(i), i, u, t, PIC.cx, 900) : to(i)), 2);
+    const { st } = at_(s, u), a = clamp((u - 0.8) / 0.35); if (a) { x.globalAlpha = a; s.ch.over?.(x, PIC, st, rgb(s.ink)); s.ch.poster?.(x, PIC, clamp((u - 0.7) / (s.len - 2.2))); x.globalAlpha = 1; }
+    words(x, s, u, 1);
+  }
+  function words(x, s, u, o) {
+    if (!s.c) return; const { k } = at_(s, u); s.set ||= setWords(x, s.c, 100, 1200, 840); x.fillStyle = rgb(s.ink); x.textBaseline = 'alphabetic'; x.textAlign = 'left';
+    s.set.forEach((l, i) => { const e = s.id === 'open' ? 1 : out((u - 0.45 - i * 0.1) / 0.55); if (e <= 0) return; x.globalAlpha = e * o; x.font = l.font; x.fillText(l.big && COUNTS.has(s.id) ? l.text.replace(/[\d,]+/, (n) => fmt(+n.replace(/,/g, '') * k)) : l.text, l.x, l.y + (1 - e) * 46); });
+    x.globalAlpha = 0.75 * o; x.font = '500 30px "Wrapped Sans",sans-serif'; x.fillText(S.name ? `${S.name}’s ${PERIOD}` : `My ${PERIOD}`, 100, 170); x.textAlign = 'right'; x.fillText('Agents Wrapped', 980, 170); x.textAlign = 'left'; x.globalAlpha = 1;
+  }
+
+  // An MP4 file is boxes inside boxes. These few are all a player needs.
+  const u16 = (n) => [(n >> 8) & 255, n & 255], u32 = (n) => [(n >>> 24) & 255, (n >>> 16) & 255, (n >>> 8) & 255, n & 255], zero = (n) => Array(n).fill(0), many = (a) => { const v = new DataView(new ArrayBuffer(a.length * 4)); a.forEach((n, i) => v.setUint32(i * 4, n)); return new Uint8Array(v.buffer); };
+  const join = (...parts) => { const b = parts.map((p) => (typeof p === 'string' ? new TextEncoder().encode(p) : Uint8Array.from(p))), o = new Uint8Array(b.reduce((n, p) => n + p.length, 0)); let at = 0; for (const p of b) { o.set(p, at); at += p.length; } return o; };
+  const atom = (type, ...parts) => { const b = join(...parts); return join(u32(b.length + 8), type, b); }, MATRIX = [1, 0, 0, 0, 1, 0, 0, 0, 0x4000].flatMap((n, i) => u32(i === 8 ? 0x40000000 : n * 65536));
+  const tag = (t, ...parts) => { const b = join(...parts); return join([t, b.length], b); };
+  function mp4(tracks, seconds) {
+    const ms = Math.round(seconds * 1000), chunks = []; // half a second of picture, half a second of sound, and so on
+    for (let s = 0; s < seconds + 1; s += 0.5) tracks.forEach((t, n) => { const l = t.samples.filter((x) => x.at >= s * 1e6 && x.at < (s + 0.5) * 1e6); if (l.length) chunks.push({ n, l, size: l.reduce((a, x) => a + x.data.length, 0) }); });
+    const head = (base) => {
+      let pos = base; const where = chunks.map((c) => { const p = pos; pos += c.size; return p; });
+      return atom('moov', atom('mvhd', zero(12), u32(1000), u32(ms), u32(65536), u16(256), zero(10), MATRIX, zero(24), u32(tracks.length + 1)), ...tracks.map((t, n) => {
+        const mine = chunks.map((c, i) => [c, where[i]]).filter(([c]) => c.n === n), keys = t.samples.flatMap((x, i) => (x.key ? [i + 1] : []));
+        return atom('trak', atom('tkhd', u32(3), zero(8), u32(n + 1), zero(4), u32(ms), zero(12), u16(t.video ? 0 : 256), zero(2), MATRIX, u32(t.video ? FW * 65536 : 0), u32(t.video ? FH * 65536 : 0)),
+          atom('mdia', atom('mdhd', zero(12), u32(t.scale), u32(t.samples.length * t.each), u16(0x55c4), zero(2)), atom('hdlr', zero(8), t.video ? 'vide' : 'soun', zero(12), t.video ? 'Picture\0' : 'Music\0'),
+            atom('minf', t.video ? atom('vmhd', u32(1), zero(8)) : atom('smhd', zero(8)), atom('dinf', atom('dref', zero(4), u32(1), atom('url ', u32(1)))),
+              atom('stbl', atom('stsd', zero(4), u32(1), t.entry), atom('stts', zero(4), u32(1), u32(t.samples.length), u32(t.each)), ...(t.video ? [atom('stss', zero(4), u32(keys.length), many(keys))] : []),
+                atom('stsc', zero(4), u32(mine.length), many(mine.flatMap(([c], i) => [i + 1, c.l.length, 1]))), atom('stsz', zero(8), u32(t.samples.length), many(t.samples.map((x) => x.data.length))), atom('stco', zero(4), u32(mine.length), many(mine.map((x) => x[1]))))))); 
+      }));
+    };
+    const ftyp = atom('ftyp', 'isom', u32(512), 'isomiso2avc1mp41'), base = ftyp.length + head(0).length + 8, total = chunks.reduce((n, c) => n + c.size, 8);
+    return new Blob([ftyp, head(base), join(u32(total), 'mdat'), ...chunks.flatMap((c) => c.l.map((x) => x.data))], { type: 'video/mp4' });
+  }
+  const sample = (c, key) => { const data = new Uint8Array(c.byteLength); c.copyTo(data); return { data, at: c.timestamp, key }; };
+  const rest = () => new Promise((go) => { const m = new MessageChannel(); m.port1.onmessage = () => { m.port1.close(); go(); }; m.port2.postMessage(0); });
+
+  async function sound(scenes, seconds) {
+    const how = { codec: 'mp4a.40.2', sampleRate: RATE, numberOfChannels: 2, bitrate: 160000 };
+    if (!window.AudioEncoder || !(await AudioEncoder.isConfigSupported(how).catch(() => ({}))).supported) return null;
+    const b = await Sound.film(scenes, seconds, RATE), samples = [], loud = 1.9 / Math.max(0.1, ...[0, 1].map((c) => b.getChannelData(c).reduce((m, v) => Math.max(m, Math.abs(v)), 0))); // loud enough next to other videos, and rounded off so it never crackles
+    let bad; const e = new AudioEncoder({ output: (c) => samples.push(sample(c)), error: (x) => (bad = x) }); e.configure(how);
+    for (let i = 0; i < b.length; i += 4800) { const n = Math.min(4800, b.length - i), d = new Float32Array(n * 2); for (const c of [0, 1]) d.set(b.getChannelData(c).subarray(i, i + n).map((v) => Math.tanh(v * loud) * 0.86), c * n); const a = new AudioData({ format: 'f32-planar', sampleRate: RATE, numberOfFrames: n, numberOfChannels: 2, timestamp: Math.round((i / RATE) * 1e6), data: d }); e.encode(a); a.close(); }
+    await e.flush(); e.close(); if (bad || !samples.length) return null; const a = [0x11, 0x90]; // AAC, 48 kHz, stereo. Browsers describe it in different ways, so this is written out
+    return { samples, scale: RATE, each: 1024, entry: atom('mp4a', zero(6), u16(1), zero(8), u16(2), u16(16), zero(4), u32(RATE * 65536), atom('esds', zero(4), tag(3, u16(1), [0], tag(4, [0x40, 0x15, 0, 0, 0], u32(192000), u32(160000), tag(5, a)), tag(6, [2])))) };
+  }
+
+  return {
+    board, draw,
+    async able() { try { return !!window.VideoEncoder && (await VideoEncoder.isConfigSupported(this.how)).supported; } catch { return false; } },
+    how: { codec: 'avc1.640028', width: FW, height: FH, bitrate: 6e6, framerate: FPS, avc: { format: 'avc' } },
+    ready: () => Promise.all(['600 90px "Wrapped Serif"', '500 40px "Wrapped Sans"', '600 40px "Wrapped Sans"'].map((f) => document.fonts.load(f))),
+    /** Makes the whole video. `on` hears how far it is, from 0 to 1. Returns the file and whether it has music. */
+    async make(on = () => {}) {
+      await this.ready();
+      const scenes = board(), seconds = scenes.at(-1).start + scenes.at(-1).len, frames = Math.round(seconds * FPS), cv = h('canvas', { width: FW, height: FH }), x = cv.getContext('2d', { alpha: false }), last = h('canvas', { width: FW, height: FH }); api.finalCard(last, [0, C.ink, C.ivory]);
+      const music = await sound(scenes, seconds), samples = []; let config, bad; const e = new VideoEncoder({ output: (c, m) => { config ||= m?.decoderConfig; samples.push(sample(c, c.type === 'key')); }, error: (b) => (bad = b) }); e.configure(this.how);
+      for (let i = 0; i < frames && !bad; i++) { draw(x, scenes, i / FPS, last); const f = new VideoFrame(cv, { timestamp: Math.round((i / FPS) * 1e6), duration: Math.round(1e6 / FPS) }); e.encode(f, { keyFrame: i % (FPS * 2) === 0 }); f.close(); on(i / frames); do await rest(); while (e.encodeQueueSize > 6 && !bad); }
+      if (!bad) await e.flush(); if (bad) throw bad; e.close();
+      const d = config.description, avcC = new Uint8Array(d.buffer || d, d.byteOffset || 0, d.byteLength), cs = config.colorSpace || {}, P = { bt709: 1, bt470bg: 5, smpte170m: 6, 'iec61966-2-1': 13 };
+      const entry = atom('avc1', zero(6), u16(1), zero(16), u16(FW), u16(FH), u32(0x480000), u32(0x480000), zero(4), u16(1), zero(32), u16(24), u16(0xffff), atom('avcC', avcC), atom('colr', 'nclx', u16(P[cs.primaries] || 1), u16(P[cs.transfer] || 1), u16(P[cs.matrix] || 1), [cs.fullRange ? 128 : 0]));
+      on(1); return { file: mp4([{ video: true, samples, scale: FPS * 1000, each: 1000, entry }, ...(music ? [music] : [])], seconds), music: !!music, seconds };
+    },
+    /** Every chapter as a picture, and the card. */
+    pictures() { const card = h('canvas', { width: FW, height: FH }); api.finalCard(card, [0, C.ink, C.ivory]); return [['card', card], ...CHAPTERS.filter((c) => c.card && !c.last).flatMap((c) => { const q = c.q ? c.q() : {}; return c.card(q) ? [[c.id, picture(c, q, ...tone(c, q))]] : []; })]; },
+  };
+})();
 
 // Moves between chapters, keeps the strips travelling, and saves pictures.
 const $ = (id) => document.getElementById(id), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -765,11 +893,14 @@ function flooding(f, ms) {
   const k = clamp((ms - f.t0) / 1500); ctx.save(); ctx.clip(pour(f, k, VW, VH)); ground(f.c, f.dark); ctx.restore(); return k >= 1;
 }
 
+/** A strip on its way, `u` seconds after it set off. Each leaves at its own moment and is carried by a current. */
+function carry(a, to, i, u, t, cx, wide) {
+  const k = clamp((u * 1000 - noise(i) * 260 - Math.abs(a[0] - cx) * 0.35) / 1150); if (k >= 1) return to;
+  const e = 1 - (1 - k) ** 3.2, sway = Math.sin(k * PI) * Math.min(wide, 900) * (wide > 500 ? 0.07 : 0.09), fa = Math.sin(a[0] * 0.011 + t * 1.3) * 1.9 + Math.cos(a[1] * 0.009 - t) * 1.7, ox = Math.cos(fa) * sway, oy = Math.sin(fa) * sway, r = [0, 1, 2, 3, 4, 5].map((j) => lerp(a[j], to[j], e) + (j > 3 ? 0 : j % 2 ? oy : ox)); r.push(mix(a[6], to[6], e), lerp(a[7], to[7], e)); return r;
+}
 const strip = (i, t) => {
   const to = CHAPTERS[at].art(i, box, t, q); if (!before) return to;
-  // Each strip leaves at its own moment and is carried by a current on the way.
-  const a = before[i], k = clamp((t * 1000 - changed - noise(i) * 260 - Math.abs(a[0] - box.cx) * 0.35) / 1150); if (k >= 1) return to;
-  const e = 1 - (1 - k) ** 3.2, sway = Math.sin(k * PI) * Math.min(W, 460) * 0.09, fa = Math.sin(a[0] * 0.011 + t * 1.3) * 1.9 + Math.cos(a[1] * 0.009 - t) * 1.7, ox = Math.cos(fa) * sway, oy = Math.sin(fa) * sway, r = [0, 1, 2, 3, 4, 5].map((j) => lerp(a[j], to[j], e) + (j > 3 ? 0 : j % 2 ? oy : ox)); r.push(mix(a[6], to[6], e), lerp(a[7], to[7], e)); return r;
+  return carry(before[i], to, i, t - changed / 1000, t, box.cx, Math.min(W, 460));
 };
 const fg = () => (document.body.classList.contains('dark') ? rgb(C.ivory) : rgb(C.ink));
 let then = 0, slow = 0;
@@ -797,13 +928,7 @@ const api = {
     const [x, y] = hand || [VW / 2, FY + (box.y + box.h) * zoom]; floods.push({ c, dark, was, x, y, t0: ms, seed: noise(turn) * 9 }); if (floods.length > 4) { bgNow = floods[0].c.slice(); floods.shift(); }
   },
   start() { started = true; Sound.start(); document.body.classList.add('going'); go(1); },
-  save(canvas, name) {
-    canvas.toBlob(async (blob) => {
-      const file = new File([blob], `${name}.png`, { type: 'image/png' });
-      if (matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files: [file] })) { try { await navigator.share({ files: [file] }); return; } catch (e) { if (e.name === 'AbortError') return; } }
-      const url = URL.createObjectURL(blob), a = h('a', { href: url, download: file.name }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 5000); tell('Saved to your downloads');
-    }, 'image/png');
-  },
+  save: (canvas, name) => canvas.toBlob((blob) => hand_(blob, `${name}.png`), 'image/png'),
   finalCard(cv, [, bg, ink]) {
     const x = cv.getContext('2d'), M = 84, dark = ink === C.ivory; x.fillStyle = rgb(bg); x.fillRect(0, 0, 1080, 1920);
     const b = { x: 0, y: 130, w: 1080, h: 900, cx: 540, cy: 612, r: 455, W: 1080, H: 1920 }; paint(x, (i) => A.spark(i, b, 0, { still: true, colour: BOLD.includes(bg) ? (i % 7 < 2 ? C.ivory : C.ink) : undefined }), 2);
@@ -815,17 +940,35 @@ const api = {
     write('github.com/LaXnZ/agents-wrapped', M, 1850, 28, 'Sans', 500, 0.75);
   },
 };
-/** Saves a picture of the chapter you are on. */
-function saveChapter() {
-  const ch = CHAPTERS[at], c = ch.card(q), cv = h('canvas', { width: 1080, height: 1920 }), x = cv.getContext('2d'), ink = rgb(document.body.classList.contains('dark') ? C.ivory : C.ink), M = 84, b = { x: M, y: 170, w: 912, h: 880, cx: 540, cy: 610, r: 440, k: 2.3, W: 1080, H: 1920 }, st = { ...q, ...(c.q || {}) };
-  x.fillStyle = rgb(bgTo); x.fillRect(0, 0, 1080, 1920); paint(x, (i) => ch.art(i, b, 4, st), 2); ch.over?.(x, b, st, ink);
-  x.fillStyle = ink; x.textAlign = 'left'; x.textBaseline = 'alphabetic';
-  const wrap = (t, font, max) => { x.font = font; const out = ['']; for (const w of t.split(' ')) { const l = out.at(-1), n = l ? l + ' ' + w : w; if (l && x.measureText(n).width > max) out.push(w); else out[out.length - 1] = n; } return out; };
-  let y = 1240; x.font = '500 46px "Wrapped Sans",sans-serif'; for (const l of wrap(c.lead, x.font, 912)) { x.fillText(l, M, y); y += 58; }
-  let z = 176, ls; do { z -= 6; ls = wrap(c.big, `600 ${z}px "Wrapped Serif",Georgia,serif`, 912); } while (z > 84 && (ls.length > 2 || ls.some((l) => x.measureText(l).width > 912))); y += z * 0.72; for (const l of ls) { x.fillText(l, M, y); y += z * 0.98; }
-  y -= z * 0.4; for (const l of wrap(c.tail, '500 44px "Wrapped Sans",sans-serif', 912)) { x.fillText(l, M, y); y += 58; }
-  x.globalAlpha = 0.75; x.font = '500 28px "Wrapped Sans",sans-serif'; x.fillText(S.name ? `${S.name}’s ${PERIOD}` : `My ${PERIOD}`, M, 1850); x.textAlign = 'right'; x.fillText('Agents Wrapped', 1080 - M, 1850);
-  api.save(cv, `agents-wrapped-${FILE}-${ch.id}`);
+/** Gives a file to the person: the share sheet on a phone, the downloads folder anywhere else. */
+async function hand_(blob, name) {
+  const file = new File([blob], name, { type: blob.type });
+  if (matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files: [file] })) { try { await navigator.share({ files: [file] }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+  const url = URL.createObjectURL(blob), a = h('a', { href: url, download: name }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000); tell('Saved to your downloads');
+}
+/** Lays out a few words, a headline and a few more words for a picture. Returns each line with its place. */
+function setWords(x, c, M, y, wide) {
+  const wrap = (t, font) => { x.font = font; const o = ['']; for (const w of t.split(' ')) { const l = o.at(-1), n = l ? l + ' ' + w : w; if (l && x.measureText(n).width > wide) o.push(w); else o[o.length - 1] = n; } return o; }, sans = (z) => `500 ${z}px "Wrapped Sans",sans-serif`, lines = [];
+  for (const text of wrap(c.lead, sans(46))) { lines.push({ text, x: M, y, font: sans(46) }); y += 58; }
+  let z = 176, ls; const serif = () => `600 ${z}px "Wrapped Serif",Georgia,serif`; do { z -= 6; ls = wrap(c.big, serif()); } while (z > 84 && (ls.length > 2 || ls.some((l) => x.measureText(l).width > wide)));
+  if (ls.length > 1) { const two = [z, ls]; while (z > 118 && ls.length > 1) { z -= 4; ls = wrap(c.big, serif()); } if (ls.length > 1) [z, ls] = two; } // one line is nicer, if it stays big
+  y += z * 0.72; for (const text of ls) { lines.push({ text, x: M, y, font: serif(), big: true }); y += z * 0.98; } y -= z * 0.4;
+  for (const text of wrap(c.tail, sans(44))) { lines.push({ text, x: M, y, font: sans(44) }); y += 58; } return lines;
+}
+/** One chapter as a picture to share. */
+function picture(ch, q, bg, dark) {
+  const c = ch.card(q), cv = h('canvas', { width: 1080, height: 1920 }), x = cv.getContext('2d'), ink = rgb(dark ? C.ivory : C.ink), M = 84, b = { x: M, y: 170, w: 912, h: 880, cx: 540, cy: 610, r: 440, k: 2.3, W: 1080, H: 1920 }, st = { ...q, ...('p' in q && { p: 1 }), ...c.q };
+  x.fillStyle = rgb(bg); x.fillRect(0, 0, 1080, 1920); paint(x, (i) => ch.art(i, b, 4, st), 2); ch.over?.(x, b, st, ink); ch.poster?.(x, b, 1);
+  x.fillStyle = ink; x.textAlign = 'left'; x.textBaseline = 'alphabetic'; for (const l of setWords(x, c, M, 1240, 912)) { x.font = l.font; x.fillText(l.text, l.x, l.y); }
+  x.globalAlpha = 0.75; x.font = '500 28px "Wrapped Sans",sans-serif'; x.fillText(S.name ? `${S.name}’s ${PERIOD}` : `My ${PERIOD}`, M, 1850); x.textAlign = 'right'; x.fillText('Agents Wrapped', 1080 - M, 1850); return cv;
+}
+const saveChapter = () => { const ch = CHAPTERS[at]; api.save(picture(ch, q, bgTo, document.body.classList.contains('dark')), `agents-wrapped-${FILE}-${ch.id}`); };
+let filming = false;
+async function saveFilm(button) {
+  if (filming) return; if (!(await Film.able())) return tell('This browser can’t make videos. Try Chrome or Edge.');
+  filming = true; button.setAttribute('aria-busy', 'true'); const back_ = (n, t) => button.isConnected && say(button, n, t); back_('film', 'Making 0%'); await new Promise((r) => setTimeout(r, 50));
+  try { const f = await Film.make((k) => { const t = `Making ${Math.floor(k * 100)}%`; if (button.lastChild.data !== t) back_('film', t); }); await hand_(f.file, `agents-wrapped-${FILE}.mp4`); if (!f.music) tell('Saved, without music. Chrome can add it.'); } catch { tell('That didn’t work. Try Chrome or Edge.'); }
+  filming = false; button.removeAttribute('aria-busy'); back_('film', 'Save video');
 }
 
 let telling; const tell = (t) => { $('say').replaceChildren(icon('check'), t); $('say').classList.add('on'); clearTimeout(telling); telling = setTimeout(() => $('say').classList.remove('on'), 2400); };
