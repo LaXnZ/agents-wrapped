@@ -10,7 +10,7 @@ function headSize(e, texts, max = Infinity) {
   const room_ = W - clamp(W * 0.05, 16, 40) * 2 - 2, top = Math.min(W * 0.29, H * 0.15), top2 = Math.min(W * 0.17, H * 0.092), many = texts.length > 40 ? [...texts].sort((x, y) => y.length - x.length).slice(0, 40) : texts; let z = Infinity;
   for (const t of many) {
     const one_ = room_ / wide(t); if (e.can || one_ >= W * 0.128 || !t.includes(' ')) { z = Math.min(z, one_, e.lines ? top * 0.74 : top, max); continue; }
-    const w = t.split(' '); let best = 0; for (let i = 1; i < w.length; i++) best = Math.max(best, room_ / Math.max(wide(w.slice(0, i).join(' ')), wide(w.slice(i).join(' ')))); z = Math.min(z, best, top2, max / 2);
+    const w = t.split(' '); let best = 0; for (let i = 1; i < w.length; i++) { const two = [w.slice(0, i).join(' '), w.slice(i).join(' ')], k = room_ / Math.max(...two.map(wide)); if (k > best) { best = k; e.split = two.join('\n'); } } z = Math.min(z, best, top2, max / 2);
   }
   return z * 0.985;
 }
@@ -18,10 +18,10 @@ function headSize(e, texts, max = Infinity) {
 function place(ch) {
   const x = clamp(W * 0.05, 16, 40), w = W - x * 2, words = stage.querySelector('.words'); let y = 62, end = H * 0.5;
   if (words) {
-    words.append(ruler); words.style.height = ''; const head = words.querySelector('.big'), most = (H - 148) * (ch.tiny ? 0.86 : H < 620 ? 0.64 : 0.6);
+    words.append(ruler); words.style.height = ''; const need = () => Math.max(0, ...[...words.children].filter((e) => !/fixed|absolute/.test(getComputedStyle(e).position)).map((e) => e.offsetTop + e.offsetHeight)) + 4; const head = words.querySelector('.big'), most = (H - 148) * (ch.tiny ? 0.86 : H < 620 ? 0.64 : 0.6);
     for (const e of words.querySelectorAll('.tail')) if (e.can) { e.style.minHeight = ''; const was = [...e.childNodes], l = [...e.can].sort((a, b) => b.length - a.length).slice(0, 4); let tall = e.offsetHeight; for (const t of l) { e.textContent = t; tall = Math.max(tall, e.offsetHeight); } e.replaceChildren(...was); e.style.minHeight = tall + 'px'; }
-    if (head) { head.style.minHeight = ''; let z = headSize(head, head.can || [head.first ||= head.textContent]); head.style.fontSize = z + 'px'; for (let i = 0; i < 8 && words.scrollHeight > most && z > 30; i++) head.style.fontSize = (z *= 0.93) + 'px'; head.slot = Math.ceil(head.getBoundingClientRect().height / zoom); head.style.minHeight = head.slot + 'px'; if (head.now) api.head(head, head.now); }
-    const tall = Math.min(words.scrollHeight, most); words.style.height = tall + 'px'; end = 64 + words.offsetTop - clamp(H * 0.018, 8, 20); ruler.remove();
+    if (head) { head.style.minHeight = ''; if (!head.can) { head.first ||= head.textContent; if (head.now) head.textContent = head.first; } let z = headSize(head, head.can || [head.first]); head.style.fontSize = z + 'px'; for (let i = 0; i < 8 && need() > most && z > 30; i++) head.style.fontSize = (z *= 0.93) + 'px'; head.slot = Math.ceil(head.getBoundingClientRect().height / zoom); head.style.minHeight = head.slot + 'px'; if (head.now) api.head(head, head.now); }
+    const tall = Math.min(need(), most); words.style.height = tall + 'px'; end = 64 + words.offsetTop - clamp(H * 0.018, 8, 20); ruler.remove(); ch.laid?.(q);
   }
   const h_ = end - y; return fill(ch, { x, y, w, h: h_, k: 1, cx: x + w / 2, cy: y + h_ / 2, r: Math.min(w, h_) / 2, W, H }, { ...q, ...(ch.fit && ch.card(q)?.q) });
 }
@@ -82,9 +82,11 @@ const api = {
     const [x, y] = hand || [VW / 2, FY + (box.y + box.h) * zoom]; floods.push({ c, dark, was, x, y, t0: ms, seed: noise(turn) * 9 }); if (floods.length > 4) { bgNow = floods[0].c.slice(); floods.shift(); }
   },
   /** Puts a new headline in the same place, as big as that place allows. */
-  head(e, text) { const loose = !ruler.isConnected; if (loose) stage.firstElementChild.append(ruler); e.now = text; e.textContent = text; e.style.fontSize = headSize(e, [text], e.slot * 0.88) + 'px'; if (loose) ruler.remove(); },
+  head(e, text) { const loose = !ruler.isConnected; if (loose) stage.firstElementChild.append(ruler); e.now = text; e.split = text; e.style.fontSize = headSize(e, [text], e.slot * (e.can ? 0.88 : 0.96)) + 'px'; e.textContent = e.split; if (loose) ruler.remove(); },
   /** The chapter got what it asked for. */
-  did() { const ch = CHAPTERS[at]; if (!todo(ch.id)) return; did.add(ch.id); Sound.land(); q.tell?.(); button(); },
+  did() { const ch = CHAPTERS[at]; if (!todo(ch.id)) return; did.add(ch.id); Sound.land(); q.tell?.(); ch.act.end?.(api, q); button(); },
+  /** Changes the picture, and the strips travel to the new one. */
+  morph(fn) { const ms = performance.now() - clock0; before = Array.from({ length: STRIPS }, (_, i) => (still ? CHAPTERS[at].art(i, box, 4, q) : strip(i, ms / 1000))); fn(); box = place(CHAPTERS[at]); changed = ms; },
   /** Changes what the main button asks for next. */
   next: (a) => todo(CHAPTERS[at].id) && button(a),
   start() { started = true; Sound.start(); document.body.classList.add('going'); go(1); },
@@ -142,7 +144,7 @@ function button(a = act()) {
 }
 /** Before it is done, the words ask instead of tell. They use the same room, so nothing moves later. */
 function ask(words, a) {
-  const [l, b, t] = a.ask, e = (c) => words.querySelector(c), head = e('.big'), answer = head?.textContent, was = [[e('.lead'), l], [e('.tail'), t]].filter((x) => x[1] && x[0]).map(([el, text]) => { const nodes = [...el.childNodes]; el.textContent = text; return () => el.replaceChildren(...nodes); });
+  const [l, b, t] = a.ask, e = (c) => words.querySelector(c), head = e('.big'), answer = head?.textContent.replace('\n', ' '), was = [[e('.lead'), l], [e('.tail'), t]].filter((x) => x[1] && x[0]).map(([el, text]) => { const nodes = [...el.childNodes]; el.textContent = text; return () => el.replaceChildren(...nodes); });
   words.classList.add('wait'); if (b) api.head(head, b); q.tell = () => { for (const f of was) f(); if (b) api.head(head, answer); words.classList.remove('wait'); };
 }
 /** Does what the chapter asks for. */
@@ -166,7 +168,7 @@ function show(n, first = false) {
   const words = h('section', { class: `words is-${ch.id}${ch.tiny ? ' tiny' : ''}`, 'aria-label': ch.title }, ch.body(api, q)); [...words.children].forEach((e, i) => e.style.setProperty('--i', String(i))); stage.replaceChildren(words); size(); api.bg(...(act()?.bg || [ch.bg, ch.dark]));
   button(); if (act()?.ask) ask(words, act()); $('back').disabled = at === 0; setTimeout(() => words.classList.toggle('scrolls', words.scrollHeight > words.clientHeight + 3), still ? 0 : 1300); [...$('track').children].forEach((e, i) => e.classList.toggle('on', i <= at));
   stage.classList.toggle('grab', !!ch.drag || !!act()?.step); if (!first) { Sound.turn(); stage.focus({ preventScroll: true }); } hand = null;
-  setTimeout(() => { if (id !== turn) return; ch.begin?.(api, q); if (act() || !ch.act) return; if (ch.act.step) api.run(Math.min(1500, ch.act.len), (k) => ch.act.step(api, q, k)); else ch.act.again?.(api, q); }, still ? 0 : 60);
+  setTimeout(() => { if (id !== turn) return; ch.begin?.(api, q); if (act() || !ch.act) return; if (ch.act.step) api.run(Math.min(1500, ch.act.len), (k) => ch.act.step(api, q, k)).then((d) => d && ch.act.end?.(api, q)); else ch.act.again?.(api, q); }, still ? 0 : 60);
 }
 /** Remembers where you pressed, so the colour starts there. */
 addEventListener('pointerdown', (e) => { hand = [e.clientX, e.clientY]; }, true);
@@ -201,10 +203,10 @@ let wheel = 0; addEventListener('wheel', (e) => { const el = e.target.closest?.(
 // Dragging on the artwork turns the dial, the spark or the clock. Anywhere else, a swipe changes the chapter.
 const spot = (e) => { const r = phone.getBoundingClientRect(); return [(e.clientX - r.left) / zoom, (e.clientY - r.top) / zoom]; };
 stage.addEventListener('pointerdown', (e) => {
-  if (e.target.closest('button,input,a')) return; const [x, y] = spot(e), d = Math.hypot(x - box.cx, y - box.cy), ch = CHAPTERS[at], inArt = act()?.step ? y < box.y + box.h + 12 : ch.drag && (ch.id === 'kinds' || ch.id === 'words' ? x > box.x && x < box.x + box.w && y > box.y && y < box.y + box.h : d < box.r * 1.1);
-  held = { x: e.clientX, y: e.clientY, art: inArt, id: e.pointerId, touch: e.pointerType !== 'mouse' }; if (inArt) { stage.setPointerCapture(e.pointerId); if (act()?.step) scrub(x, y); else ch.drag?.(q, box, x, y, api); }
+  if (e.target.closest('button,input,a')) return; const [x, y] = spot(e), d = Math.hypot(x - box.cx, y - box.cy), ch = CHAPTERS[at], inArt = act()?.step ? y < box.y + box.h + 12 : ch.drag && (['kinds', 'words', 'squares'].includes(ch.id) ? x > box.x && x < box.x + box.w && y > box.y && y < box.y + box.h : d < box.r * 1.1);
+  held = { x: e.clientX, y: e.clientY, art: inArt, asked: !!act()?.step, id: e.pointerId, touch: e.pointerType !== 'mouse' }; if (inArt) { stage.setPointerCapture(e.pointerId); if (act()?.step) scrub(x, y); else ch.drag?.(q, box, x, y, api); }
 });
-stage.addEventListener('pointermove', (e) => { if (held?.art && e.pointerId === held.id) { if (act()?.step) scrub(...spot(e)); else CHAPTERS[at].drag?.(q, box, ...spot(e), api); } });
+stage.addEventListener('pointermove', (e) => { if (held?.art && e.pointerId === held.id) { if (held.asked) scrub(...spot(e)); else CHAPTERS[at].drag?.(q, box, ...spot(e), api); } });
 stage.addEventListener('pointerup', (e) => { if (held?.art) CHAPTERS[at].drop?.(q); if (held && !held.art && held.touch) { const dy = e.clientY - held.y, dx = e.clientX - held.x, el = e.target.closest?.('.words'), scrolls = el && el.scrollHeight > el.clientHeight + 4; if (Math.abs(dx) > 56 && Math.abs(dx) > Math.abs(dy)) go(dx < 0 ? 1 : -1); else if (!scrolls && Math.abs(dy) > 56) go(dy < 0 ? 1 : -1); } held = null; });
 stage.addEventListener('pointercancel', () => { if (held?.art) CHAPTERS[at].drop?.(q); held = null; });
 

@@ -89,7 +89,7 @@ const A = {
   crew(i, b, t, q) {
     let c = 0, s = 0; while (c < q.crew.length - 1 && i >= s + q.crew[c].n) s += q.crew[c++].n;
     const g = q.crew[c], j = i - s, x = b.x + g.x * b.w, y = b.y + g.y * b.h, R = g.r * Math.min(b.w, b.h * 1.15), a = (j / g.n) * TAU + t * 0.1 * (c % 2 ? -1 : 1), on = c === q.on;
-    return ray(x, y, a, R * 0.2, R * (0.68 + 0.32 * noise(i * 3 + c)), 1.2, Math.min((TAU / g.n) * R * 0.6, R * 0.2), on ? C.clay : g.c, 1);
+    return ray(x, y, a, R * 0.32, R * (0.7 + 0.3 * noise(i * 3 + c)), 1.2, Math.min((TAU / g.n) * R * 0.6, R * 0.2), on ? C.clay : g.c, 1);
   },
   burst(i, b, t, q = {}) {
     const R = Math.hypot(b.W, b.H) * 0.62, a = (i / STRIPS) * TAU + t * 0.03, wide = i % 6 < 3;
@@ -124,15 +124,25 @@ const A = {
     const far = r * f * out(q.p * 1.3), x = b.cx + (side ? 1 : -1) * Math.cos(tip) * (far / 2), y = b.cy + (side ? 1 : -1) * Math.sin(tip) * (far / 2), a = (j / 183) * TAU + (side ? -1 : 1) * t * 0.05, wave = 0.86 + 0.14 * noise(j * 7 + side);
     return ray(x, y, a, r * 0.64, r * wave, 1.4, r * 0.026, side ? C.clay : C.ink, 0.94);
   },
+  /** The year as squares: a column for each week, a row for each weekday, darker when you said more. */
+  squares(i, b, t, q) {
+    if (i >= ROUND) return gone(b.cx, b.cy); const g = sheet(b), [x, y] = g.at(i), on = out(q.p * DAYS * 0.16 - i * 0.16 + 0.001), lv = i < DAYS ? level(STORY.daily[i]) : 0, z = g.cell * 0.84 * (lv && on > 0 ? 0.6 + 0.4 * on : 1);
+    return [x - z / 2, y, x + z / 2, y, z, z, on > 0 ? LEVELS[lv] : LEVELS[0], i < DAYS ? 1 : 0.4, 1];
+  },
   /** The tunnel of the time machine, with the days of the month you are in at its end. */
   month(i, b, t, q) {
     const m = q.month, n = m ? m.len : 0; if (i >= n) return A.warp(i, b, t, q);
     const c = Math.min(b.w / 7.6, b.h / (m.rows + 1.4)), k = i + m.skip, v = STORY.daily[m.from + i] || 0, r = v ? c * (0.12 + 0.3 * Math.min(1, Math.sqrt(v / BUSY))) : c * 0.05, x = b.cx + ((k % 7) - 3) * c, y = b.cy + (((k / 7) | 0) - (m.rows - 1) / 2) * c;
     return [x - 0.5, y, x + 0.5, y, r * 2, r * 2, v ? C.ivory : C.kraft, v ? 1 : 0.7];
   },
-  lines(i, b, t) {
-    const R = Math.min(b.w, b.h) / 2, k = i % 12, g = (i / 12) | 0;
-    return g ? gone(b.cx, b.cy, C.clay) : ray(b.cx, b.cy, (k / 12) * TAU + t * 0.15, R * 0.12, R * (0.72 + 0.26 * noise(k + 2)), R * 0.05, R * 0.13, C.clay);
+  /** An envelope with a wax seal. The flap turns up as it opens. */
+  envelope(i, b, t, q) {
+    const { w, h, x, y, fh, way } = post(b, q.p), right = x + w;
+    if (i < 230) { const yy = y + ((i + 0.5) / 230) * h, th = h / 230 + 0.9; return [x + noise(i) * 2, yy, right - noise(i + 9) * 2, yy, th, th, mix(C.white, C.oat, 0.12 + noise(i + 4) * 0.2), 1]; }
+    if (i < 232) return [i === 230 ? x + 3 : right - 3, y + h - 3, b.cx, y + h * 0.47, w * 0.005, w * 0.005, mix(C.oat, C.kraft, 0.5), 0.59];
+    if (i < 312) { const k = (i - 231.5) / 80, yy = y + way * fh * k, hw = (w / 2) * (1 - k), th = (fh * Math.abs(way)) / 80 + 1; return [b.cx - hw, yy, b.cx + hw, yy, th, th, mix(C.oat, C.kraft, 0.2 + noise(i) * 0.22), 1]; }
+    const R = w * 0.088, cy = y + way * fh * 0.9, j = i - 312; if (j < 42) return ray(b.cx, cy, (j / 42) * TAU, 0, R * (0.93 + 0.1 * noise(j)), 1, (TAU / 42) * R * 1.25, mix(C.plum, C.fig, 0.12 + noise(j + 3) * 0.14));
+    return ray(b.cx, cy, ((j - 42) / 12) * TAU, R * 0.16, R * (0.5 + 0.18 * noise(j + 2)), R * 0.06, R * 0.13, C.ivory);
   },
 };
 
@@ -168,6 +178,18 @@ function engraving(name, sky) {
 }
 
 
+/** The measures of the envelope, `p` of the way open. */
+function post(b, p = 0) { const w = Math.min(b.w * 0.99, b.h * 1.25), h = Math.min(w * 0.74, b.h * 0.8), fh = h * 0.56, way = lerp(1, -1, ease(clamp(p))); return { w, h, fh, way, x: b.cx - w / 2, y: b.cy - h / 2 + Math.max(0, -way) * Math.min(fh * 0.5, (b.h - h) / 2) }; }
+/** Five steps from nothing to a lot, a quarter of the days you showed up in each. */
+const LEVELS = [[222, 214, 199], [186, 206, 172], [142, 170, 112], [94, 124, 70], [47, 68, 40]], STEPS = ((a) => [0.25, 0.5, 0.75].map((k) => a[Math.floor(a.length * k)] || 1))(STORY.daily.filter(Boolean).sort((a, b) => a - b)), level = (n) => (n ? 1 + STEPS.filter((s) => n >= s).length : 0);
+/** Where each square goes. The weeks are folded into as many rows as it takes to make the squares big. */
+function sheet(b) {
+  if (sheet.last?.b === b) return sheet.last; const skip = (FROM.getDay() + 6) % 7, weeks = Math.ceil((skip + ROUND) / 7), left = 24 * b.k, top = 22 * b.k, foot = 30 * b.k; let best = { cell: 0 };
+  for (let n = 1; n < 5; n++) { const per = Math.ceil(weeks / n), cell = Math.min((b.w - left) / per, (b.h - foot - n * top - (n - 1) * 6 * b.k) / (7 * n)); if (cell > best.cell) best = { n, per, cell }; }
+  const { n, per, cell } = best, w = left + per * cell, band = 7 * cell + top + 6 * b.k, x0 = b.cx - w / 2 + left, y0 = b.cy - (n * band - 6 * b.k + foot) / 2 + top;
+  return (sheet.last = { b, n, per, cell, band, x0, y0, left, skip, foot: y0 + n * band - top + 8 * b.k, right: x0 + per * cell, at: (i) => { const k = i + skip, wk = (k / 7) | 0; return [x0 + ((wk % per) + 0.5) * cell, y0 + ((wk / per) | 0) * band + ((k % 7) + 0.5) * cell]; }, find: (x, y) => { const r = clamp(Math.floor((y - y0 + top / 2) / band), 0, n - 1), c = clamp(Math.floor((x - x0) / cell), 0, per - 1), d = clamp(Math.floor((y - y0 - r * band) / cell), 0, 6); return clamp((r * per + c) * 7 + d - skip, 0, DAYS - 1); } });
+}
+
 /** Moves and grows a round picture until its real outline, and not its circle, fills the space. */
 function fill(ch, b, st) {
   if (!ch.fit) return b; let x0 = 9, x1 = -9, y0 = 9, y1 = -9; const unit = { ...b, cx: 0, cy: 0, r: 1 };
@@ -179,6 +201,6 @@ function fill(ch, b, st) {
 function paint(ctx, get, scale = 1) {
   const all = []; for (let i = 0; i < STRIPS; i++) { const s = get(i); if (s[7] > 0.01 && s[4] + s[5] > 0.05) all.push(s); }
   const quad = (s, dx, dy) => { const x = s[2] - s[0], y = s[3] - s[1], l = Math.hypot(x, y) || 1, nx = -y / l / 2, ny = x / l / 2; ctx.moveTo(s[0] + nx * s[4] + dx, s[1] + ny * s[4] + dy); ctx.lineTo(s[2] + nx * s[5] + dx, s[3] + ny * s[5] + dy); ctx.lineTo(s[2] - nx * s[5] + dx, s[3] - ny * s[5] + dy); ctx.lineTo(s[0] - nx * s[4] + dx, s[1] - ny * s[4] + dy); ctx.closePath(); };
-  ctx.fillStyle = 'rgba(20,20,19,.13)'; ctx.beginPath(); for (const s of all) if (s[7] > 0.6) quad(s, 1.2 * scale, 2 * scale); ctx.fill();
-  for (const s of all) { ctx.fillStyle = rgb(s[6], s[7]); ctx.beginPath(); quad(s, 0, 0); ctx.fill(); if (s[5] > 3.5) { ctx.beginPath(); ctx.arc(s[2], s[3], s[5] / 2, 0, TAU); ctx.fill(); if (s[4] > 3.5) { ctx.beginPath(); ctx.arc(s[0], s[1], s[4] / 2, 0, TAU); ctx.fill(); } } }
+  ctx.fillStyle = 'rgba(20,20,19,.13)'; ctx.beginPath(); for (const s of all) if (s[7] > 0.6 && !s[8]) quad(s, 1.2 * scale, 2 * scale); ctx.fill();
+  for (const s of all) { ctx.fillStyle = rgb(s[6], s[7]); ctx.beginPath(); if (s[8]) { ctx.roundRect(s[0], s[1] - s[4] / 2, s[2] - s[0], s[4], s[4] * 0.16); ctx.fill(); continue; } quad(s, 0, 0); ctx.fill(); if (s[5] > 3.5) { ctx.beginPath(); ctx.arc(s[2], s[3], s[5] / 2, 0, TAU); ctx.fill(); if (s[4] > 3.5) { ctx.beginPath(); ctx.arc(s[0], s[1], s[4] / 2, 0, TAU); ctx.fill(); } } }
 }

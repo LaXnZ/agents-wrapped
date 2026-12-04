@@ -43,7 +43,7 @@ node "SKILL/scripts/wrapped.mjs" --again --name "Nilu" --skip "Cursor"
 
 Leave out the options they don't need. If they added a source after the look, run `--look` once more with it first, then `--again`.
 
-It prints three paths: the page, the video (`.mp4`, 9:16, about 45 seconds, with music) and the folder of pictures. The page opens in their browser first, and the video is ready up to a minute later, so give the command at least three minutes. Tell them where all three are and what each is for: the page to play with, the video and pictures to post. Tell them to turn the sound on and to pull the bow. Every chapter asks them to do something first, and then the button turns into Next. Give a teaser of one or two lines, and don't spoil the big reveals (the guess, the top model, the chapters only they get, who they are).
+It prints three paths: the page, the video (`.mp4`, 9:16, about 50 seconds, with music) and the folder of pictures. The page opens in their browser first, and the video is ready up to a minute later, so give the command at least three minutes. Tell them where all three are and what each is for: the page to play with, the video and pictures to post. Tell them to turn the sound on and to pull the bow. Every chapter asks them to do something first, and then the button turns into Next. Give a teaser of one or two lines, and don't spoil the big reveals (the guess, the top model, the chapters only they get, who they are).
 
 ### The note from Claude
 

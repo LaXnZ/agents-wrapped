@@ -1,23 +1,27 @@
 # Agents Wrapped
 
-Your year with Claude Code, Codex, Cursor, Copilot and every other coding agent, as one interactive story, a video and a set of pictures. They are made on your computer and they stay there.
+**Your year with Claude Code, Codex, Cursor, Copilot and other coding agents, as an interactive story, a video and pictures.** Like Spotify Wrapped, but for the year you spent talking to AI. It is free, it runs on your computer, and nothing is sent anywhere.
 
-![The story playing: someone pulls the bow, the parcel opens, colours pour in, the year turns into a spark, a pack of model cards opens](docs/story.webp)
+**[Play a made up year in your browser](https://laxnz.github.io/agents-wrapped/)** | [Install](#install) | [What it can read](#what-it-can-read) | [Privacy](#privacy) | [Questions](#questions)
 
-Every day of your year is one strip of paper. The same 366 strips become a parcel, a heap, a spark, a shelf of books, a clock, tally marks, a pack of cards and, at the end, a picture of who you are. The shape of your spark comes from your own days, so no two look the same.
+```bash
+npx github:LaXnZ/agents-wrapped --name Nilu
+```
 
-**You make it happen.** Every chapter asks you for something before the next one opens: pull the bow, drag the sun up out of the night, shake your messages loose, brush a sheet of paper until a picture appears, tear the pack open. Do it with your hand on the artwork, or press the button, which turns into Next when it is done. Everything is paper and behaves like paper. Only the colour is liquid: it pours in from where you pressed.
+[![The story playing: someone pulls the bow, drags the sun up, shakes the messages loose, colours in the year and tears open a pack of model cards](docs/story.webp)](https://laxnz.github.io/agents-wrapped/)
 
-**Want a look first?** Download [docs/demo.html](docs/demo.html) and open it, or watch [docs/demo.mp4](docs/demo.mp4). Both show a made up year.
+Every day of your year is one strip of paper. The same 366 strips become a parcel, a sunrise, a heap, a spark, a shelf of books, a GitHub style heatmap, a letter and, at the end, a picture of who you are. The shape of your spark comes from your own days, so no two look the same.
 
-![Ten chapters: messages, days, words, phrases, hours, kinds of work, agents, a chapter only they get, what they are to each other and a personality](docs/chapters.png)
+**You make it happen.** Every chapter asks you for something before the next one opens: pull the bow, drag the sun up out of the night, brush a sheet of paper until a picture appears, tear the pack open. Do it with your hand on the artwork, or press the button, which turns into Next when it is done.
+
+![Ten chapters: messages, every day as a spark, words, a year in squares, the busiest hour, top models, agents, a chapter only they get, what they are to each other and a personality](docs/chapters.png)
 
 ## What you get
 
 | | File | What it is for |
 |---|---|---|
-| **The story** | `agents-wrapped-2026.html` | To play with. Music, a dial to guess with, a pack of cards to tear open |
-| **The video** | `agents-wrapped-2026.mp4` | To post. 9:16, 1080 by 1920, about 45 seconds, cut to the beat, with the words kept clear of the buttons in TikTok, Reels and Shorts |
+| **The story** | `agents-wrapped-2026.html` | To play with. Music, a heatmap to colour in, a dial to guess with, a pack of cards to tear open |
+| **The video** | `agents-wrapped-2026.mp4` | To post. 9:16, 1080 by 1920, about 50 seconds, cut to the beat, with the words kept clear of the buttons in TikTok, Reels and Shorts |
 | **The pictures** | `agents-wrapped-2026-pictures/` | To post or send. Your card and one picture for every chapter, also 9:16 |
 
 They all land in `~/agents-wrapped`. The video and the pictures are drawn by a browser you already have (Chrome, Edge, Brave or Chromium), in a hidden window with no internet. If you have none of those, the story still works, and **Save video** in its last chapter makes the same video.
@@ -55,6 +59,10 @@ npx skills add LaXnZ/agents-wrapped
 ```bash
 npx github:LaXnZ/agents-wrapped --name Nilu
 ```
+
+After that, ask for it in your own words: "make my Claude Wrapped", "show my year with Codex" or "my coding agents wrapped" all work.
+
+**Note:** the package called `agents-wrapped` on npm is someone else's project. Use the commands above, with `LaXnZ/` in them.
 
 ## Use it
 
@@ -171,6 +179,7 @@ skills/agents-wrapped/
     film.js                the video: every frame, the music and the MP4 file
     app.js, style.css      moving around, saving pictures, the look
     icons.json             one set of line icons, for buttons and artwork
+    logos.json             the logos of models and agents
     fonts/                 Source Serif 4 and Instrument Sans
 tests/                     npm test
 ```
@@ -189,11 +198,18 @@ If someone's device asks for less motion, the pouring and the springs are switch
 
 **How do I remove it?** `/plugin uninstall agents-wrapped@laxnz`, then delete the `agents-wrapped` folder in your home folder.
 
+## Help it along
+
+A star helps other people find it. If your agent is missing or a number looks wrong, [open an issue](https://github.com/LaXnZ/agents-wrapped/issues). If you post your card, I would love to see it.
+
+Made by [LaXnZ](https://laxnz.me).
+
 ## Credits
 
 - Fonts: [Source Serif 4](https://github.com/adobe-fonts/source-serif) and [Instrument Sans](https://github.com/Instrument/instrument-sans), both under the SIL Open Font License.
+- Logos of models and agents from [Lobe Icons](https://github.com/lobehub/lobe-icons) (MIT). They are only there to say which tool you used, and they belong to their owners.
 - [tokscale](https://github.com/junhoyeo/tokscale) was a helpful reference for where different agents keep their history.
 
-An unofficial project made for fun. It isn't connected to Anthropic, Spotify or any of the agents it reads, and their names belong to them.
+An unofficial project made for fun. It isn't connected to Anthropic, Spotify or any of the agents it reads, and their names and logos belong to them.
 
 [MIT License](LICENSE)

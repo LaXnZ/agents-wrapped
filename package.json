@@ -1,11 +1,11 @@
 {
   "name": "agents-wrapped",
-  "version": "1.6.0",
+  "version": "1.7.0",
   "private": true,
   "description": "Your year with Claude and every other coding agent, as a private interactive story, a video and pictures.",
   "type": "module",
   "license": "MIT",
-  "homepage": "https://github.com/LaXnZ/agents-wrapped",
+  "homepage": "https://laxnz.github.io/agents-wrapped/",
   "repository": "github:LaXnZ/agents-wrapped",
   "bin": { "agents-wrapped": "skills/agents-wrapped/scripts/wrapped.mjs" },
   "files": ["skills"],

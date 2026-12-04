@@ -1,0 +1,32 @@
+# Agents Wrapped
+
+> A free, private year in review for your AI coding agents. One command turns your Claude Code, Codex, Cursor, Copilot and Gemini CLI history into an interactive story, a video and pictures.
+
+- Run it once: `npx github:LaXnZ/agents-wrapped --name Nilu`
+- Claude Code: `/plugin marketplace add LaXnZ/agents-wrapped`, then `/plugin install agents-wrapped@laxnz`
+- Other agents with skills: `npx skills add LaXnZ/agents-wrapped`
+- Free, MIT licence, needs Node 18 or newer. Made by LaXnZ (https://laxnz.me).
+- Everything runs on the user's computer. History is only read, and nothing is uploaded.
+
+## Links
+
+- [Code and full guide](https://github.com/LaXnZ/agents-wrapped)
+- [Try a made up year](https://laxnz.github.io/agents-wrapped/demo.html)
+- [How an agent should run it](https://github.com/LaXnZ/agents-wrapped/blob/main/skills/agents-wrapped/SKILL.md)
+- [Import format for other agents](https://github.com/LaXnZ/agents-wrapped/blob/main/skills/agents-wrapped/references/import-format.md)
+
+## Questions
+
+**What is Agents Wrapped?** A free tool that looks at how you worked with AI coding agents this year and tells it as a story, a bit like Spotify Wrapped. You get an interactive page, a vertical video with music and a picture of every chapter.
+
+**Is my history uploaded anywhere?** No. Everything is read and made on your own computer. The scripts have no network code, the page blocks every request, and your prompts are turned into counts and thrown away. The code is open, so you can check.
+
+**Which agents does it work with?** Claude Code, Codex, Cursor, GitHub Copilot, Gemini CLI, OpenCode, Cline, Roo Code, Kilo Code, Qwen Code, Factory Droid, Goose, Pi, Continue and Aider. You can also add a claude.ai or ChatGPT data export, and anything else through a simple import file.
+
+**Do I need Claude Code to use it?** No. Run npx github:LaXnZ/agents-wrapped in a terminal and it works on its own. With Claude Code or another agent that supports skills, you can simply ask for it.
+
+**Claude Code deletes old sessions. Can it still show my whole year?** Mostly, yes. Your prompt history usually goes back much further than the sessions, so messages, days, hours and streaks can cover the year. It also keeps a small diary of numbers each time you run it.
+
+**Does it change my sessions or settings?** Never. Files are opened for reading only, and it refuses to save inside an agent’s own folder.
+
+**What does it cost?** Nothing. It is open source under the MIT licence.

@@ -1,10 +1,23 @@
 {
   "name": "agents-wrapped",
-  "version": "1.6.0",
+  "version": "1.7.0",
   "description": "Your year with Claude and every other coding agent, as a private interactive story, a video and pictures.",
-  "author": { "name": "LaXnZ", "url": "https://github.com/LaXnZ" },
-  "homepage": "https://github.com/LaXnZ/agents-wrapped",
+  "author": {
+    "name": "LaXnZ",
+    "url": "https://github.com/LaXnZ"
+  },
+  "homepage": "https://laxnz.github.io/agents-wrapped/",
   "repository": "https://github.com/LaXnZ/agents-wrapped",
   "license": "MIT",
-  "keywords": ["wrapped", "agents", "year in review", "stats", "claude code", "codex", "cursor"]
+  "keywords": [
+    "claude wrapped",
+    "claude code wrapped",
+    "codex wrapped",
+    "cursor wrapped",
+    "agents wrapped",
+    "year in review",
+    "claude code stats",
+    "heatmap",
+    "coding agents"
+  ]
 }

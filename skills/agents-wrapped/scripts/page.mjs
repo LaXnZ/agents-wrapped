@@ -10,12 +10,12 @@ const hash = (s) => `'sha256-${createHash('sha256').update(s).digest('base64')}'
 const face = (name, file, weight) => `@font-face{font-family:"${name}";src:url(data:font/woff2;base64,${asset(`fonts/${file}`).toString('base64')}) format("woff2");font-weight:${weight};font-display:block}`;
 
 // One set of line icons on a 24 by 24 grid. The page uses the same paths for its buttons and its artwork.
-const ICONS = asset('icons.json').toString().trim(), ICON = JSON.parse(ICONS);
+const LOGOS = asset('logos.json').toString().trim(), ICONS = asset('icons.json').toString().trim(), ICON = JSON.parse(ICONS);
 const ico = (n) => `<svg class="i i-${n}" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[n]}"/></svg>`;
 
 export function page(story) {
   const data = JSON.stringify(story).replace(/</g, '\\u003c');
-  const script = `"use strict";\nconst STORY=${data};\nconst ICON=${ICONS};\n${['strips.js', 'sound.js', 'touch.js', 'chapters.js', 'film.js', 'app.js'].map((f) => asset(f)).join('\n')}`;
+  const script = `"use strict";\nconst STORY=${data};\nconst ICON=${ICONS};\nconst LOGO=${LOGOS};\n${['strips.js', 'sound.js', 'touch.js', 'chapters.js', 'film.js', 'app.js'].map((f) => asset(f)).join('\n')}`;
   const style = face('Wrapped Serif', 'serif.woff2', '300 700') + face('Wrapped Sans', 'sans.woff2', '400 700') + asset('style.css');
   const who = story.name ? story.name.replace(/[<>&"]/g, '') + '\u2019s ' : 'My ', title = `${who}${/^\d/.test(story.label) ? story.label : story.label.toLowerCase()} | Agents Wrapped`;
   return `<!doctype html>

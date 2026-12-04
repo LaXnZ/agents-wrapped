@@ -3,7 +3,7 @@
 const Film = (() => {
   const FW = 1080, FH = 1920, FPS = 30, BEAT = 60 / 92, RATE = 48000;
   // Which chapters, and for how many beats. Words stay clear of the buttons that TikTok and Instagram put on top.
-  const CUT = [['open', 4], ['count', 5], ['guess', 5], ['year', 6], ['words', 5], ['only1', 5], ['clock', 4], ['crew', 5], ['models', 7], ['only2', 5], ['bond', 5], ['you', 7], ['card', 7]];
+  const CUT = [['open', 4], ['count', 5], ['guess', 5], ['year', 5], ['words', 5], ['only1', 5], ['clock', 4], ['squares', 6], ['crew', 5], ['models', 6], ['only2', 5], ['bond', 5], ['you', 7], ['card', 7]];
   const COUNTS = new Set(['count', 'guess', 'year', 'words']);
 
   function board(x) {

@@ -19,6 +19,11 @@ function h(tag, props, ...kids) {
 /** A line icon, as a picture on the page or drawn into the artwork. */
 const icon = (n) => { const ns = document.querySelector('.i').namespaceURI, s = document.createElementNS(ns, 'svg'), p = document.createElementNS(ns, 'path'); s.setAttribute('class', `i i-${n}`); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true'); p.setAttribute('d', ICON[n]); s.append(p); return s; };
 const drawIcon = (ctx, n, x, y, size, colour) => { ctx.save(); ctx.translate(x, y - size / 2); ctx.scale(size / 24, size / 24); ctx.strokeStyle = colour; ctx.lineWidth = 1.9; ctx.lineCap = ctx.lineJoin = 'round'; ctx.stroke(new Path2D(ICON[n])); ctx.restore(); };
+/** The logo of a model's maker or of an agent, where there is one. They belong to their owners. */
+const MAKER = [[/opus|sonnet|haiku|fable|mythos|^claude app/i, 'claude'], [/^claude code/i, 'claudecode'], [/^codex$/i, 'codex'], [/^gpt|^o\d|chatgpt/i, 'openai'], [/^gemini cli/i, 'geminicli'], [/^gemini/i, 'gemini'], [/^grok/i, 'grok'], [/deepseek/i, 'deepseek'], [/qwen/i, 'qwen'], [/kimi/i, 'kimi'], [/^glm/i, 'zhipu'], [/minimax/i, 'minimax'], [/stral/i, 'mistral'], [/llama/i, 'meta'], [/cursor|composer/i, 'cursor'], [/copilot/i, 'githubcopilot'], [/opencode/i, 'opencode'], [/cline/i, 'cline'], [/^roo/i, 'roocode'], [/^kilo/i, 'kilocode'], [/goose/i, 'goose'], [/^pi$/i, 'pi']];
+const logoOf = (name) => MAKER.find(([re]) => re.test(name))?.[1];
+const logo = (name) => { const k = logoOf(name); if (!k) return null; const s = icon('spark'), p = s.firstChild; s.setAttribute('class', 'i logo'); s.replaceChildren(...LOGO[k].map((d) => { const e = p.cloneNode(); e.setAttribute('d', d); e.setAttribute('fill-rule', 'evenodd'); return e; })); return s; };
+const drawLogo = (ctx, name, x, y, size, colour) => { const k = logoOf(name); if (!k) return; ctx.save(); ctx.translate(x - size / 2, y - size / 2); ctx.scale(size / 24, size / 24); ctx.fillStyle = colour; for (const d of LOGO[k]) ctx.fill(new Path2D(d), 'evenodd'); ctx.restore(); };
 /** Changes what a button says, together with its icon. */
 const say = (button, n, text) => button.replaceChildren(icon(n), text);
 const DID = { 'Ran commands': 'terminal', 'Read files': 'file', 'Edited files': 'write', 'Searched the code': 'explore', 'Searched the web': 'globe', 'Called in helpers': 'people', 'Used skills': 'star', 'Kept the to-do list': 'list', 'Made plans': 'plan', 'Used a browser': 'globe', 'Used connected apps': 'plug', 'Published pages': 'ship', 'Asked you questions': 'chat' };
@@ -32,7 +37,7 @@ const b_ = (x) => h('b', null, String(x)), lead = (...x) => h('p', { class: 'lea
 /** A slider that looks the same everywhere and works with a finger, a mouse or the arrow keys. */
 const slider = (label, max, value, oninput, text) => { const r = h('input', { type: 'range', min: '0', max: String(max), value: String(value), 'aria-label': label, oninput: () => { oninput(+r.value); r.setAttribute('aria-valuetext', text(+r.value)); } }); r.setAttribute('aria-valuetext', text(value)); return r; };
 /** A row of choices. */
-const choices = (label, items, on, pick) => { const g = h('div', { class: 'choices', role: 'group', 'aria-label': label }, items.map((x, i) => h('button', { type: 'button', 'aria-pressed': String(i === on), onclick: (e) => { for (const o of g.children) o.setAttribute('aria-pressed', String(o === e.currentTarget)); pick(i); api.did(); } }, x))); return g; };
+const choices = (label, items, on, pick, hold) => { const g = h('div', { class: 'choices', role: 'group', 'aria-label': label }, items.map((x, i) => h('button', { type: 'button', 'aria-pressed': String(i === on), onclick: (e) => { for (const o of g.children) o.setAttribute('aria-pressed', String(o === e.currentTarget)); pick(i); if (!hold) api.did(); } }, x))); return g; };
 /** Presses the next choice in a row. */
 const another = (g) => { const all = [...g.children], x = all[(all.findIndex((o) => o.getAttribute('aria-pressed') === 'true') + 1) % all.length]; g.scrollLeft = x.offsetLeft - 70; x.click(); };
 
@@ -58,19 +63,42 @@ const SKY = (x) => (x >= 21 || x < 5 ? [C.navy, 1] : x < 8 ? [C.coral] : x < 17 
 const TALK = [[0, 'You said hello', C.heather], [50, 'You kept talking', C.cactus], [400, 'You had a lot to say', C.kraft], [1500, 'You really got going', C.clay], [6000, 'You never put it down', C.coral]], talked = (n) => TALK.findLast((x) => n >= x[0]);
 /** The colour a chapter ends on, and if that is a dark one. */
 const tone = (ch, q) => (ch.id === 'clock' ? [...SKY(q.hour), false].slice(0, 2) : ch.id === 'count' ? [talked(S.prompts)[2], false] : [ch.bg, !!ch.dark]);
-/** The artwork on a model's card. */
+/** The artwork on a model's card. Every family has its own pattern: a sonnet has 14 lines, a haiku has 5, 7 and 5. */
 const SKIN = [[C.clay, C.ivory], [C.navy, C.heather], [C.olive, C.ivory], [C.fig, C.coral], [C.plum, C.kraft]];
-const cover = (seed, c) => { const cv = h('canvas', { width: 480, height: 420, 'aria-hidden': 'true' }), x = cv.getContext('2d'), m = 46 + seed * 7; x.fillStyle = rgb(c[1]); for (let i = 0; i < m; i++) { const a = (i / m) * TAU, r = 120 + 190 * noise(i * 3 + seed * 11), w = 0.045 + noise(i + seed) * 0.03; x.beginPath(); x.moveTo(240 + Math.cos(a) * 26, 210 + Math.sin(a) * 26); x.lineTo(240 + Math.cos(a - w) * r, 210 + Math.sin(a - w) * r); x.lineTo(240 + Math.cos(a + w) * r, 210 + Math.sin(a + w) * r); x.fill(); } return cv; };
+const PATTERN = {
+  spark(x, n) { const m = 46 + n * 7; for (let i = 0; i < m; i++) { const a = (i / m) * TAU, l = 120 + 190 * noise(i * 3 + n * 11), w = 0.045 + noise(i + n) * 0.03; x.beginPath(); x.moveTo(240 + Math.cos(a) * 26, 210 + Math.sin(a) * 26); x.lineTo(240 + Math.cos(a - w) * l, 210 + Math.sin(a - w) * l); x.lineTo(240 + Math.cos(a + w) * l, 210 + Math.sin(a + w) * l); x.fill(); } },
+  sonnet(x) { for (let i = 0; i < 14; i++) bar(x, i > 11 ? 78 : 34, 38 + i * 23 + ((i / 4) | 0) * 15, 300 + noise(i + 3) * 108 - (i > 11 ? 44 : 0), 11); },
+  haiku(x) { [5, 7, 5].forEach((n, row) => { const w = 52; for (let i = 0; i < n; i++) bar(x, 240 - (n * (w + 8) - 8) / 2 + i * (w + 8), 62 + row * 104, w, 84, 12); }); },
+  fable(x, n) { x.beginPath(); x.arc(350, 98, 46, 0, TAU); x.arc(328, 84, 42, 0, TAU, true); x.fill('evenodd'); for (let i = 0; i < 34; i++) { x.beginPath(); x.arc(noise(i) * 480, noise(i + 40) * 210, 1.5 + noise(i + 9) * 3, 0, TAU); x.fill(); } for (let k = 0; k < 4; k++) { x.globalAlpha = 0.28 + k * 0.24; x.beginPath(); x.moveTo(0, 420); for (let i = 0; i <= 48; i++) x.lineTo(i * 10, 236 + k * 44 + Math.sin(i * 0.17 + k * 2.1 + n) * 30); x.lineTo(480, 420); x.fill(); } x.globalAlpha = 1; },
+  knot(x) { x.strokeStyle = x.fillStyle; x.lineWidth = 11; for (let i = 0; i < 12; i++) { x.save(); x.translate(240, 210); x.rotate((i / 12) * TAU); x.beginPath(); x.roundRect(14, -58, 172, 116, 58); x.stroke(); x.restore(); } },
+  stars(x) { for (let i = 0; i < 24; i++) { const a = 28 + (i % 6) * 85 + (((i / 6) | 0) % 2) * 42, b = 52 + ((i / 6) | 0) * 104, z = 18 + noise(i + 2) * 40; x.beginPath(); x.moveTo(a, b - z); x.quadraticCurveTo(a, b, a + z, b); x.quadraticCurveTo(a, b, a, b + z); x.quadraticCurveTo(a, b, a - z, b); x.quadraticCurveTo(a, b, a, b - z); x.fill(); } },
+  slash(x) { for (let i = -7; i < 15; i++) { const w = 8 + noise(i + 20) * 20, l = noise(i + 4) * 130; x.beginPath(); x.moveTo(i * 36 + 240, l - 20); x.lineTo(i * 36 + 240 + w, l - 20); x.lineTo(i * 36 + w, 400); x.lineTo(i * 36, 400); x.fill(); } },
+  waves(x) { x.strokeStyle = x.fillStyle; for (let k = 0; k < 11; k++) { x.lineWidth = 4 + k * 1.3; x.beginPath(); for (let i = 0; i <= 60; i++) x.lineTo(i * 8, 34 + k * 36 + Math.sin(i * 0.21 + k * 0.8) * (9 + k * 0.9)); x.stroke(); } },
+  tiles(x) { for (let r = 0; r < 7; r++) for (let c = -1; c < 9; c++) { const a = c * 62 + (r % 2) * 31, b = 12 + r * 58, up = noise(r * 9 + c) > 0.42; x.globalAlpha = 0.35 + noise(r + c * 7) * 0.65; x.beginPath(); x.moveTo(a + 31, b + (up ? 0 : 52)); x.lineTo(a + 60, b + (up ? 52 : 0)); x.lineTo(a + 2, b + (up ? 52 : 0)); x.fill(); } x.globalAlpha = 1; },
+  moons(x) { for (let r = 0; r < 4; r++) for (let c = 0; c < 5; c++) { const a = 56 + c * 92, b = 60 + r * 98, k = (r * 5 + c) / 19; x.beginPath(); x.arc(a, b, 34, -PI / 2, PI / 2); x.ellipse(a, b, Math.abs(1 - 2 * k) * 34, 34, 0, PI / 2, -PI / 2, k < 0.5); x.fill(); } },
+  bars(x) { for (let i = 0; i < 22; i++) { const l = 50 + 300 * Math.abs(Math.sin(i * 0.55)) * (0.5 + 0.5 * noise(i)); bar(x, 24 + i * 20, 212 - l / 2, 11, l); } },
+  pixels(x) { for (let r = 0; r < 8; r++) for (let c = 0; c < 9; c++) if (noise(r * 13 + c * 5) > 0.36) { x.globalAlpha = 1 - r * 0.09; x.fillRect(12 + c * 51, 14 + r * 49, 47, 45); } x.globalAlpha = 1; },
+  loops(x) { x.strokeStyle = x.fillStyle; x.lineWidth = 9; for (let r = 0; r < 4; r++) for (let c = 0; c < 7; c++) { x.beginPath(); x.ellipse(30 + c * 70, 58 + r * 100, 48, 40, 0, 0, TAU); x.stroke(); } },
+  cubes(x) { const s = 46; for (let r = -1; r < 7; r++) for (let c = -1; c < 7; c++) { const a = c * s * 1.74 + (r % 2 ? s * 0.87 : 0), b = r * s * 1.5 + 20; [[[0, 0], [0.87, 0.5], [0, 1], [-0.87, 0.5]], [[-0.87, 0.5], [0, 1], [0, 2], [-0.87, 1.5]]].forEach((f, i) => { x.globalAlpha = i ? 0.45 : 0.95; x.beginPath(); f.forEach(([u, v]) => x.lineTo(a + u * s * 0.97, b + v * s * 0.97)); x.fill(); }); } x.globalAlpha = 1; },
+  dots(x) { for (let r = 0; r < 9; r++) for (let c = 0; c < 10; c++) { x.beginPath(); x.arc(30 + c * 47, 28 + r * 46, 4 + 15 * noise(r * 7 + c), 0, TAU); x.fill(); } },
+};
+const bar = (x, a, b, w, t, r = t / 2) => { x.beginPath(); x.roundRect(a, b, w, t, Math.min(r, w / 2)); x.fill(); };
+const PATTERNS = [[/opus/i, 'spark'], [/sonnet/i, 'sonnet'], [/haiku/i, 'haiku'], [/fable|mythos/i, 'fable'], [/^gpt|^o\d/i, 'knot'], [/gemini/i, 'stars'], [/grok/i, 'slash'], [/deepseek/i, 'waves'], [/qwen/i, 'tiles'], [/kimi/i, 'moons'], [/glm|minimax/i, 'bars'], [/stral/i, 'pixels'], [/llama/i, 'loops'], [/composer|swe/i, 'cubes']];
+const cover = (n, c, name = '') => { const cv = h('canvas', { width: 480, height: 420, 'aria-hidden': 'true' }), x = cv.getContext('2d'); x.fillStyle = rgb(c[1]); PATTERN[name ? PATTERNS.find(([re]) => re.test(name))?.[1] || 'dots' : 'spark'](x, n); return cv; };
 /** The cards on a table, dealt one after another until the top model lies on top. */
 function dealt(x, b, k) {
   const n = S.models.length, w = b.h * 0.66, t = b.h * 0.92;
   for (let i = n - 1; i >= 0; i--) {
     const e = out(clamp(k * (n + 0.4) - (n - 1 - i))); if (e <= 0) continue; const [bg, fg] = SKIN[i], m = S.models[i].name; x.save(); x.translate(b.cx + (1 - e) * 820, b.cy - (1 - e) * 160); x.rotate((i ? (noise(i + 4) - 0.5) * 0.34 : -0.02) + (1 - e) * 0.5); x.globalAlpha = 1;
-    x.fillStyle = 'rgba(20,20,19,.16)'; x.beginPath(); x.roundRect(-w / 2 + 5, -t / 2 + 9, w, t, 18); x.fill(); x.fillStyle = rgb(bg); x.beginPath(); x.roundRect(-w / 2, -t / 2, w, t, 18); x.fill(); x.clip(); x.drawImage((S.models[i].cv ||= cover(i + 1, SKIN[i])), -w / 2, -t / 2, w, (w * 420) / 480);
-    const ink = i === 0 || i === 2 || i === 3 ? C.ink : C.ivory; x.fillStyle = rgb(ink); x.textAlign = 'left'; x.textBaseline = 'alphabetic'; x.font = '500 26px "Wrapped Sans"'; x.fillText(`Number ${i + 1}`, -w / 2 + 36, t / 2 - 98); let z = 62; do { x.font = `600 ${z}px "Wrapped Serif"`; z -= 2; } while (x.measureText(m).width > w - 72); x.fillText(m, -w / 2 + 36, t / 2 - 38); x.restore();
+    x.fillStyle = 'rgba(20,20,19,.16)'; x.beginPath(); x.roundRect(-w / 2 + 5, -t / 2 + 9, w, t, 18); x.fill(); x.fillStyle = rgb(bg); x.beginPath(); x.roundRect(-w / 2, -t / 2, w, t, 18); x.fill(); x.clip(); x.drawImage((S.models[i].cv ||= cover(i + 1, SKIN[i], S.models[i].name)), -w / 2, -t / 2, w, (w * 420) / 480);
+    const ink = i === 0 || i === 2 || i === 3 ? C.ink : C.ivory; x.fillStyle = rgb(ink); x.textAlign = 'left'; x.textBaseline = 'alphabetic'; x.font = '500 26px "Wrapped Sans"'; x.fillText(`Number ${i + 1}`, -w / 2 + 36, t / 2 - 98); drawLogo(x, m, w / 2 - 62, t / 2 - 112, 54, rgb(ink)); let z = 62; do { x.font = `600 ${z}px "Wrapped Serif"`; z -= 2; } while (x.measureText(m).width > w - 72); x.fillText(m, -w / 2 + 36, t / 2 - 38); x.restore();
   }
 }
 
+/** The picture that goes with a tip. */
+const TIP = { file: 'book', plan: 'stairs', star: 'bolt', people: 'blocks', camera: 'camera', eye: 'lens', chat: 'question', write: 'feather', clock: 'moon', calendar: 'calendar' };
+/** How much was said on each weekday, Monday first. */
+const WEEK = (() => { const names = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'], all = names.map((name) => ({ name, n: 0 })); S.daily.forEach((n, i) => (all[(dateOf(i).getDay() + 6) % 7].n += n)); all.sort((a, b) => b.n - a.n); return { names, best: all[0], least: all[6] }; })();
 /** Where a month sits in the year: its first day, how long it is, and the weekday it starts on (Monday first). */
 const monthOf = (key) => { const [y, m] = key.split('-').map(Number), first = new Date(y, m - 1, 1, 12), from = Math.round((first - FROM) / 864e5), len = new Date(y, m, 0).getDate(), skip = (first.getDay() + 6) % 7; return { from, len, skip, rows: Math.ceil((skip + len) / 7) }; };
 /** In a tall space the agents hang at a slant, so both corners are used. */
@@ -196,6 +224,25 @@ const CHAPTERS = [
     card: () => ({ lead: 'My hour is', big: hourName(S.clock.indexOf(Math.max(...S.clock))), tail: 'when I talk to my agents the most' }),
   },
   {
+    id: 'squares', icon: 'grid', title: 'Your year in squares', bg: C.ivory, mood: { root: 2, level: 2 }, when: () => DAYS >= 56 && S.active > 10, q: () => ({ p: 0, pick: -1 }), art: A.squares,
+    over(ctx, b, q, fg) {
+      const g = sheet(b), z = Math.max(10, 11.5 * b.k), s = g.cell * 0.72; let was = -1;
+      for (let i = 0; i < ROUND; i++) { const m = dateOf(i).getMonth(); if (m === was) continue; was = m; const wk = ((i + g.skip) / 7) | 0, r = (wk / g.per) | 0, c = wk % g.per; if (c < g.per - 1) label(ctx, MONTH[m].slice(0, 3), g.x0 + c * g.cell + g.cell * 0.08, g.y0 + r * g.band - z * 0.95, z, fg, 'left'); }
+      for (let r = 0; r < g.n; r++) ['M', '', 'W', '', 'F', '', 'S'].forEach((d, i) => d && label(ctx, d, g.x0 - g.left * 0.55, g.y0 + r * g.band + (i + 0.5) * g.cell, z, fg));
+      label(ctx, 'More', g.right, g.foot + s / 2, z, fg, 'right'); const end = g.right - ctx.measureText('More').width - 8 * b.k - s * 1.2 * 5; LEVELS.forEach((c, i) => { ctx.fillStyle = rgb(c); ctx.beginPath(); ctx.roundRect(end + i * s * 1.2, g.foot, s, s, s * 0.16); ctx.fill(); }); label(ctx, 'Less', end - 7 * b.k, g.foot + s / 2, z, fg, 'right');
+      if (q.pick >= 0) { const [x, y] = g.at(q.pick), w = g.cell * 0.98; ctx.strokeStyle = rgb(C.clay); ctx.lineWidth = Math.max(2.5, g.cell * 0.13); ctx.beginPath(); ctx.roundRect(x - w / 2, y - w / 2, w, w, w * 0.2); ctx.stroke(); }
+    },
+    body(api, q) {
+      const about = (i) => (S.daily[i] ? `${s_(S.daily[i], 'message')}${S.dayKind[i] ? `, mostly ${DOING[S.dayKind[i]]}` : ''}.` : 'An empty square. You had a day off.'), w = WEEK.best, l = WEEK.least, end = `${fmt(w.n)} messages, ${pct(w.n / S.prompts)} of the year. ${l.name}s got ${fmt(l.n)}. The darkest square is ${dayName(S.best.day)}.`;
+      q.lead = lead('Your strongest day is'); q.say = one([`${w.name}`, ...EVERY.map(dayName)], w.name); q.tail = room(tail(end), [end, ...EVERY.map(about)]);
+      q.show = (i) => { if (act()) return; q.pick = i; q.r.value = i; q.lead.textContent = `${WEEK.names[(dateOf(i).getDay() + 6) % 7]}`; q.say.textContent = dayName(i); q.tail.textContent = about(i); };
+      q.r = slider('Pick a day', DAYS - 1, 0, (i) => q.show(i), (i) => `${dayName(i)}, ${s_(S.daily[i], 'message')}`); return [q.lead, q.say, q.tail, h('div', { class: 'act' }, q.r)];
+    },
+    act: { icon: 'write', label: 'Colour it in', axis: 'any', len: 2600, ask: ['Every day, on one sheet', 'Colour it in', 'Drag across the squares to fill in your year.'], step: (api, q, k) => (q.p = k) },
+    drag(q, b, x, y) { q.show(sheet(b).find(x, y)); },
+    card: () => ({ lead: 'My year in squares', big: `${WEEK.best.name}s`, tail: `are when I talk to my agents the most`, q: { p: 1 } }),
+  },
+  {
     id: 'kinds', icon: 'build', title: 'What you worked on', bg: MINE.pale(0), mood: { root: 0, level: 2 }, when: () => Object.keys(S.kinds).length > 1,
     q() { const a = Object.entries(S.kinds).sort((x, y) => y[1] - x[1]).map(([k, v]) => ({ k, v, c: KIND_C[k] })); return { cols: share(a, STRIPS), on: 0 }; }, art: A.stacks,
     over: (ctx, b, q, fg) => q.cols.forEach((c, i) => { const w = b.w / q.cols.length; label(ctx, c.k === 'explore' ? 'find' : c.k, b.x + w * (i + 0.5), b.y + b.h - 10 * b.k, Math.min(15 * b.k, w * 0.27), fg); }),
@@ -217,11 +264,11 @@ const CHAPTERS = [
       return { on: 0, crew: share(a.map((x, i) => ({ name: x.name, v: Math.sqrt(x.prompts), x: place[i][0], y: place[i][1], r: place[i][2], c: [C.ink, C.fig, C.sky, C.olive, C.plum, C.navy, C.kraft][i] })), STRIPS) };
     },
     art: (i, b, t, q) => A.crew(i, b, t, crewAt(q, b)),
-    over: (ctx, b, q, fg) => crewAt(q, b).crew.forEach((g) => label(ctx, g.name, b.x + g.x * b.w, b.y + g.y * b.h + g.r * Math.min(b.w, b.h * 1.15) + 11 * b.k, Math.max(11, b.r * 0.065), fg)),
+    over: (ctx, b, q, fg) => crewAt(q, b).crew.forEach((g) => drawLogo(ctx, g.name, b.x + g.x * b.w, b.y + g.y * b.h, g.r * Math.min(b.w, b.h * 1.15) * 0.36, fg) || label(ctx, g.name, b.x + g.x * b.w, b.y + g.y * b.h + g.r * Math.min(b.w, b.h * 1.15) + 11 * b.k, Math.max(11, b.r * 0.065), fg)),
     body(api, q) {
       const about = (a) => `${s_(a.prompts, 'message')}, ${pct(a.prompts / S.prompts)} of them all, on ${s_(a.days, 'day')} between ${dayName(a.first)} and ${dayName(a.last)}.`; q.say = one(S.agents.map((a) => a.name), ''); q.tail = room(tail(''), S.agents.map(about));
       const set = (i) => { const a = S.agents[i]; q.on = i; q.say.textContent = a.name; q.tail.textContent = about(a); }; set(0);
-      return [lead(`You worked with ${COUNT[S.agents.length] || S.agents.length} agents`), q.say, q.tail, h('div', { class: 'act' }, q.pick = choices('Your agents', q.crew.map((x) => x.name), 0, set))];
+      return [lead(`You worked with ${COUNT[S.agents.length] || S.agents.length} agents`), q.say, q.tail, h('div', { class: 'act' }, q.pick = choices('Your agents', q.crew.map((x) => [logo(x.name), x.name]), 0, set))];
     },
     act: { icon: 'people', label: 'Meet another', run: (api, q) => another(q.pick) },
     card: () => ({ lead: 'My crew this year', big: S.agents[0].name, tail: `with ${list(S.agents.slice(1, 5).map((a) => a.name))}` }),
@@ -231,7 +278,7 @@ const CHAPTERS = [
     body(api, q) {
       const n = S.models.length, word = n === 1 ? 'Your model' : `Your top ${COUNT[n] || n}`; let at = n - 1;
       q.say = big(S.modelCount === 1 ? 'One model answered you' : `${S.modelCount > 8 ? S.modelCount : COUNT[S.modelCount][0].toUpperCase() + COUNT[S.modelCount].slice(1)} models answered you`); q.tail = room(tail(n === 1 ? 'Open the pack to meet it.' : `${word} ${n === 1 ? 'is' : 'are'} sealed inside.`), ['Your number 5. Tap the card to turn it over.', 'Your top model. It gave 100% of all the replies.']);
-      const cards = S.models.map((m, i) => { const c = h('button', { type: 'button', class: 'card' }, h('span', { class: 'face' }, cover(i + 1, SKIN[i]), h('span', { class: 'rank' }, `Number ${i + 1}`), h('strong', null, m.name)), h('span', { class: 'face rear' }, h('strong', null, m.name), ...[['Replies', fmt(m.replies)], ['Share of all replies', pct(m.share)], ['Days together', fmt(m.days)], ['First seen', dayName(m.first)], ['Busiest month', m.month ? MONTH[+m.month.slice(5) - 1] : '']].map(([k, v]) => h('span', { class: 'fact' }, h('span', null, k), h('b', null, v))))); c.style.setProperty('--c', rgb(SKIN[i][0])); c.style.setProperty('--n', String(m.name.length)); c.addEventListener('click', () => { c.classList.toggle('over'); Sound.count(0.4); }); return c; });
+      const cards = S.models.map((m, i) => { const c = h('button', { type: 'button', class: 'card' }, h('span', { class: 'face' }, cover(i + 1, SKIN[i], m.name), h('span', { class: 'rank' }, `Number ${i + 1}`, logo(m.name)), h('strong', null, m.name)), h('span', { class: 'face rear' }, h('strong', null, m.name), ...[['Replies', fmt(m.replies)], ['Share of all replies', pct(m.share)], ['Days together', fmt(m.days)], ['First seen', dayName(m.first)], ['Busiest month', m.month ? MONTH[+m.month.slice(5) - 1] : '']].map(([k, v]) => h('span', { class: 'fact' }, h('span', null, k), h('b', null, v))))); c.style.setProperty('--c', rgb(SKIN[i][0])); c.style.setProperty('--n', String(m.name.length)); c.addEventListener('click', () => { c.classList.toggle('over'); Sound.count(0.4); }); return c; });
       const deck = h('div', { class: 'deck' }, cards); const pack = h('button', { type: 'button', class: 'pack', 'aria-label': 'Tear the pack open' }, h('span', { class: 'strip', 'aria-hidden': 'true' }), h('span', { class: 'sheet' }, cover(9, [C.clay, C.rust]), h('strong', null, word), h('span', null, S.label)));
       const place = () => cards.forEach((c, i) => { const d = at - i; c.classList.remove('over'); c.classList.toggle('done', d < 0); c.inert = d !== 0; c.style.zIndex = String(i + 1); c.style.setProperty('--d', String(Math.max(0, d))); });
       const name = () => { api.head(q.say, S.models[at].name); q.tail.textContent = at ? `Your number ${at + 1}. Tap the card to turn it over.` : `Your top model. It gave ${pct(S.models[0].share)} of all the replies.`; };
@@ -284,15 +331,29 @@ const CHAPTERS = [
     card: () => ({ lead: 'I am', big: S.persona.name, tail: S.persona.line, q: { p: 1 } }),
   },
   {
-    id: 'note', icon: 'letter', title: 'A note from Claude', q: () => ({}), bg: C.ivory, mood: { root: 0, level: 0 }, when: () => S.note, art: A.lines, tiny: true,
-    body: (api, q) => [(q.open = () => { q.seal.classList.add('open'); q.seal.inert = true; q.note.classList.add('open'); api.did(); }) && h('h1', { class: 'mediumbig' }, 'A note from Claude'), h('div', { class: 'letter' }, q.note = h('div', { class: 'note' }, S.note.split(/\n\s*\n/).map((p) => h('p', null, p))), q.seal = h('button', { type: 'button', class: 'seal', 'aria-label': `${S.name ? `For ${S.name}` : 'For you'}, open the letter`, onclick: () => q.open() }, icon('letter'), h('span', null, S.name ? `For ${S.name}` : 'For you')))],
-    act: { icon: 'letter', label: 'Open it', run: (api, q) => q.open(), again: (api, q) => q.open() },
+    id: 'note', icon: 'letter', title: 'A note from Claude', bg: MINE.bold(0), mood: { root: 0, level: 0 }, when: () => S.note, q: () => ({ p: 0 }), art: A.envelope,
+    over(ctx, b, q, fg) { const e = post(b, q.p); ctx.globalAlpha *= 1 - clamp(q.p * 2); ctx.font = `600 ${e.w * 0.07}px "Wrapped Serif",Georgia,serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = rgb(C.ink); ctx.fillText(S.name ? `For ${S.name}` : 'For you', b.cx, e.y + e.h * 0.83); ctx.globalAlpha = 1; },
+    body(api, q) {
+      const stamp = h('canvas', { class: 'stamp', width: 300, height: 240, 'aria-hidden': 'true' }), x = stamp.getContext('2d'); x.fillStyle = rgb(MINE.deep); x.fillRect(126, 10, 164, 200); x.fillStyle = rgb(C.white); for (let i = 0; i <= 10; i++) for (const e of [10, 210]) { x.beginPath(); x.arc(126 + i * 16.4, e, 5.6, 0, TAU); x.fill(); } for (let i = 0; i <= 12; i++) for (const e of [126, 290]) { x.beginPath(); x.arc(e, 10 + i * 16.67, 5.6, 0, TAU); x.fill(); }
+      const sb = fill({ fit: true, art: (i, u) => A.spark(i, u, 0, { still: true }) }, { x: 142, y: 26, w: 132, h: 130, W: 300, H: 240 }, {}); paint(x, (i) => A.spark(i, sb, 0, { still: true }), 0); x.fillStyle = rgb(C.ivory); x.font = '600 26px "Wrapped Serif",Georgia,serif'; x.textAlign = 'center'; x.fillText(YEAR ? S.label : `${DAYS} days`, 208, 190);
+      x.strokeStyle = x.fillStyle = 'rgba(20,20,19,.6)'; x.lineWidth = 3; for (const r of [56, 42]) { x.beginPath(); x.arc(92, 130, r, 0, TAU); x.stroke(); } for (let k = 0; k < 4; k++) { x.beginPath(); for (let i = 0; i <= 20; i++) x.lineTo(146 + i * 6, 106 + k * 15 + Math.sin(i * 0.75) * 4); x.stroke(); } drawLogo(x, 'Claude app', 92, 130, 44, 'rgba(20,20,19,.7)');
+      q.sheet = h('div', { class: 'mail' }, h('div', { class: 'from' }, h('p', null, 'A note from Claude'), stamp), h('div', { class: 'note' }, S.note.replace(/"([^"\n]+)"/g, '“$1”').split(/\n\s*\n/).map((p) => h('p', null, p))), h('p', { class: 'sign' }, logo('Claude app'), 'Claude'));
+      return [lead('One more thing'), one('You have mail', 'You have mail'), tail('Claude looked at your numbers and wrote to you. Drag up to open the envelope.'), q.sheet];
+    },
+    /** The writing gets as big as the sheet allows. */
+    laid(q) { const e = q.sheet; let z = Math.min(34, W * 0.062); do e.style.setProperty('--z', (z -= 0.5) + 'px'); while (z > 15 && e.scrollHeight > e.clientHeight); },
+    act: { icon: 'letter', label: 'Open it', axis: 'y', len: 1300, step: (api, q, k) => (q.p = k), end: (api, q) => { q.sheet.classList.add('open'); q.sheet.parentNode.classList.add('read'); } },
     card: () => null,
   },
   {
-    id: 'next', icon: 'bulb', title: 'Three things to try', q: () => ({}), bg: MINE.pale(2), mood: { root: 0, level: 1 }, art: A.lines, tiny: true,
-    body: (api, q) => [h('h1', { class: 'mediumbig' }, S.next.length > 1 ? 'Pick one to try next' : 'Something to try next'), h('ol', { class: 'tips' }, q.tips = S.next.map(([t, d, i]) => h('li', null, h('button', { type: 'button', 'aria-pressed': 'false', onclick: (e) => { const b = e.currentTarget, on = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', String(on)); b.firstChild.replaceWith(icon(on ? 'check' : i || 'bulb')); if (on) api.did(); } }, icon(i || 'bulb'), h('strong', null, t), h('span', null, d)))))],
-    act: { icon: 'check', label: 'I’ll try this', run: (api, q) => q.tips[0].firstChild.click() },
+    id: 'next', icon: 'bulb', fit: true, touch: 'string', title: 'What to try next', bg: MINE.pale(2), mood: { root: 0, level: 1 }, q: () => ({ p: 1, on: 0, ink: C.ink, lines: engraving(TIP[S.next[0][2]] || 'sun'), seen: new Set([0]) }), art: A.engrave,
+    body(api, q) {
+      const n = S.next.length, titles = S.next.map((x) => x[0]); q.lead = lead(`Try this next, 1 of ${n}`); q.say = big([...titles].sort((x, y) => y.length - x.length)[0]); q.tail = room(tail(S.next[0][1]), S.next.map((x) => x[1]));
+      q.set = (i) => { q.seen.add(i); const [t, d, pic] = S.next[i]; api.morph(() => { q.on = i; q.lines = engraving(TIP[pic] || 'sun'); q.ends = null; }); api.bg(MINE.pale(2 + i), false, true); q.lead.textContent = `Try this next, ${i + 1} of ${n}`; api.head(q.say, t); q.tail.textContent = d; Sound.turn(); if (q.seen.size === n) api.did(); };
+      return [q.lead, q.say, q.tail, n > 1 && h('div', { class: 'act' }, q.pick = choices('Things to try', S.next.map(([t, , i]) => [icon(i || 'bulb'), t]), 0, q.set, true))];
+    },
+    begin: (api, q) => api.head(q.say, S.next[q.on][0]),
+    act: { icon: 'bulb', label: S.next.length > 1 ? 'Next tip' : 'I’ll try it', run: (api, q) => (q.pick ? another(q.pick) : api.did()) },
     card: () => null,
   },
   {
