@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { Script } from 'node:vm';
 import { modelName, readPrompt, toolName } from '../skills/agents-wrapped/scripts/text.mjs';
 import { joinAgents, mergeDays, slotCount } from '../skills/agents-wrapped/scripts/days.mjs';
-import { hasSqlite, makeHome } from './home.mjs';
+import { hasSqlite, makeHome, SECRETS } from './home.mjs';
 import { demoDays } from '../skills/agents-wrapped/scripts/demo.mjs';
 import { browsers } from '../skills/agents-wrapped/scripts/export.mjs';
 import { tell } from '../skills/agents-wrapped/scripts/story.mjs';
@@ -36,6 +36,16 @@ test('no prompt, name or path reaches any file it writes or anything it prints',
   for (const text of [look.stdout, look.stderr, r.stdout, r.stderr, ...files(out).map((f) => readFileSync(f, 'utf8'))]) assert.ok(!/zebra/i.test(text), 'something private got out');
   assert.equal(files(out).length, 3);
   if (process.platform !== 'win32') for (const f of files(out)) assert.equal(statSync(f).mode & 0o077, 0, 'only the owner should be able to read it');
+});
+
+test('pasted secrets never reach any file it writes or anything it prints', () => {
+  const r = run(home, '--again', '--year', '2025');
+  assert.equal(r.status, 0, r.stderr);
+  const shapes = [/sk-ant-/, /ghp_[A-Za-z0-9]/, /AKIA[A-Z0-9]{8}/, /password=/i, /PRIVATE KEY/, /postgres:\/\//, /@example\.com/, /DATABASE_URL/, /ZEBRA_TOKEN/];
+  for (const text of [r.stdout, r.stderr, ...files(out).map((f) => readFileSync(f, 'utf8'))]) {
+    for (const re of shapes) assert.ok(!re.test(text), `a secret shaped like ${re} got out`);
+    for (const x of SECRETS) assert.ok(!text.includes(x), 'a pasted secret got out');
+  }
 });
 
 test('the story adds up', () => {

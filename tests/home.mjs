@@ -9,7 +9,9 @@ import { deflateRawSync } from 'node:zlib';
 export const hasSqlite = (() => { try { execFileSync('sqlite3', ['--version'], { stdio: 'ignore' }); return true; } catch { return false; } })();
 const Y = 2025, at = (day, min = 0) => new Date(Y, 2, day, 10, min).toISOString(), ms = (day, min) => +new Date(at(day, min));
 const L = (a) => a.map((x) => JSON.stringify(x)).join('\n') + '\n';
-const SAY = 'please make sure the ZEBRA-login page is proeprly fixed /Users/ZEBRA/secret.ts https://ZEBRA.example';
+// Secrets people paste by accident. Each one has ZEBRA in it, and the shapes are checked on their own too.
+export const SECRETS = ['sk-ant-api03-ZEBRAkey0123456789abcdef', 'ghp_ZEBRA0123456789abcdefABCDEFghij', 'AKIAZEBRA12345678901', 'password=ZEBRAhunter2', '-----BEGIN OPENSSH PRIVATE KEY----- ZEBRAb3BlbnNzaC1rZXk', 'DATABASE_URL=postgres://admin:ZEBRApass@db.internal:5432/app', 'zebra.person@example.com'];
+const SAY = `please make sure the ZEBRA-login page is proeprly fixed /Users/ZEBRA/secret.ts https://ZEBRA.example here is my .env ${SECRETS.join(' ')}\n\`\`\`js\nconst ZEBRA_TOKEN = "${SECRETS[1]}";\n\`\`\``;
 
 export function makeHome() {
   const home = mkdtempSync(join(tmpdir(), 'wrapped-home-')), put = (p, t) => { const f = join(home, p); mkdirSync(dirname(f), { recursive: true }); writeFileSync(f, t); };
@@ -51,8 +53,8 @@ export function makeHome() {
   put('.continue/sessions/n1.json', JSON.stringify({ sessionId: 'n1', dateCreated: at(16), history: [{ message: { role: 'user', content: SAY } }, { message: { role: 'assistant', content: 'ZEBRA' } }] }));
   put('.aider.chat.history.md', `\n# aider chat started at ${Y}-03-17 10:00:00\n\n#### ${SAY}\nZEBRA\n#### /exit\n`);
   sql('.config/Cursor/User/globalStorage/state.vscdb', `create table cursorDiskKV(key text,value blob);insert into cursorDiskKV values('bubbleId:c:1','${JSON.stringify({ type: 1, createdAt: at(18), text: SAY, modelInfo: { modelName: 'claude-4.5-sonnet-thinking' } })}'),('bubbleId:c:2','${JSON.stringify({ type: 2, createdAt: at(18, 1), text: 'ZEBRA', tokenCount: { inputTokens: 1, outputTokens: 2 } })}'),('bubbleId:c:3','${JSON.stringify({ type: 2, createdAt: at(18, 2), text: '', toolFormerData: { name: 'search_replace', rawArgs: '{"file_path":"/ZEBRA/x.css"}' } })}');`);
-  sql('.local/share/opencode/opencode.db', `create table message(id text,session_id text,time_created integer,data text);create table part(id text,message_id text,session_id text,data text);insert into message values('d1','o2',${ms(19)},'{"role":"user","time":{"created":${ms(19)}}}'),('d2','o2',${ms(19, 1)},'{"role":"assistant","modelID":"claude-opus-5","time":{"created":${ms(19, 1)}},"tokens":{"input":1,"output":2}}');insert into part values('e1','d1','o2','{"type":"text","text":"${SAY}"}'),('e2','d2','o2','{"type":"tool","tool":"bash","state":{"input":{"command":"git commit -m ZEBRA"}}}');`);
-  sql('.local/share/goose/sessions/sessions.db', `create table messages(id integer,session_id text,role text,content_json text,created_timestamp integer);insert into messages values(1,'x','user','[{"type":"text","text":"${SAY}"}]',${ms(20) / 1000});`);
+  sql('.local/share/opencode/opencode.db', `create table message(id text,session_id text,time_created integer,data text);create table part(id text,message_id text,session_id text,data text);insert into message values('d1','o2',${ms(19)},'{"role":"user","time":{"created":${ms(19)}}}'),('d2','o2',${ms(19, 1)},'{"role":"assistant","modelID":"claude-opus-5","time":{"created":${ms(19, 1)}},"tokens":{"input":1,"output":2}}');insert into part values('e1','d1','o2','{"type":"text","text":${JSON.stringify(SAY)}}'),('e2','d2','o2','{"type":"tool","tool":"bash","state":{"input":{"command":"git commit -m ZEBRA"}}}');`);
+  sql('.local/share/goose/sessions/sessions.db', `create table messages(id integer,session_id text,role text,content_json text,created_timestamp integer);insert into messages values(1,'x','user','[{"type":"text","text":${JSON.stringify(SAY)}}]',${ms(20) / 1000});`);
 
   // Exports.
   const claude = JSON.stringify([{ uuid: 'k', name: 'ZEBRA', chat_messages: [{ uuid: '1', sender: 'human', created_at: at(21), text: SAY, files: [{}] }, { uuid: '2', sender: 'assistant', created_at: at(21, 1), content: [{ type: 'text', text: 'ZEBRA' }] }] }]);
