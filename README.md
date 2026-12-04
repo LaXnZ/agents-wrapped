@@ -197,8 +197,8 @@ If someone's device asks for less motion, the pouring and the springs are switch
 
 A star helps other people find it. Beyond that:
 
-- **Have an idea?** Post it in [Ideas](https://github.com/LaXnZ/agents-wrapped/discussions/categories/ideas), or give a thumbs up to one you want. The most wanted get built first.
-- **Show your year.** Post your card in [Show your year](https://github.com/LaXnZ/agents-wrapped/discussions/categories/show-and-tell).
+- **Have an idea?** Post it as [an idea](https://github.com/LaXnZ/agents-wrapped/issues/new?template=0-idea.yml), or give a thumbs up to one on [the roadmap](https://github.com/LaXnZ/agents-wrapped/issues?q=is%3Aissue+is%3Aopen+label%3Aroadmap+sort%3Areactions-%2B1-desc). The most wanted get built first.
+- **Show your year.** Post your card in [Show your year](https://github.com/LaXnZ/agents-wrapped/issues/new?template=4-show-my-year.yml).
 - **Agent missing, or a number looks wrong?** [Open an issue](https://github.com/LaXnZ/agents-wrapped/issues/new/choose). There's a form for each.
 - **Want to add an agent or a screen yourself?** See [CONTRIBUTING.md](CONTRIBUTING.md).
 

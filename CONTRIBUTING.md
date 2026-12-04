@@ -4,8 +4,8 @@ Thank you for wanting to help. There are four easy ways in:
 
 | You want to | Do this |
 |---|---|
-| Suggest a new screen or a new thing to make | Post in [Ideas](https://github.com/LaXnZ/agents-wrapped/discussions/categories/ideas), or give a thumbs up to one that's there. The most wanted get built first |
-| Show your year | Post your share card in [Show your year](https://github.com/LaXnZ/agents-wrapped/discussions/categories/show-and-tell) |
+| Suggest a new screen or a new thing to make | Post [an idea](https://github.com/LaXnZ/agents-wrapped/issues/new?template=0-idea.yml), or give a thumbs up to one on [the roadmap](https://github.com/LaXnZ/agents-wrapped/issues?q=is%3Aissue+is%3Aopen+label%3Aroadmap+sort%3Areactions-%2B1-desc). The most wanted get built first |
+| Show your year | Post your share card in [Show your year](https://github.com/LaXnZ/agents-wrapped/issues/new?template=4-show-my-year.yml) |
 | Get your agent read | Open [Add my agent](https://github.com/LaXnZ/agents-wrapped/issues/new?template=1-add-my-agent.yml), or write the reader yourself (below) |
 | Report a number that looks wrong | Open [A number looks wrong](https://github.com/LaXnZ/agents-wrapped/issues/new?template=2-numbers-look-wrong.yml) |
 

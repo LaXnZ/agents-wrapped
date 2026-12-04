@@ -1,0 +1,32 @@
+name: Suggest an idea
+description: A new screen, a new thing to make, anything you wish it did.
+title: "Idea: "
+labels: ["idea"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Look at [the roadmap](https://github.com/LaXnZ/agents-wrapped/issues?q=is%3Aissue+is%3Aopen+label%3Aroadmap+sort%3Areactions-%2B1-desc) first. If your idea is there, a thumbs up on it is the best vote.
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What kind of idea?
+      options:
+        - A new screen in the story
+        - A new thing to make (like Duet or the poster)
+        - Something about the website
+        - Something else
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: The idea
+      description: What would you see, and what would you do with your hands before Next appears?
+    validations:
+      required: true
+  - type: textarea
+    id: data
+    attributes:
+      label: Which numbers would it use? (optional)
+      description: It only ever uses counts, never your words, file names or projects.
