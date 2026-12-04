@@ -1,6 +1,7 @@
 // The story, one chapter at a time. A chapter without data is left out.
 //   bg      the colour of the page        art   how the strips are arranged
 //   q       what the chapter remembers    body  its words and controls
+//   liquid  the picture can be stirred
 //   begin   what happens once it opens    card  the words on its saved picture
 const S = STORY, fmt = (n) => Math.round(n).toLocaleString('en'), s_ = (n, one, many = one + 's') => `${fmt(n)} ${n === 1 ? one : many}`;
 const MONTH = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -27,7 +28,7 @@ const choices = (label, items, on, pick) => { const g = h('div', { class: 'choic
 const share = (arr, max) => { const t = arr.reduce((a, x) => a + x.v, 0) || 1; let left = max; return arr.map((x, i) => { const n = i === arr.length - 1 ? left : Math.max(6, Math.round((x.v / t) * max)); left -= n; return { ...x, n: Math.max(4, n) }; }); };
 const label = (ctx, text, x, y, size, colour, align = 'center', weight = 600) => { ctx.font = `${weight} ${size}px "Wrapped Sans",system-ui,sans-serif`; ctx.textAlign = align; ctx.textBaseline = 'middle'; ctx.fillStyle = colour; ctx.fillText(text, x, y); };
 
-const YEAR = /^\d{4}$/.test(S.label), PERIOD = YEAR ? S.label : S.label.toLowerCase();
+const YEAR = /^\d{4}$/.test(S.label), PERIOD = YEAR ? S.label : S.label.toLowerCase(), FILE = PERIOD.replace(/\s+/g, '-');
 const COUNTED = S.coverage.workFrom === null ? '' : S.coverage.partial ? `Counted on the ${S.coverage.workDays} days whose sessions are still on this computer.` : '';
 const perDay = Math.max(1, Math.round(S.prompts / Math.max(1, S.active)));
 
@@ -39,25 +40,39 @@ function likeBooks(n) {
 const COUNT = ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight'];
 const scramble = (w) => { const k = Math.max(1, Math.min(w.length - 3, (w.length / 2) | 0)); return w.slice(0, k) + w[k + 1] + w[k] + w.slice(k + 2); };
 
+// Colours are chosen for the person, from sets where every choice stays readable.
+const BOLD = [C.sky, C.olive, C.fig, C.clay, C.kraft], PALE = [C.cactus, C.coral, C.heather], DEEP = [C.plum, C.navy, C.pine], MINE = { bold: (i) => BOLD[(i + S.colours) % 5], pale: (i) => PALE[(i + S.colours) % 3], deep: DEEP[((S.colours / 3) | 0) % 3] };
+
+/** A chapter that only some people get, about what stands out most in their year. */
+const quirkChapter = (n) => {
+  const k = S.quirks[n]; if (!k) return null; const said = k.tail.replace('{day}', k.day >= 0 ? dayName(k.day) : '');
+  return {
+    id: `only${n + 1}`, title: n ? 'Also very you' : 'Very you', bg: MINE.bold(n + 4), liquid: true, mood: { root: n ? 5 : 2, level: 2 }, q: () => ({ p: 0, lines: engraving(k.picture), ink: n ? C.ink : C.ivory }), art: A.engrave,
+    body: () => [lead(k.lead), one(k.big.length, k.big), tail(said)], begin: (api, q) => api.run(1900, (x) => (q.p = x), 30),
+    card: () => ({ lead: k.lead.replace(/\bYou\b/, 'I').replace(/\byou\b/g, 'I').replace(/\byour\b/g, 'my').replace('I don\u2019t ask. You', 'I don\u2019t ask. I'), big: k.big, tail: 'in my year with agents', q: { p: 1 } }),
+  };
+};
+
 const CHAPTERS = [
   {
-    id: 'open', title: 'The beginning', bg: C.ivory, mood: { root: 0, level: 0 }, art: A.parcel,
+    id: 'open', liquid: true, title: 'The beginning', bg: C.ivory, mood: { root: 0, level: 0 }, art: A.parcel,
     body: (api) => [
+      lead('Agents Wrapped'),
       h('h1', { class: 'big' }, S.name ? `${S.name}, this was your ${PERIOD}` : YEAR ? `This was your ${PERIOD}` : `These were your ${PERIOD}`),
       tail(S.agents.length > 1 ? `You and ${s_(S.agents.length, 'agent')}. Every day you worked together is one strip of paper.` : 'Every day you and Claude worked together is one strip of paper.'),
       h('div', { class: 'act' }, h('button', { class: 'main', type: 'button', onclick: api.start }, 'Unwrap it'), small('There is music. Everything stays on this computer.')),
     ],
   },
   {
-    id: 'first', title: 'The first message', bg: C.sky, mood: { root: 0, level: 0 }, when: () => S.first, art: (i, b, t, q) => A.dawn(i, b, t, q.p), q: () => ({ p: 0 }),
-    body(api, q) { q.out = h('span', null, dayName(0)); q.time = h('span', null, '12:00 am'); return [lead('Let’s start where you started'), one(dayName(S.first.day).length + 1, h('span', { class: 'line' }, q.out), h('span', { class: 'line' }, q.time)), q.tail = tail(`${dateOf(S.first.day).toLocaleDateString('en', { weekday: 'long' })}. Your first message of ${YEAR ? S.label : 'these days'}.`)]; },
+    id: 'first', liquid: true, title: 'The first message', bg: MINE.bold(0), mood: { root: 0, level: 0 }, when: () => S.first, art: (i, b, t, q) => A.dawn(i, b, t, q.p), q: () => ({ p: 0 }),
+    body(api, q) { q.out = h('span', null, dayName(0)); q.time = h('span', null, '12:00 am'); return [lead('Let’s start where you started'), one(dayName(S.first.day).length + 1, h('span', { class: 'line' }, q.out), h('span', { class: 'line' }, q.time)), q.tail = tail(`${dateOf(S.first.day).toLocaleDateString('en', { weekday: 'long' })}. Your first message of ${YEAR ? S.label : 'these days'}. ${S.first.day < 1 ? 'Not even a day off.' : S.first.minute < 300 ? 'Yes, at that hour.' : S.first.minute < 540 ? 'Bright and early.' : S.first.minute >= 1260 ? 'The day was almost over.' : S.first.day > 30 ? 'Better late than never.' : 'And off you went.'}`)]; },
     begin: (api, q) => api.run(2600, (k) => { const m = Math.round((S.first.day * 1440 + S.first.minute) * k); q.p = k; q.out.textContent = dayName((m / 1440) | 0); q.time.textContent = clockTime(m % 1440); }, 2600),
     card: () => ({ lead: 'My first message', big: dayName(S.first.day), tail: `at ${clockTime(S.first.minute)}` }),
   },
   {
-    id: 'count', title: 'Messages sent', bg: C.heather, mood: { root: 0, level: 1 }, art: (i, b, t, q) => A.pile(i, b, t, q.p), q: () => ({ p: 0 }),
+    id: 'count', liquid: true, title: 'Messages sent', bg: C.heather, mood: { root: 0, level: 1 }, art: (i, b, t, q) => A.pile(i, b, t, q.p), q: () => ({ p: 0 }),
     body(api, q) { q.word = lead('You said hello'); q.n = one(fmt(S.prompts).length, '0'); return [q.word, q.n, tail(`messages on ${s_(S.active, 'day')}. That is about ${fmt(perDay)} on a day you showed up${S.images > 20 ? `, with ${fmt(S.images)} pictures along the way` : ''}.`)]; },
-    begin(api, q) { const steps = [[0, 'You said hello', C.heather], [50, 'You kept talking', C.cactus], [400, 'You had a lot to say', C.kraft], [1500, 'You really got going', C.clay], [6000, 'You never put it down', C.coral]]; api.run(3400, (k) => { const n = S.prompts * k * k, s = steps.findLast((x) => n >= x[0]); q.p = k; q.n.textContent = fmt(n); if (q.word.textContent !== s[1]) { q.word.textContent = s[1]; api.bg(s[2]); api.splash(0.8); } }, 40).then((d) => d && api.splash(1.4)); },
+    begin(api, q) { const steps = [[0, 'You said hello', C.heather], [50, 'You kept talking', C.cactus], [400, 'You had a lot to say', C.kraft], [1500, 'You really got going', C.clay], [6000, 'You never put it down', C.coral]]; api.run(3400, (k) => { const n = S.prompts * k * k, s = steps.findLast((x) => n >= x[0]); q.p = k; q.n.textContent = fmt(n); if (q.word.textContent !== s[1]) { q.word.textContent = s[1]; api.bg(s[2], false, true); } }, 40).then((d) => d && api.splash(1.4)); },
     card: () => ({ lead: 'This year I sent', big: fmt(S.prompts), tail: `messages on ${s_(S.active, 'day')}` }),
   },
   {
@@ -88,14 +103,15 @@ const CHAPTERS = [
     card: () => ({ lead: 'My year as a spark', big: `${s_(S.streak.days, 'day')} in a row`, tail: `was my longest run` }),
   },
   {
-    id: 'words', title: 'Words you wrote', bg: C.olive, mood: { root: -3, level: 1 }, when: () => S.words > 500,
+    id: 'words', liquid: true, title: 'Words you wrote', bg: MINE.bold(1), mood: { root: -3, level: 1 }, when: () => S.words > 500,
     q() { const n = 13, cs = [C.ivory, C.ink, C.clay, C.oat, C.pine, C.kraft, C.fig, C.cactus]; return { spines: Array.from({ length: n }, (_, i) => ({ w: 0.6 + noise(i * 7 + 2) * 1.2, h: 0.62 + noise(i * 5 + 1) * 0.36, c: cs[(i * 3) % 8] })) }; },
     art: A.books,
     body() { const k = likeBooks(S.words); return [lead('You wrote'), big(`${fmt(S.words)} words`), tail(k.c ? `That is as long as ${k.c === 1 ? '' : `${COUNT[k.c] || fmt(k.c)} copies of `}${k.t}. Your longest message alone had ${fmt(S.longest)}.` : `Your longest message had ${fmt(S.longest)} of them.`), S.work.words > S.words && small(`The answers came to ${fmt(S.work.words)} words. ${COUNTED}`)]; },
     card: () => { const k = likeBooks(S.words); return { lead: 'I wrote', big: `${fmt(S.words)} words`, tail: k.c ? `as long as ${k.c === 1 ? '' : `${COUNT[k.c] || fmt(k.c)} copies of `}${k.t}` : 'to my agents' }; },
   },
+  quirkChapter(0),
   {
-    id: 'typos', title: 'Words you scrambled', bg: C.fig, mood: { root: -3, level: 2 }, when: () => S.typos.total >= 15, q: () => ({ p: 0, on: 0, fixed: false }), art: (i, b, t, q) => A.knot(i, b, t, q.p),
+    id: 'typos', liquid: true, title: 'Words you scrambled', bg: MINE.bold(2), mood: { root: -3, level: 2 }, when: () => S.typos.total >= 15, q: () => ({ p: 0, on: 0, fixed: false }), art: (i, b, t, q) => A.knot(i, b, t, q.p),
     body(api, q) {
       const words = S.typos.top.map((x) => x[0]).filter((w) => w.length > 3).slice(0, 5);
       q.word = one(longest(words)); q.word.classList.add('word'); q.tail = tail('You type fast. Sometimes the letters arrive in the wrong order.');
@@ -134,7 +150,7 @@ const CHAPTERS = [
     card: () => ({ lead: 'My hour is', big: hourName(S.clock.indexOf(Math.max(...S.clock))), tail: 'when I talk to my agents the most' }),
   },
   {
-    id: 'kinds', title: 'What you worked on', bg: C.cactus, mood: { root: 0, level: 2 }, when: () => Object.keys(S.kinds).length > 1,
+    id: 'kinds', title: 'What you worked on', bg: MINE.pale(0), mood: { root: 0, level: 2 }, when: () => Object.keys(S.kinds).length > 1,
     q() { const a = Object.entries(S.kinds).sort((x, y) => y[1] - x[1]).map(([k, v]) => ({ k, v, c: KIND_C[k] })); return { cols: share(a, STRIPS), on: 0 }; }, art: A.stacks,
     over: (ctx, b, q, fg) => q.cols.forEach((c, i) => { const w = b.w / q.cols.length; label(ctx, c.k === 'explore' ? 'find' : c.k, b.x + w * (i + 0.5), b.y + b.h - 10 * b.k, Math.min(15 * b.k, w * 0.27), fg); }),
     body(api, q) {
@@ -146,6 +162,7 @@ const CHAPTERS = [
     drag(q, b, x) { const i = clamp(((x - b.x) / b.w) * q.cols.length, 0, q.cols.length - 1) | 0; if (i !== q.on) q.pick.children[i].click(); },
     card: () => { const [k, v] = Object.entries(S.kinds).sort((x, y) => y[1] - x[1])[0], t = Object.values(S.kinds).reduce((a, x) => a + x); return { lead: 'Mostly, I was', big: DOING[k], tail: `${pct(v / t)} of the time` }; },
   },
+  quirkChapter(1),
   {
     id: 'crew', title: 'Your crew', bg: C.oat, mood: { root: -5, level: 2 }, when: () => S.agents.length > 1,
     q() {
@@ -172,7 +189,7 @@ const CHAPTERS = [
       const deck = h('div', { class: 'deck' }, cards); const pack = h('button', { type: 'button', class: 'pack', 'aria-label': 'Tear the pack open' }, h('span', { class: 'strip', 'aria-hidden': 'true' }), h('span', { class: 'sheet' }, art(9, [C.clay, C.rust]), h('strong', null, word), h('span', null, S.label)));
       const place = () => cards.forEach((c, i) => { const d = at - i; c.classList.remove('over'); c.classList.toggle('done', d < 0); c.inert = d !== 0; c.style.zIndex = String(i + 1); c.style.setProperty('--d', String(Math.max(0, d))); });
       const name = () => { q.say.textContent = S.models[at].name; q.tail.textContent = at ? `Your number ${at + 1}. Tap the card to turn it over.` : `Your top model. It gave ${pct(S.models[0].share)} of all the replies.`; };
-      q.btn = h('button', { class: 'main', type: 'button', onclick: () => { if (!deck.classList.contains('out')) return open(); if (at === 0) { at = n - 1; } else at--; place(); name(); if (!at) { Sound.land(); api.splash(1.6); } else { Sound.count(0.7); api.splash(0.8); } q.btn.textContent = at ? 'Next card' : n > 1 ? 'See them again' : ''; } }, 'Tear it open');
+      q.btn = h('button', { class: 'main', type: 'button', onclick: () => { if (!deck.classList.contains('out')) return open(); if (at === 0) { at = n - 1; } else at--; place(); name(); if (!at) { Sound.land(); api.splash(1.6); } else { Sound.count(0.7); } q.btn.textContent = at ? 'Next card' : n > 1 ? 'See them again' : ''; } }, 'Tear it open');
       const open = () => { if (deck.classList.contains('out')) return; Sound.tear(); api.splash(1.8); pack.classList.add('torn'); deck.classList.add('out'); pack.inert = true; place(); name(); if (n === 1) q.btn.remove(); else q.btn.textContent = 'Next card'; };
       pack.addEventListener('click', open); cards.forEach((c) => (c.inert = true)); place(); cards.forEach((c) => (c.inert = true));
       return [h('div', { class: 'table' }, deck, pack), q.say, q.tail, COUNTED && small(COUNTED), h('div', { class: 'act' }, q.btn)];
@@ -180,16 +197,16 @@ const CHAPTERS = [
     card: () => ({ lead: 'My top model', big: S.models[0].name, tail: S.models.length > 1 ? `then ${list(S.models.slice(1, 4).map((m) => m.name))}` : 'all the way', q: { c: C.coral } }),
   },
   {
-    id: 'hands', title: 'What they did for you', bg: C.coral, mood: { root: 0, level: 2 }, when: () => S.tools.length > 1, q: () => ({ p: 0, rows: S.tools.slice(0, 5).map(([k, v]) => ({ k, n: v, v: v / S.tools[0][1] })) }), art: A.rows,
+    id: 'hands', title: 'What they did for you', bg: MINE.pale(1), mood: { root: 0, level: 2 }, when: () => S.tools.length > 1, q: () => ({ p: 0, rows: S.tools.slice(0, 5).map(([k, v]) => ({ k, n: v, v: v / S.tools[0][1] })) }), art: A.rows,
     over: (ctx, b, q, fg) => q.rows.forEach((r, i) => { const rh = b.h / q.rows.length, y = b.y + rh * (i + 0.38), z = Math.min(19 * b.k, rh * 0.28); label(ctx, r.k, b.x, y, z, fg, 'left'); label(ctx, fmt(r.n * q.p), b.x + b.w, y, z, fg, 'right'); }),
     body: () => { const w = S.work, x = [w.commits > 4 && `saved ${s_(w.commits, 'commit')}`, w.helpers > 4 && `called in ${s_(w.helpers, 'helper')}`, w.right > 2 && `told you that you were right ${s_(w.right, 'time')}`].filter(Boolean); return [lead('While you waited, they'), big(S.tools[0][0].toLowerCase()), tail(`${s_(S.tools[0][1], 'time')}. ${S.langs.length ? `Mostly in ${list(S.langs.slice(0, 3).map((l) => l[0]))}.` : ''}${x.length ? ` They also ${list(x)}.` : ''}`), COUNTED && small(COUNTED), h('ul', { class: 'hidden' }, S.tools.map(([k, v]) => h('li', null, `${k}: ${fmt(v)}`)))]; },
     begin: (api, q) => api.run(1500, (k) => (q.p = k)),
     card: () => ({ lead: 'While I waited, they', big: S.tools[0][0].toLowerCase(), tail: s_(S.tools[0][1], 'time'), q: { p: 1 } }),
   },
   {
-    id: 'peak', title: 'Your biggest day', bg: C.clay, mood: { root: 2, level: 3 }, when: () => S.best.day >= 0, q: () => ({ p: 0, hours: S.best.hours }), art: A.skyline,
+    id: 'peak', title: 'Your biggest day', bg: MINE.bold(3), mood: { root: 2, level: 3 }, when: () => S.best.day >= 0, q: () => ({ p: 0, hours: S.best.hours }), art: A.skyline,
     over: (ctx, b, q, fg) => [0, 6, 12, 18].forEach((x) => label(ctx, hourName(x), b.x + (b.w / 24) * x, b.y + b.h - 9 * b.k, 12 * b.k, fg, 'left')),
-    body: () => { const h2 = S.best.hours.indexOf(Math.max(...S.best.hours)), on = S.best.hours.filter(Boolean).length; return [lead('Your biggest day was'), one(dayName(S.best.day).length, dayName(S.best.day)), tail(`${s_(S.best.prompts, 'message')} across ${s_(on, 'different hour')}. The tallest tower is ${hourName(h2)}.`)]; },
+    body: () => { const h2 = S.best.hours.indexOf(Math.max(...S.best.hours)), on = S.best.hours.filter(Boolean).length; return [lead('Your biggest day was'), one(dayName(S.best.day).length, dayName(S.best.day)), tail(`${s_(S.best.prompts, 'message')} across ${s_(on, 'different hour')}${S.best.prompts >= perDay * 2 ? `, ${fmt(S.best.prompts / perDay)} times a normal day` : ''}. The tallest tower is ${hourName(h2)}.`)]; },
     begin: (api, q) => api.run(2200, (k) => (q.p = k), 40),
     card: () => ({ lead: 'My biggest day', big: dayName(S.best.day), tail: s_(S.best.prompts, 'message'), q: { p: 1 } }),
   },
@@ -206,8 +223,13 @@ const CHAPTERS = [
     card: () => { const m = [...S.months].sort((a, b) => b.prompts - a.prompts)[0]; return { lead: 'My busiest month', big: MONTH[+m.key.slice(5) - 1], tail: `${s_(m.prompts, 'message')} on ${s_(m.days, 'day')}` }; },
   },
   {
-    id: 'you', title: 'Who you are', bg: C.plum, dark: true, mood: { root: 5, level: 3 }, q: () => ({ p: 0, lines: engraving(S.persona.shape) }), art: A.engrave,
-    body: () => { const best = S.clock.indexOf(Math.max(...S.clock)), t = Object.values(S.kinds).reduce((a, x) => a + x, 0) || 1; return [lead('All of that makes you'), big(S.persona.name), tail(S.persona.line), small(`Because your hour is ${hourName(best)}, and ${pct((S.kinds[S.persona.kind] || 0) / t)} of your work was ${DOING[S.persona.kind]}.${S.questions / S.prompts > 0.2 ? ` You asked ${s_(S.questions, 'question')}.` : ''}`)]; },
+    id: 'bond', title: 'You and your agents', bg: C.oat, mood: { root: 2, level: 2 }, q: () => ({ p: 0, close: S.bond.close }), art: A.rings,
+    body: () => [lead('So what are you two, really?'), big(S.bond.name), tail(S.bond.line)], begin: (api, q) => api.run(2400, (k) => (q.p = k), 30).then((d) => d && Sound.land()),
+    card: () => ({ lead: 'My agents and I are', big: S.bond.name.toLowerCase(), tail: 'according to the numbers', q: { p: 1 } }),
+  },
+  {
+    id: 'you', liquid: true, title: 'Who you are', bg: MINE.deep, dark: true, mood: { root: 5, level: 3 }, q: () => ({ p: 0, lines: engraving(S.persona.picture, S.persona.sky) }), art: A.engrave,
+    body: () => { const best = S.clock.indexOf(Math.max(...S.clock)), t = Object.values(S.kinds).reduce((a, x) => a + x, 0) || 1; return [lead('All of that makes you'), big(S.persona.name), tail(`${S.persona.line}${S.persona.second ? ` You also have ${S.persona.second}.` : ''}`), small(`Because your hour is ${hourName(best)}, and ${pct((S.kinds[S.persona.kind] || 0) / t)} of your work was ${DOING[S.persona.kind]}.${S.questions / S.prompts > 0.2 ? ` You asked ${s_(S.questions, 'question')}.` : ''}`)]; },
     begin: (api, q) => api.run(2600, (k) => (q.p = k), 60).then((d) => { if (d) { Sound.land(); api.splash(1.6); } }),
     card: () => ({ lead: 'I am', big: S.persona.name, tail: S.persona.line, q: { p: 1 } }),
   },
@@ -217,18 +239,18 @@ const CHAPTERS = [
     card: () => null,
   },
   {
-    id: 'next', title: 'Three things to try', bg: C.sky, mood: { root: 0, level: 1 }, art: A.lines, tiny: true,
+    id: 'next', title: 'Three things to try', bg: MINE.pale(2), mood: { root: 0, level: 1 }, art: A.lines, tiny: true,
     body: () => [h('h1', { class: 'mediumbig' }, `${S.next.length === 3 ? 'Three things' : 'Something'} to try next`), h('ol', { class: 'tips' }, S.next.map(([t, d]) => h('li', null, h('h2', null, t), h('p', null, d))))],
     card: () => null,
   },
   {
     id: 'card', title: 'Your card', bg: C.oat, mood: { root: 0, level: 2 }, art: (i, b) => gone(b.cx, b.cy + b.r), solo: true, last: true,
     body(api, q) {
-      const looks = [['Ink', C.ink, C.ivory], ['Clay', C.clay, C.ink], ['Ivory', C.ivory, C.ink], ['Plum', C.plum, C.ivory]]; let on = 0;
+      const looks = [['Ink', C.ink, C.ivory], ['Deep', MINE.deep, C.ivory], ['Bright', MINE.bold(3), C.ink], ['Ivory', C.ivory, C.ink]]; let on = 0;
       const cv = h('canvas', { width: 1080, height: 1920, role: 'img', 'aria-label': `Your share card: ${S.persona.name}, ${s_(S.prompts, 'message')}, ${s_(S.active, 'day')}` });
       const draw = () => { api.finalCard(cv, looks[on]); return cv; }; q.draw = draw;
-      return [h('div', { class: 'table' }, h('div', { class: 'frame' }, cv)), h('h1', { class: 'mediumbig' }, 'Keep it, or share it'), tail('It has numbers only. No prompts, no project names, no file names.'), h('div', { class: 'act' }, choices('Colour', looks.map((l) => l[0]), 0, (i) => { on = i; draw(); }), h('button', { class: 'main', type: 'button', onclick: () => api.save(draw(), 'agents-wrapped') }, 'Save the card'))];
+      return [h('div', { class: 'table' }, h('div', { class: 'frame' }, cv)), h('h1', { class: 'mediumbig' }, 'Keep it, or share it'), tail('It has numbers only. No prompts, no project names, no file names.'), h('div', { class: 'act' }, choices('Colour', looks.map((l) => l[0]), 0, (i) => { on = i; draw(); }), h('button', { class: 'main', type: 'button', onclick: () => api.save(draw(), `agents-wrapped-${FILE}`) }, 'Save the card'))];
     },
     begin: (api, q) => q.draw(),
   },
-].filter((c) => !c.when || c.when());
+].filter((c) => c && (!c.when || c.when()));

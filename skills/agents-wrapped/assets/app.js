@@ -16,10 +16,11 @@ function size() {
   art.width = Math.round(VW * d); art.height = Math.round(VH * d); ctx.setTransform(d, 0, 0, d, 0, 0); Water.size(VW, VH, art.width, art.height, still);
   box = place(CHAPTERS[at]); const s = document.documentElement.style; s.setProperty('--fw', W * zoom + 'px'); s.setProperty('--fh', H * zoom + 'px');
   for (const [k, v] of [['ax', box.x], ['ay', box.y], ['aw', box.w], ['ah', box.h], ['ar', box.r]]) s.setProperty('--' + k, v + 'px');
+  Water.pool(FX + 2, FY + 34 * zoom, FX + W * zoom - 2, FY + (box.y + box.h + 8) * zoom);
 }
-/** Your year again, enormous, behind the frame. It gives a push each time a chapter turns. */
+/** Your year again, enormous, behind the frame. It only moves when a chapter turns. */
 function behind(bg, dark, t, ms) {
-  const far = dark ? C.ivory : C.ink, ground = mix(bg, far, dark ? 0.06 : 0.12), R = Math.hypot(VW, VH) / 2, tone = [mix(ground, far, dark ? 0.05 : 0.07), mix(ground, bg, 0.55)], spin = t * 0.012 + (turn - 1) * 0.16 + (still ? 0 : 0.16 * out((ms - changed) / 1600));
+  const far = dark ? C.ivory : C.ink, ground = mix(bg, far, dark ? 0.06 : 0.12), R = Math.hypot(VW, VH) / 2, tone = [mix(ground, far, dark ? 0.05 : 0.07), mix(ground, bg, 0.55)], spin = (turn - 1) * 0.16 + (still ? 0 : 0.16 * out((ms - changed) / 1600));
   ctx.fillStyle = rgb(ground); ctx.fillRect(0, 0, VW, VH);
   for (const j of [0, 1]) { ctx.fillStyle = rgb(tone[j]); ctx.beginPath(); for (let i = j; i < DAYS; i += 2) { const a = (i / DAYS) * TAU + spin, v = Math.min(1, Math.sqrt(STORY.daily[i] / BUSY)), r = R * (0.42 + 0.6 * v), g = (TAU / DAYS) * 0.82; ctx.moveTo(VW / 2, VH / 2); ctx.lineTo(VW / 2 + Math.cos(a - g) * r, VH / 2 + Math.sin(a - g) * r); ctx.lineTo(VW / 2 + Math.cos(a + g) * r, VH / 2 + Math.sin(a + g) * r); } ctx.fill(); }
 }
@@ -37,7 +38,7 @@ const strip = (i, t) => {
   const to = CHAPTERS[at].art(i, box, t, q); if (!before) return to;
   // Each strip leaves at its own moment and is carried by a current on the way.
   const a = before[i], k = clamp((t * 1000 - changed - noise(i) * 260 - Math.abs(a[0] - box.cx) * 0.35) / 1150); if (k >= 1) return to;
-  const e = 1 - (1 - k) ** 3.2, sway = Math.sin(k * PI) * Math.min(W, 460) * 0.16, fa = Math.sin(a[0] * 0.011 + t * 1.3) * 1.9 + Math.cos(a[1] * 0.009 - t) * 1.7, ox = Math.cos(fa) * sway, oy = Math.sin(fa) * sway, r = [0, 1, 2, 3, 4, 5].map((j) => lerp(a[j], to[j], e) + (j > 3 ? 0 : j % 2 ? oy : ox)); r.push(mix(a[6], to[6], e), lerp(a[7], to[7], e)); return r;
+  const e = 1 - (1 - k) ** 3.2, sway = Math.sin(k * PI) * Math.min(W, 460) * 0.09, fa = Math.sin(a[0] * 0.011 + t * 1.3) * 1.9 + Math.cos(a[1] * 0.009 - t) * 1.7, ox = Math.cos(fa) * sway, oy = Math.sin(fa) * sway, r = [0, 1, 2, 3, 4, 5].map((j) => lerp(a[j], to[j], e) + (j > 3 ? 0 : j % 2 ? oy : ox)); r.push(mix(a[6], to[6], e), lerp(a[7], to[7], e)); return r;
 };
 const fg = () => (document.body.classList.contains('dark') ? rgb(C.ivory) : rgb(C.ink));
 let then = 0, slow = 0;
@@ -51,16 +52,9 @@ function frame(now) {
   ctx.save(); frameClip(); ctx.clip(); ctx.translate(FX, FY); ctx.scale(zoom, zoom);
   paint(ctx, (i) => (still ? CHAPTERS[at].art(i, box, t, q) : strip(i, ms / 1000)));
   const o = CHAPTERS[at].over, a = still ? 1 : clamp((ms - changed - 900) / 400); if (o && a) { ctx.globalAlpha = a; o(ctx, box, q, fg()); } ctx.restore();
-  if (Water.on) Water.draw(art, dt, t);
-  if (melting) { const k = clamp((ms - changed - 120) / 1000); bendWords.setAttribute('scale', String(90 * (1 - k) ** 2.2)); if (k >= 1) { melting = false; stage.classList.remove('melt'); } }
+  if (Water.on) Water.draw(art, dt);
   requestAnimationFrame(frame);
 }
-/** Words arrive as if seen through moving water. */
-const NS = 'http://www.w3.org/2000/svg', svg = (n, a, ...k) => { const e = document.createElementNS(NS, n); for (const x in a) e.setAttribute(x, a[x]); e.append(...k); return e; };
-const bendWords = svg('feDisplacementMap', { in: 'SourceGraphic', scale: '0', xChannelSelector: 'R', yChannelSelector: 'G' }); let melting = false;
-document.body.append(svg('svg', { width: '0', height: '0', 'aria-hidden': 'true' }, svg('filter', { id: 'melt', x: '-10%', y: '-30%', width: '120%', height: '160%' }, svg('feTurbulence', { type: 'fractalNoise', baseFrequency: '0.011 0.024', numOctaves: '2', seed: '4' }), bendWords)));
-/** Page position of something on the page, for drops and floods. */
-const middle = (e) => { const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
 
 const api = {
   /** Runs fn(0 to 1) over some time. Stops when you leave the chapter. */
@@ -83,7 +77,7 @@ const api = {
   },
   finalCard(cv, [, bg, ink]) {
     const x = cv.getContext('2d'), M = 84, dark = ink === C.ivory; x.fillStyle = rgb(bg); x.fillRect(0, 0, 1080, 1920);
-    const b = { x: 0, y: 130, w: 1080, h: 900, cx: 540, cy: 612, r: 455, W: 1080, H: 1920 }; paint(x, (i) => A.spark(i, b, 0, { still: true, colour: bg === C.clay ? (i % 7 < 2 ? C.ivory : C.ink) : undefined }), 2);
+    const b = { x: 0, y: 130, w: 1080, h: 900, cx: 540, cy: 612, r: 455, W: 1080, H: 1920 }; paint(x, (i) => A.spark(i, b, 0, { still: true, colour: BOLD.includes(bg) ? (i % 7 < 2 ? C.ivory : C.ink) : undefined }), 2);
     const write = (t, px, py, sz, f = 'Serif', w = 600, o = 1, al = 'left') => { x.globalAlpha = o; x.font = `${w} ${sz}px "Wrapped ${f}",Georgia,serif`; x.textAlign = al; x.textBaseline = 'alphabetic'; x.fillStyle = rgb(ink); x.fillText(t, px, py); x.globalAlpha = 1; return x.measureText(t).width; };
     write(S.name ? `${S.name}’s ${PERIOD}` : `My ${PERIOD}`, M, 118, 46); write('Agents Wrapped', 1080 - M, 118, 34, 'Sans', 500, 0.8, 'right');
     let z = 132; do { x.font = `600 ${z}px "Wrapped Serif"`; z -= 4; } while (x.measureText(S.persona.name).width > 1080 - M * 2 && z > 60); write(S.persona.name, M, 1210, z + 4);
@@ -102,7 +96,7 @@ function saveChapter() {
   let z = 176, ls; do { z -= 6; ls = wrap(c.big, `600 ${z}px "Wrapped Serif",Georgia,serif`, 912); } while (z > 84 && (ls.length > 2 || ls.some((l) => x.measureText(l).width > 912))); y += z * 0.72; for (const l of ls) { x.fillText(l, M, y); y += z * 0.98; }
   y -= z * 0.4; for (const l of wrap(c.tail, '500 44px "Wrapped Sans",sans-serif', 912)) { x.fillText(l, M, y); y += 58; }
   x.globalAlpha = 0.75; x.font = '500 28px "Wrapped Sans",sans-serif'; x.fillText(S.name ? `${S.name}’s ${PERIOD}` : `My ${PERIOD}`, M, 1850); x.textAlign = 'right'; x.fillText('Agents Wrapped', 1080 - M, 1850);
-  api.save(cv, `agents-wrapped-${ch.id}`);
+  api.save(cv, `agents-wrapped-${FILE}-${ch.id}`);
 }
 
 let telling; const tell = (t) => { $('say').textContent = t; $('say').classList.add('on'); clearTimeout(telling); telling = setTimeout(() => $('say').classList.remove('on'), 2400); };
@@ -112,16 +106,16 @@ function show(n, first = false) {
   for (const j of tasks) j.done(false); tasks.clear(); at = n; changed = ms; const ch = CHAPTERS[at], id = ++turn; q = ch.q ? ch.q() : {}; box = place(ch); size(); api.bg(ch.bg, ch.dark); Sound.mood(ch.mood || {});
   const words = h('section', { class: `words is-${ch.id}${ch.tiny ? ' tiny' : ''}`, 'aria-label': ch.title }, ch.body(api, q)); [...words.children].forEach((e, i) => e.style.setProperty('--i', String(i))); stage.replaceChildren(words);
   $('back').disabled = at === 0; $('next').textContent = ch.last ? 'Play again' : 'Next'; setTimeout(() => words.classList.toggle('scrolls', words.scrollHeight > words.clientHeight + 3), still ? 0 : 1300); $('keep').hidden = !ch.card || !ch.card(q); [...$('track').children].forEach((e, i) => e.classList.toggle('on', i <= at));
-  stage.classList.toggle('grab', !!ch.drag); if (!first) { Sound.turn(); stage.focus({ preventScroll: true }); const [x, y] = hand || middle(stage); Water.drop(x, y, 1.5); if (!still) { melting = true; bendWords.setAttribute('scale', '90'); stage.classList.add('melt'); } } hand = null;
+  stage.classList.toggle('grab', !!ch.drag); if (!first) { Sound.turn(); stage.focus({ preventScroll: true }); } hand = null;
   if (ch.begin) setTimeout(() => id === turn && ch.begin(api, q), still ? 0 : 60);
 }
 /** The ink changes slowly through the colours of the story, and is never the colour of the page. */
 const INKS = [C.clay, C.heather, C.fig, C.kraft, C.sky, C.cactus, C.coral], inkNow = () => { const t = performance.now() / 2600, pool = INKS.filter((c) => Math.abs(c[0] - bgTo[0]) + Math.abs(c[1] - bgTo[1]) + Math.abs(c[2] - bgTo[2]) > 90); return mix(pool[Math.floor(t) % pool.length], pool[(Math.floor(t) + 1) % pool.length], t % 1); };
-/** Remembers where you pressed, so the colour and the ripple start there. */
+/** Remembers where you pressed, so the colour starts there. */
 addEventListener('pointerdown', (e) => { hand = [e.clientX, e.clientY]; }, true);
-addEventListener('click', (e) => { if (e.clientX || e.clientY) { hand = [e.clientX, e.clientY]; Water.drop(e.clientX, e.clientY, 0.7); } }, true);
-// The water stays calm while someone drags to read a day or an hour.
-let held = null, last = null; addEventListener('pointermove', (e) => { if (last) { const dx = e.clientX - last[0], dy = e.clientY - last[1], d = Math.hypot(dx, dy), calm = held?.art ? 0.12 : 1, f = Math.min(d, 46) / (d || 1) * 0.0125 * calm; if (d > 0.5) Water.push(e.clientX, e.clientY, dx * f, dy * f, calm === 1 && inkNow()); } last = [e.clientX, e.clientY]; }, { passive: true });
+addEventListener('click', (e) => { if (e.clientX || e.clientY) hand = [e.clientX, e.clientY]; }, true);
+// Only chapters that are pictures can be stirred. Charts stay still, so they can be read.
+let held = null, last = null; addEventListener('pointermove', (e) => { if (last) { const dx = e.clientX - last[0], dy = e.clientY - last[1], d = Math.hypot(dx, dy), f = Math.min(d, 40) / (d || 1) * 0.0055, [x, y] = spot(e), near = x > box.x - 30 && x < box.x + box.w + 30 && y > box.y - 10 && y < box.y + box.h + 10; if (d > 0.5 && near && CHAPTERS[at].liquid) Water.push(e.clientX, e.clientY, dx * f, dy * f, inkNow()); } last = [e.clientX, e.clientY]; }, { passive: true });
 addEventListener('pointerup', (e) => { if (e.pointerType !== 'mouse') last = null; });
 
 const go = (d) => { if (!started && d > 0) return api.start(); const n = at + d; if (n < 0) return; show(n >= CHAPTERS.length ? 0 : n); };

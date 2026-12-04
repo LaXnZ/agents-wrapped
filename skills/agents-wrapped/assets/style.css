@@ -5,10 +5,9 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 body{color:var(--fg);font:500 1rem/1.5 var(--sans);-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
 body.dark{--fg:var(--ivory)}
 #art,#water{position:fixed;inset:0;width:100%;height:100%}
-.wet #art{visibility:hidden}
+body:not(.wet) #water,.wet #art{visibility:hidden}
 #phone{position:fixed;left:0;top:0;transform-origin:0 0;container:phone/size;contain:layout paint;overflow:hidden}
 .framed #phone{border-radius:8px}
-.melt .words>:is(.big,.lead,.tail,.small,.mediumbig){filter:url(#melt)}
 #phone{color:var(--fg);transition:color .35s .12s}
 button,input{font:inherit;color:inherit}
 button{min-height:44px;padding:0 16px;white-space:nowrap;border:1.5px solid currentColor;border-radius:6px;background:none;cursor:pointer;touch-action:manipulation}
@@ -42,6 +41,7 @@ footer #next{min-width:112px;margin-left:auto;background:var(--fg);border-color:
 .lead{font-size:clamp(1.0625rem,2.3cqh,1.5rem);line-height:1.3}
 .big{font:600 clamp(2.25rem,min(12.5cqw,7.4cqh),6rem)/.98 var(--serif);letter-spacing:-.022em;text-wrap:balance;overflow-wrap:anywhere;font-feature-settings:"lnum","tnum"}
 .big.one{white-space:nowrap;overflow-wrap:normal;font-size:clamp(1.75rem,min(calc(168cqw/var(--n)),13.5cqh),9rem);line-height:1.08;letter-spacing:-.03em}
+.is-open .big{font-size:clamp(2.1rem,min(11.5cqw,6.1cqh),5.5rem)}
 .is-clock .big.one{font-size:clamp(1.75rem,min(calc(168cqw/var(--n)),11.5cqh),8rem)}
 .is-clock .act{gap:2px}
 .big .line{display:block}

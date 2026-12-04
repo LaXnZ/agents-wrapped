@@ -1,36 +1,12 @@
 // Turns the list of days into everything the page shows: totals, records, a personality and what to try next.
 import { dayKey, slotCount } from './days.mjs';
+import { person } from './person.mjs';
 
 const DAY = 864e5;
 const top = (o, n = 99) => Object.entries(o).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)).slice(0, n);
 const total = (o) => Object.values(o).reduce((a, b) => a + b, 0);
 const add = (to, from, f = (x) => x) => { for (const k in from || {}) to[k] = (to[k] || 0) + f(from[k]); };
 const or = (a, b) => (BigInt('0x' + (a || 0)) | BigInt('0x' + (b || 0))).toString(16);
-
-const TIME = [
-  ['Midnight', (h) => h >= 22 || h < 5], ['Early', (h) => h >= 5 && h < 10],
-  ['Daylight', (h) => h >= 10 && h < 17], ['Evening', (h) => h >= 17 && h < 22],
-];
-const ROLE = {
-  design: ['Director', 'eye', 'You see it in your head first, then you keep going until the screen matches.'],
-  fix: ['Detective', 'lens', 'Something is broken, and you would like to know why. So you find out.'],
-  build: ['Builder', 'blocks', 'You arrive with an idea and leave with a thing that works.'],
-  write: ['Storyteller', 'book', 'You use it to find the right words, then you make them yours.'],
-  explore: ['Explorer', 'peaks', 'You ask the next question before the first answer has cooled down.'],
-  ship: ['Captain', 'boat', 'You like things finished, live and out in the world.'],
-  plan: ['Strategist', 'rook', 'You think three moves ahead, then you start.'],
-};
-
-function personality(s) {
-  const hours = s.clock, all = total(hours) || 1;
-  // Each part of the day is compared with how long it lasts, so the longest one doesn't always win.
-  const span = [7, 5, 7, 5], share = TIME.map(([, f], i) => hours.reduce((n, v, h) => n + (f(h) ? v : 0), 0) / all / span[i]);
-  const when = TIME[share.indexOf(Math.max(...share))][0];
-  // "build" words are common in any request, so it needs a clear lead over the more telling kinds.
-  const score = Object.fromEntries(Object.entries(s.kinds).map(([k, v]) => [k, v * (k === 'build' ? 0.6 : 1)]));
-  const kind = top(score, 1)[0]?.[0] || 'build', [role, shape, line] = ROLE[kind];
-  return { name: `The ${when} ${role}`, when, role, shape, line, kind };
-}
 
 function advice(s, known) {
   const t = [], P = (n, d) => (d ? n / d : 0), rep = s.phrases.find(([k]) => ['make sure', 'properly', 'better'].includes(k));
@@ -95,7 +71,7 @@ export function tell(days, { from, to, name = '', label, note = '' }) {
   s.tools = top(tools, 6); s.langs = top(langs, 4); s.work = work;
   s.months = Object.entries(months).map(([k, m]) => ({ key: k, prompts: m.prompts, days: m.days, kind: top(m.kinds, 1)[0]?.[0] || null, model: top(m.models, 1)[0]?.[0] || null, agent: top(m.agents, 1)[0]?.[0] || null, best: m.best }));
   s.coverage = { workFrom, workDays, partial: workFrom !== null && s.active > 20 && workDays < s.active * 0.6 };
-  s.persona = personality(s);
+  Object.assign(s, person(s, from));
   s.next = advice(s, workDays > 5);
   return s;
 }

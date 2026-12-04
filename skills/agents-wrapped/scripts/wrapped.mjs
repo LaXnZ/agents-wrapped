@@ -145,7 +145,7 @@ if (s.prompts < 5) stop(`I only found ${s.prompts} messages for ${label}, which 
 
 const id = back ? `last-${back}-days` : o.demo ? `${year}-demo` : year;
 save(`stats-${id}.json`, JSON.stringify(s, null, 1));
-const file = save(`wrapped-${id}.html`, page(s));
+const file = save(`agents-wrapped-${id}.html`, page(s));
 for (const n of notes) say('Note: ' + n);
 console.log(file);
 if (!o['no-open']) {

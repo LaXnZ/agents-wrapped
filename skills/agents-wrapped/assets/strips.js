@@ -35,7 +35,7 @@ const A = {
     return ray(b.cx, b.cy, a, r0, r0 + len * (mine ? 1.06 : 1), w * 0.16, n ? w * (mine ? 1.9 : 0.86) : w * 0.24, mine ? (o.hot || C.white) : c, lit ? 1 : 0.14);
   },
   dawn(i, b, t, p) {
-    const R = Math.min(b.w * 0.6, b.h * 0.94), cy = b.y + b.h - 24 + R * 0.6 * (1 - out(p)), a = PI + ((i + 0.5) / STRIPS) * PI, l = 0.78 + 0.22 * Math.sin(i * 0.9 + t * 0.7) * Math.sin(i * 0.23 - t * 0.4);
+    const R = Math.min(b.w * 0.5, b.h * 0.94), cy = b.y + b.h - 24 + R * 0.6 * (1 - out(p)), a = PI + ((i + 0.5) / STRIPS) * PI, l = 0.78 + 0.22 * Math.sin(i * 0.9 + t * 0.7) * Math.sin(i * 0.23 - t * 0.4);
     return ray(b.cx, cy, a, R * 0.42, R * l, 1.5, R * 0.011, mix(C.white, C.kraft, noise(i) * 0.75));
   },
   /** Strips drop onto a heap as the count goes up. */
@@ -110,7 +110,12 @@ const A = {
   engrave(i, b, t, q) {
     const g = q.lines[i]; if (!g) return gone(b.cx, b.cy, C.ivory);
     const s = Math.min(b.w, b.h) / 100, x = b.cx + (g[0] - 50) * s, k = out(q.p * 1.8 - g[0] / 130), mid = (g[1] + g[2]) / 2, sway = Math.sin(t * 0.9 + g[0] * 0.1) * 0.5 * s;
-    return [x, b.cy + (lerp(mid, g[1], k) - 50) * s + sway, x, b.cy + (lerp(mid, g[2], k) - 50) * s + sway, g[3] * s, g[3] * s, C.ivory, k > 0 ? 1 : 0];
+    return [x, b.cy + (lerp(mid, g[1], k) - 50) * s + sway, x, b.cy + (lerp(mid, g[2], k) - 50) * s + sway, g[3] * s, g[3] * s, q.ink || C.ivory, k > 0 ? 1 : 0];
+  },
+  /** Two rings that sit close together or far apart. */
+  rings(i, b, t, q) {
+    const side = i % 2, j = (i / 2) | 0, r = b.r * 0.58, far = r * (1.9 * (1 - q.close) + 0.28) * out(q.p * 1.3), x = b.cx + (side ? 1 : -1) * (far / 2), a = (j / 183) * TAU + (side ? -1 : 1) * t * 0.05, wave = 0.86 + 0.14 * noise(j * 7 + side);
+    return ray(x, b.cy, a, r * 0.64, r * wave, 1.4, r * 0.026, side ? C.clay : C.ink, 0.94);
   },
   lines(i, b, t) {
     const R = Math.min(b.w, b.h) / 2, k = i % 12, g = (i / 12) | 0;
@@ -118,21 +123,37 @@ const A = {
   },
 };
 
-// Simple pictures for the seven personalities, on a 100 by 100 sheet. Cut with upright lines.
+// Simple pictures on a 100 by 100 sheet, cut with upright lines. The first seven are the personalities.
 const PICTURES = {
   eye: (p) => { p.moveTo(4, 50); p.quadraticCurveTo(50, 4, 96, 50); p.quadraticCurveTo(50, 96, 4, 50); p.moveTo(71, 50); p.arc(50, 50, 21, 0, TAU); p.moveTo(60, 50); p.arc(50, 50, 10, 0, TAU); },
   lens: (p) => { p.arc(42, 42, 34, 0, TAU); p.moveTo(66, 42); p.arc(42, 42, 24, 0, TAU); p.moveTo(64, 72); p.lineTo(72, 64); p.lineTo(96, 88); p.lineTo(88, 96); p.closePath(); },
   blocks: (p) => { p.rect(6, 62, 27, 32); p.rect(36.5, 62, 27, 32); p.rect(67, 62, 27, 32); p.rect(21, 33, 27, 26); p.rect(52, 33, 27, 26); p.moveTo(36, 30); p.lineTo(50, 5); p.lineTo(64, 30); p.closePath(); },
   book: (p) => { p.moveTo(48, 24); p.quadraticCurveTo(26, 10, 4, 20); p.lineTo(4, 80); p.quadraticCurveTo(26, 70, 48, 84); p.closePath(); p.moveTo(52, 24); p.quadraticCurveTo(74, 10, 96, 20); p.lineTo(96, 80); p.quadraticCurveTo(74, 70, 52, 84); p.closePath(); },
-  peaks: (p) => { p.moveTo(2, 90); p.lineTo(36, 22); p.lineTo(52, 54); p.lineTo(62, 38); p.lineTo(98, 90); p.closePath(); p.moveTo(90, 20); p.arc(80, 20, 10, 0, TAU); },
+  peaks: (p) => { p.moveTo(2, 90); p.lineTo(36, 22); p.lineTo(52, 54); p.lineTo(62, 38); p.lineTo(98, 90); p.closePath(); },
   boat: (p) => { p.moveTo(8, 70); p.lineTo(92, 70); p.lineTo(78, 92); p.lineTo(22, 92); p.closePath(); p.moveTo(46, 6); p.lineTo(46, 64); p.lineTo(10, 64); p.closePath(); p.moveTo(52, 18); p.lineTo(88, 64); p.lineTo(52, 64); p.closePath(); },
   rook: (p) => { p.moveTo(22, 8); p.lineTo(36, 8); p.lineTo(36, 18); p.lineTo(43, 18); p.lineTo(43, 8); p.lineTo(57, 8); p.lineTo(57, 18); p.lineTo(64, 18); p.lineTo(64, 8); p.lineTo(78, 8); p.lineTo(78, 32); p.lineTo(68, 40); p.lineTo(72, 74); p.lineTo(82, 82); p.lineTo(82, 94); p.lineTo(18, 94); p.lineTo(18, 82); p.lineTo(28, 74); p.lineTo(32, 40); p.lineTo(22, 32); p.closePath(); },
+  moon: (p) => { p.arc(46, 50, 42, 0.349, -1.525); p.arc(64, 38, 34, -2.063, 0.887, true); p.closePath(); },
+  sun: (p) => { p.arc(50, 50, 26, 0, TAU); for (let i = 0; i < 12; i++) { const a = (i / 12) * TAU, r = (x, o) => [50 + Math.cos(a) * x - Math.sin(a) * o, 50 + Math.sin(a) * x + Math.cos(a) * o]; p.moveTo(...r(32, -3.4)); p.lineTo(...r(48, -2.6)); p.lineTo(...r(48, 2.6)); p.lineTo(...r(32, 3.4)); p.closePath(); } },
+  sunrise: (p) => { p.arc(50, 70, 28, PI, TAU); p.closePath(); p.rect(4, 76, 92, 6); p.rect(18, 87, 64, 6); for (let i = 1; i < 8; i++) { const a = PI + (i / 8) * PI, r = (x, o) => [50 + Math.cos(a) * x - Math.sin(a) * o, 70 + Math.sin(a) * x + Math.cos(a) * o]; p.moveTo(...r(34, -3)); p.lineTo(...r(50, -2.4)); p.lineTo(...r(50, 2.4)); p.lineTo(...r(34, 3)); p.closePath(); } },
+  sunset: (p) => { p.arc(50, 64, 38, PI * 1.02, -PI * 0.02); p.closePath(); p.rect(6, 69, 88, 5); p.rect(18, 79, 64, 5); p.rect(32, 89, 36, 5); },
+  camera: (p) => { p.moveTo(6, 30); p.lineTo(28, 30); p.lineTo(36, 18); p.lineTo(64, 18); p.lineTo(72, 30); p.lineTo(94, 30); p.lineTo(94, 84); p.lineTo(6, 84); p.closePath(); p.moveTo(72, 56); p.arc(50, 56, 22, 0, TAU); p.moveTo(63, 56); p.arc(50, 56, 13, 0, TAU); },
+  question: (p) => { p.moveTo(20, 32); p.bezierCurveTo(20, -2, 82, -4, 82, 32); p.bezierCurveTo(82, 54, 58, 52, 58, 70); p.lineTo(42, 70); p.bezierCurveTo(42, 44, 64, 46, 64, 32); p.bezierCurveTo(64, 14, 38, 14, 38, 32); p.closePath(); p.moveTo(60, 86); p.arc(50, 86, 10, 0, TAU); },
+  bolt: (p) => { p.moveTo(60, 2); p.lineTo(18, 58); p.lineTo(46, 58); p.lineTo(36, 98); p.lineTo(82, 38); p.lineTo(53, 38); p.closePath(); },
+  feather: (p) => { p.moveTo(92, 6); p.bezierCurveTo(40, 6, 14, 40, 24, 74); p.lineTo(8, 94); p.lineTo(14, 98); p.lineTo(31, 80); p.bezierCurveTo(70, 84, 96, 50, 92, 6); p.closePath(); p.moveTo(74, 28); p.lineTo(34, 68); p.lineTo(38, 70); p.lineTo(77, 31); p.closePath(); },
+  heart: (p) => { p.moveTo(50, 92); p.bezierCurveTo(-10, 52, 4, 10, 30, 10); p.bezierCurveTo(42, 10, 48, 18, 50, 26); p.bezierCurveTo(52, 18, 58, 10, 70, 10); p.bezierCurveTo(96, 10, 110, 52, 50, 92); p.closePath(); },
+  calendar: (p) => { p.rect(8, 16, 84, 18); p.rect(22, 6, 8, 8); p.rect(70, 6, 8, 8); for (let y = 0; y < 3; y++) for (let x = 0; x < 5; x++) p.rect(8 + x * 17.2, 40 + y * 18, 14, 14); },
+  bridge: (p) => { p.rect(2, 60, 96, 8); p.rect(20, 14, 7, 82); p.rect(73, 14, 7, 82); p.moveTo(27, 18); p.quadraticCurveTo(50, 78, 73, 18); p.lineTo(73, 26); p.quadraticCurveTo(50, 84, 27, 26); p.closePath(); p.moveTo(20, 18); p.lineTo(2, 56); p.lineTo(2, 60); p.lineTo(8, 60); p.lineTo(20, 28); p.closePath(); p.moveTo(80, 18); p.lineTo(98, 56); p.lineTo(98, 60); p.lineTo(92, 60); p.lineTo(80, 28); p.closePath(); },
+  stairs: (p) => { for (let i = 0; i < 6; i++) p.rect(4 + i * 15.6, 80 - i * 14.5, 14, 16 + i * 14.5); },
+  hammer: (p) => { p.rect(10, 12, 62, 24); p.moveTo(72, 12); p.quadraticCurveTo(92, 14, 94, 36); p.lineTo(72, 30); p.closePath(); p.rect(34, 39, 14, 57); },
 };
-function engraving(name) {
-  const ctx = document.createElement('canvas').getContext('2d'), p = new Path2D(), segs = []; PICTURES[name](p);
+/** Cuts a picture into upright lines. A second, small one can hang in the sky above it. */
+function engraving(name, sky) {
+  const ctx = document.createElement('canvas').getContext('2d'), p = new Path2D(), segs = [], put = (n, s, x, y) => { const one = new Path2D(); PICTURES[n](one); p.addPath(one, new DOMMatrix([s, 0, 0, s, x, y])); };
+  sky ? (put(name, 0.8, 0, 20), put(sky, 0.26, 73, 0)) : put(name, 1, 0, 0);
   for (let x = 1.5; x < 99; x += 1.25) { let a = null; for (let y = 0; y <= 100; y += 0.5) { const on = ctx.isPointInPath(p, x, y, 'evenodd'); if (on && a === null) a = y; if (!on && a !== null) { if (y - a > 1) segs.push([x, a, y, 0.82]); a = null; } } }
   return segs.slice(0, STRIPS);
 }
+
 
 /** Draws strips with a soft shadow and rounded ends. */
 function paint(ctx, get, scale = 1) {

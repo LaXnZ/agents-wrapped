@@ -10,6 +10,8 @@ import { Script } from 'node:vm';
 import { modelName, readPrompt, toolName } from '../skills/agents-wrapped/scripts/text.mjs';
 import { joinAgents, mergeDays, slotCount } from '../skills/agents-wrapped/scripts/days.mjs';
 import { hasSqlite, makeHome } from './home.mjs';
+import { demoDays } from '../skills/agents-wrapped/scripts/demo.mjs';
+import { tell } from '../skills/agents-wrapped/scripts/story.mjs';
 
 const SKILL = fileURLToPath(new URL('../skills/agents-wrapped/', import.meta.url)), CLI = join(SKILL, 'scripts/wrapped.mjs');
 const env = (home) => ({ PATH: process.env.PATH, HOME: home, USERPROFILE: home });
@@ -45,16 +47,16 @@ test('the story adds up', () => {
 });
 
 test('the page is closed to the network and only runs its own script', () => {
-  const html = readFileSync(join(out, 'wrapped-2025.html'), 'utf8'), csp = /Content-Security-Policy" content="([^"]+)/.exec(html)[1];
+  const html = readFileSync(join(out, 'agents-wrapped-2025.html'), 'utf8'), csp = /Content-Security-Policy" content="([^"]+)/.exec(html)[1];
   assert.match(csp, /default-src 'none'/); assert.match(csp, /connect-src 'none'/); assert.ok(!csp.includes('unsafe'));
   const hash = (tag) => `'sha256-${createHash('sha256').update(new RegExp(`<${tag}>([\\s\\S]*?)</${tag}>`).exec(html)[1]).digest('base64')}'`;
   assert.ok(csp.includes(hash('script'))); assert.ok(csp.includes(hash('style')));
-  assert.ok(!/(src|href)="https?:/.test(html)); new Script(/<script>([\s\S]*)<\/script>/.exec(html)[1]); // throws if the code is broken
+  assert.ok(!/(src|href)="https?:/.test(html)); assert.match(html, /rel="icon" type="image\/png" sizes="64x64" href="data:image\/png;base64,iVBOR/); new Script(/<script>([\s\S]*)<\/script>/.exec(html)[1]); // throws if the code is broken
 });
 
 test('a name or note can not break out of the page', () => {
   const bad = '</script><img src=x onerror=alert(1)>', r = run(home, '--again', '--year', '2025', '--name', bad);
-  assert.equal(r.status, 0, r.stderr); assert.ok(!readFileSync(join(out, 'wrapped-2025.html'), 'utf8').includes('<img'));
+  assert.equal(r.status, 0, r.stderr); assert.ok(!readFileSync(join(out, 'agents-wrapped-2025.html'), 'utf8').includes('<img'));
 });
 
 test('the code has no way to reach the network and writes in one place', () => {
@@ -65,7 +67,7 @@ test('the code has no way to reach the network and writes in one place', () => {
     assert.ok(!/\bfetch\(|XMLHttpRequest|WebSocket|\beval\(|new Function/.test(t), f);
     if (f !== 'wrapped.mjs') assert.ok(!/writeFile|appendFile|createWriteStream|unlink|rmSync|rename|mkdir|utimes|chmod/.test(t), `${f} should not write`);
   }
-  for (const f of ['app.js', 'chapters.js', 'strips.js', 'sound.js', 'water.js']) assert.ok(!/\bfetch\(|XMLHttpRequest|WebSocket|innerHTML|sendBeacon|https?:\/\//.test(readFileSync(join(SKILL, 'assets', f), 'utf8').replace('http://www.w3.org/2000/svg', '')), f);
+  for (const f of ['app.js', 'chapters.js', 'strips.js', 'sound.js', 'water.js']) assert.ok(!/\bfetch\(|XMLHttpRequest|WebSocket|innerHTML|sendBeacon|https?:\/\//.test(readFileSync(join(SKILL, 'assets', f), 'utf8')), f);
 });
 
 test('it will not save inside an agent folder, even through a link', () => {
@@ -105,6 +107,21 @@ test('reading a prompt', () => {
   const p = readPrompt('Please fix everyhting [Image #2] [Pasted text #1 +20 lines] https://x.com/please ```please please``` <system-reminder>please</system-reminder>');
   assert.equal(p.words, 3); assert.equal(p.images, 1); assert.deepEqual(p.phrases, { please: 1 }); assert.deepEqual(p.typos, { everything: 1 }); assert.equal(p.kind, 'fix');
   assert.deepEqual(readPrompt('from form there three').typos, {});
+});
+
+test('different people get different stories, and the same person always gets the same one', () => {
+  let seed = 3; const r = () => ((seed = (seed * 16807) % 2147483647) / 2147483647), from = new Date(2026, 0, 1), to = new Date(2026, 11, 31);
+  const someone = () => {
+    const shift = Math.floor(r() * 24), words = 0.2 + r() * 4, pics = r() ** 3 * 8, ask = r() * 3, kind = ['design', 'fix', 'build', 'write', 'explore', 'ship', 'plan'][Math.floor(r() * 7)], weekend = r() * 1.8, gap = r() < 0.4 ? [100 + Math.floor(r() * 80), 15 + Math.floor(r() * 80)] : [0, 0], busy = 0.2 + r() ** 2 * 3.5, polite = r() * 2.2, crowd = r() < 0.2 ? 4 : 1, rise = r() * 2, days = {};
+    Object.entries(demoDays(2026)).forEach(([k, d], i) => { const day = new Date(k + 'T12:00').getDay(), f = Math.max(0, busy * ([0, 6].includes(day) ? weekend : 1) * (1 + (rise * i) / 130)), n = Math.round(d.p.n * f); if (!n || (i >= gap[0] && i < gap[0] + gap[1])) return; const many = (o, m) => Object.fromEntries(Object.entries(o).map(([a, b]) => [a, Math.round(b * f * m)])); days[k] = { ...d, agents: Object.fromEntries(['Claude Code', 'Codex', 'Cursor', 'Cline'].slice(0, crowd).map((a) => [a, n / crowd])), p: { ...d.p, n, words: Math.round(d.p.words * f * words), images: Math.round(d.p.images * f * pics), questions: Math.min(n, Math.round(d.p.questions * f * ask)), hours: d.p.hours.map((_, h) => d.p.hours[(h + shift) % 24]), phrases: many(d.p.phrases, polite), kinds: { ...many(d.p.kinds, 1), [kind]: n } } }; });
+    return days;
+  };
+  const people = Array.from({ length: 300 }, someone), stories = people.map((d) => tell(d, { from, to, label: '2026' })), count = (f) => { const m = {}; for (const s of stories) m[f(s)] = (m[f(s)] || 0) + 1; return m; };
+  const who = count((s) => s.persona.name), pair = count((s) => s.bond.name), only = count((s) => s.quirks.map((q) => q.id)), whole = count((s) => [s.persona.name, s.persona.second, s.bond.name, s.quirks.map((q) => q.id), s.colours].join());
+  assert.ok(Object.keys(who).length >= 20, JSON.stringify(who)); assert.ok(Object.keys(pair).length >= 6, JSON.stringify(pair)); assert.ok(Math.max(...Object.values(pair)) < 150, JSON.stringify(pair)); assert.ok(Object.keys(only).length >= 25, JSON.stringify(only)); assert.ok(Object.keys(whole).length > 240, `${Object.keys(whole).length} different stories`);
+  assert.deepEqual(tell(people[0], { from, to, label: '2026' }), stories[0]);
+  for (const s of stories) for (const q of s.quirks) assert.ok(!/NaN|undefined|Infinity|\b0 /.test(q.big + q.tail + q.lead), JSON.stringify(q));
+  if (process.env.SHOW) console.log(who, pair, only, Object.keys(whole).length);
 });
 
 test('joining days', () => {

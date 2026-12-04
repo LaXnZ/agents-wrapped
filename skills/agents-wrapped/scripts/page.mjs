@@ -3,6 +3,7 @@
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { icon } from './icon.mjs';
 
 const asset = (f) => readFileSync(fileURLToPath(new URL(`../assets/${f}`, import.meta.url)));
 const hash = (s) => `'sha256-${createHash('sha256').update(s).digest('base64')}'`;
@@ -12,7 +13,7 @@ export function page(story) {
   const data = JSON.stringify(story).replace(/</g, '\\u003c');
   const script = `"use strict";\nconst STORY=${data};\n${['strips.js', 'sound.js', 'water.js', 'chapters.js', 'app.js'].map((f) => asset(f)).join('\n')}`;
   const style = face('Wrapped Serif', 'serif.woff2', '300 700') + face('Wrapped Sans', 'sans.woff2', '400 700') + asset('style.css');
-  const title = `${story.name ? story.name.replace(/[<>&"]/g, '') + '’s' : 'Your'} ${story.label}, wrapped`;
+  const who = story.name ? story.name.replace(/[<>&"]/g, '') + '\u2019s ' : 'My ', title = `${who}${/^\d/.test(story.label) ? story.label : story.label.toLowerCase()} | Agents Wrapped`;
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -22,6 +23,11 @@ export function page(story) {
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#f0eee6">
+<meta name="description" content="A year with coding agents, told with one strip of paper for every day.">
+<meta name="application-name" content="Agents Wrapped">
+<meta name="apple-mobile-web-app-title" content="Agents Wrapped">
+<link rel="icon" type="image/png" sizes="64x64" href="${icon(story.daily, 64)}">
+<link rel="apple-touch-icon" href="${icon(story.daily, 180, 0)}">
 <title>${title}</title>
 <style>${style}</style>
 </head>

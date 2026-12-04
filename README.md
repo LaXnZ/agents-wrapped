@@ -6,11 +6,22 @@ Your year with Claude Code, Codex, Cursor, Copilot and every other coding agent,
 
 Every day of your year is one strip of paper. The same 366 strips become a parcel, a heap, a spark, a shelf of books, a clock, tally marks, a pack of cards and, at the end, a picture of who you are. The shape of your spark comes from your own days, so no two look the same.
 
-And the whole page is water. Move your cursor or your finger and it swirls, leaves ink behind and settles again. Every chapter floods in from where you pressed.
+Some of the pictures are water. Touch the parcel, the sunrise or the books and they swirl, then settle again. The words and the charts stay still, so they are easy to read. Every chapter's colour floods in from where you pressed.
 
 **Want a look first?** Download [docs/demo.html](docs/demo.html) and open it. It shows a made up year.
 
-![Ten chapters: messages, days, words, phrases, hours, kinds of work, agents, tools, the biggest day and a personality](docs/chapters.png)
+![Ten chapters: messages, days, words, phrases, hours, kinds of work, agents, a chapter only they get, what they are to each other and a personality](docs/chapters.png)
+
+## No two are the same
+
+The story is built around the person, not only filled in with their numbers.
+
+- **Chapters only you get.** It looks for what stands out in your year: working at night, sending pictures instead of words, disappearing for two months, asking everything, never working on a weekend, and more. Your two strongest get their own chapter, with their own picture.
+- **What you and your agents are.** Housemates, pen pals, sparring partners, partners in crime, good neighbours, party hosts and others.
+- **Who you are.** 28 personalities, from the Midnight Builder to the Early Storyteller, each with a second side.
+- **Your colours, your spark and your tab icon** all come from your year.
+
+Nothing is random. The same year always tells the same story, and every sentence is a fact from your own numbers. A test builds 300 made up people and checks that their stories really differ.
 
 ## Install
 
@@ -70,7 +81,7 @@ node scripts/wrapped.mjs --demo                  # a made up year
 node scripts/wrapped.mjs --help                  # everything else
 ```
 
-Your page is saved as `~/agents-wrapped/wrapped-2026.html`. It is one file that works without the internet.
+The tab icon is a small spark made from your own year. Your page is saved as `~/agents-wrapped/agents-wrapped-2026.html`. It is one file that works without the internet.
 
 ## What it can read
 
@@ -141,8 +152,10 @@ skills/agents-wrapped/
     agents.mjs             every other agent
     text.mjs               turns a prompt into counts
     days.mjs               numbers per day, joining and the diary
-    story.mjs              totals, records, personality, what to try
+    story.mjs              totals, records and what to try
+    person.mjs             what makes someone different: personality, own chapters, colours
     page.mjs               puts it all into one safe HTML file
+    icon.mjs               the tab icon, drawn from the person's own year
     demo.mjs               the made up year
   assets/
     strips.js              the 366 strips and every picture they make
@@ -156,7 +169,7 @@ tests/                     npm test
 
 There is nothing to install and nothing to build. To add an agent, write a reader in `agents.mjs` (most are 10 to 30 lines) and add a sample to `tests/home.mjs`.
 
-If someone's device asks for less motion, the water, the flooding and the drifting are switched off. Without WebGL 2 the same pictures are shown without the water, and slower computers get fewer pixels instead of a stutter.
+If someone's device asks for less motion, the water and the flooding are switched off. Without WebGL 2 the same pictures are shown without the water, and slower computers get fewer pixels instead of a stutter.
 
 ## Credits
 
