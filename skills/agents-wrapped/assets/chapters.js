@@ -215,6 +215,13 @@ const CHAPTERS = [
     card: (q) => ({ lead: `I said “${S.phrases[q?.on || 0][0]}”`, big: s_(S.phrases[q?.on || 0][1], 'time'), tail: 'and meant it' }),
   },
   {
+    id: 'curious', icon: 'chat', title: 'Curious or commanding', bg: MINE.pale(0), mood: { root: 5, level: 1 }, when: () => S.prompts >= 100 && S.questions > 0,
+    q: () => ({ p: 0, a: S.questions, b: S.prompts - S.questions, ca: C.sky, cb: C.clay, la: 'questions', lb: 'instructions' }), art: A.piles, over: (ctx, b, q, fg) => { label(ctx, q.la, b.x + b.w * 0.27, b.y + b.h * 0.07, 13 * b.k, fg); label(ctx, q.lb, b.x + b.w * 0.73, b.y + b.h * 0.07, 13 * b.k, fg); },
+    body: () => { const k = S.questions / S.prompts; return [lead(k >= 0.35 ? 'You are curious' : k >= 0.2 ? 'Half curious, half in charge' : 'You are in command'), one(pct(k) + ' questions', pct(k) + ' questions'), tail(`${s_(S.questions, 'question')} and ${s_(S.prompts - S.questions, 'instruction')}. ${k >= 0.35 ? 'You ask why before you ask for things.' : 'You know what you want, and you say it.'}`)]; },
+    act: { icon: 'chat', label: 'Drop them in', axis: 'y', len: 1800, ask: ['Curious or commanding?', 'Fill the piles', 'Drag up to drop in your questions and your instructions.'], step: (api, q, k) => (q.p = k) },
+    card: () => ({ lead: 'My messages were', big: pct(S.questions / S.prompts) + ' questions', tail: 'and the rest instructions', q: { p: 1 } }),
+  },
+  {
     id: 'weather', icon: 'sunrise', title: 'Your weather', bg: C.ivory, mood: { root: 2, level: 1 }, when: () => Object.values(S.weather || {}).reduce((a, b) => a + b, 0) >= 30,
     q: () => ({ p: 0, on: null, parts: share(WX.map((w) => ({ k: w.k, v: S.weather[w.k], c: w.c })).filter((x) => x.v), STRIPS) }), art: A.weather,
     body(api, q) {
@@ -341,6 +348,25 @@ const CHAPTERS = [
     body: () => [lead('You stopped your agent'), one(s_(S.work.stopped, 'time'), s_(S.work.stopped, 'time')), tail(`About once every ${fmt(S.work.replies / S.work.stopped)} replies.${S.stopBest.n > 2 ? ` Your record was ${dayName(S.stopBest.day)}: ${S.stopBest.n} times in one day.` : ''} Stopping early is a skill. ${COUNTED}`)],
     act: { icon: 'shut', label: 'Stop it', len: 900, ask: ['It keeps on typing', 'Stop it', 'Press and drag anywhere, the way you hit Esc.'], step: (api, q, k) => (q.p = k) },
     card: () => ({ lead: 'I stopped my agent', big: s_(S.work.stopped, 'time'), tail: 'mid reply', q: { p: 1, cut: 90 } }),
+  },
+  {
+    id: 'plan', icon: 'plan', title: 'Plan first', bg: C.oat, mood: { root: 2, level: 1 }, when: () => S.coverage.workDays > 5 && S.work.plans >= 3,
+    q: () => ({ p: 0, a: S.work.plans * 20, b: S.prompts, ca: C.olive, cb: C.kraft, la: 'plans, ×20', lb: 'messages' }), art: A.piles, over: (ctx, b, q, fg) => { label(ctx, q.la, b.x + b.w * 0.27, b.y + b.h * 0.07, 13 * b.k, fg); label(ctx, q.lb, b.x + b.w * 0.73, b.y + b.h * 0.07, 13 * b.k, fg); },
+    body: () => { const per = S.prompts / S.work.plans; return [lead(per < 60 ? 'You plan first' : 'You dive straight in'), one(s_(S.work.plans, 'plan'), s_(S.work.plans, 'plan')), tail(`About one plan for every ${fmt(per)} messages. ${per < 60 ? 'You read the plan before anything gets built.' : 'Plans are there when the job is big.'} ${COUNTED}`)]; },
+    act: { icon: 'plan', label: 'Weigh it', axis: 'y', len: 1800, ask: ['Planner or diver?', 'Weigh it up', 'Drag up to stack your plans against your messages.'], step: (api, q, k) => (q.p = k) },
+    card: () => ({ lead: 'I made', big: s_(S.work.plans, 'plan'), tail: 'before building', q: { p: 1 } }),
+  },
+  {
+    id: 'juggler', icon: 'shuffle', title: 'Juggler', bg: MINE.pale(2), mood: { root: 7, level: 2 }, when: () => S.projects.count >= 3, q: () => ({ p: 0, n: Math.min(40, S.projects.count) }), art: A.arch,
+    body: () => [lead('You kept juggling'), one(s_(S.projects.count, 'project'), s_(S.projects.count, 'project')), tail(`Your biggest had ${pct(S.projects.share)} of your messages. Only the number is kept, never a name or a folder.`)],
+    act: { icon: 'shuffle', label: 'Throw them up', axis: 'y', len: 1600, ask: ['How many at once?', 'Throw them up', 'Drag up to keep every project in the air.'], step: (api, q, k) => (q.p = k) },
+    card: () => ({ lead: 'I juggled', big: s_(S.projects.count, 'project'), tail: 'this year', q: { p: 1 } }),
+  },
+  {
+    id: 'cowrote', icon: 'file', title: 'What it co-wrote', bg: C.ivory, mood: { root: 0, level: 2 }, when: () => S.work.commits >= 10, q: () => ({ p: 0, n: S.work.commits }), art: A.branch,
+    body: () => [lead('Your agents committed'), one(s_(S.work.commits, 'time'), s_(S.work.commits, 'time')), tail(`Every strip is a commit an agent made for you, on branches that split and came back. ${COUNTED}`)],
+    act: { icon: 'file', label: 'Grow it', axis: 'y', len: 2000, ask: ['What did it write?', 'Grow the branch', 'Drag up to grow it, one commit at a time.'], step: (api, q, k) => (q.p = k) },
+    card: () => ({ lead: 'My agents committed', big: s_(S.work.commits, 'time'), tail: 'this year', q: { p: 1 } }),
   },
   {
     id: 'peak', icon: 'trophy', title: 'Your biggest day', bg: MINE.bold(3), mood: { root: 2, level: 3 }, when: () => S.best.day >= 0, q: () => ({ p: 0, hours: S.best.hours }), art: A.skyline,

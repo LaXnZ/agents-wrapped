@@ -28,6 +28,25 @@ function layWords(q, b, count, per = 7) {
 }
 
 const A = {
+  /** Two piles of paper side by side, dropped in plank by plank. Curious or commanding, plan first. */
+  piles(i, b, t, q) {
+    const nL = Math.max(1, Math.round(STRIPS * q.a / (q.a + q.b))), left = i < nL, j = left ? i : i - nL, n = left ? nL : STRIPS - nL, rh = Math.min((b.h * 0.8) / Math.max(nL, STRIPS - nL), 7 * b.k);
+    const x = b.x + b.w * (left ? 0.27 : 0.73), w = b.w * 0.34 * (0.86 + 0.14 * noise(i)), y = b.y + b.h - (j + 0.5) * rh, k = ease(clamp(q.p * 1.5 - (j / n) * 0.5)), tilt = (noise(i + 2) - 0.5) * 4 * b.k;
+    return [x - w / 2, lerp(b.y - 30, y + tilt, k), x + w / 2, lerp(b.y - 30, y - tilt, k), rh * 0.92, rh * 0.92, left ? q.ca : q.cb, k > 0.02 ? 1 : 0];
+  },
+  /** Juggler: one paper ball for each project, thrown up and around. */
+  arch(i, b, t, q) {
+    const balls = q.n, ball = i % balls, m = Math.ceil(STRIPS / balls), j = (i / balls) | 0, k = ease(clamp(q.p * 1.3 - (ball / balls) * 0.3));
+    const a = PI + ((((ball + 0.5) / balls) + t * 0.05) % 1) * PI, cx = b.cx + Math.cos(a) * b.w * 0.4 * k, cy = b.y + b.h * 0.92 + Math.sin(a) * b.h * 0.8 * k, r = Math.min(b.w, b.h) * (balls > 12 ? 0.035 : 0.06);
+    return ray(cx, cy, (j / m) * TAU + t, 0, r, r * 0.5, 0, [C.sky, C.olive, C.fig, C.clay, C.kraft][ball % 5], 1);
+  },
+  /** What it co-wrote: one strip for each commit, climbing a branch drawing like a git graph. */
+  branch(i, b, t, q) {
+    const n = Math.min(STRIPS, q.n); if (i >= n) return gone(b.cx, b.y + b.h);
+    const w = (x) => Math.max(-1, Math.min(1, Math.sin(x * 0.045) * 1.5 + Math.sin(x * 0.11) * 0.3)), X = (x) => b.cx + w(x) * b.w * 0.26, Y = (x) => b.y + b.h * 0.98 - (x / n) * b.h * 0.96;
+    const dot = i % 12 === 0, lane = Math.round(w(i)) + 1, on = i < n * q.p;
+    return dot ? [X(i) - 6 * b.k, Y(i), X(i) + 6 * b.k, Y(i), 12 * b.k, 12 * b.k, [C.sky, C.ink, C.clay][lane], on ? 1 : 0] : [X(Math.max(0, i - 1)), Y(Math.max(0, i - 1)), X(i), Y(i), 4 * b.k, 4 * b.k, [C.sky, C.ink, C.clay][lane], on ? 1 : 0];
+  },
   /** Your weather: sun rays for the good moments, a warm glow, rain for the stuck ones, fog and a breeze. */
   weather(i, b, t, q) {
     let c = 0, at = 0; while (c < q.parts.length - 1 && i >= at + q.parts[c].n) at += q.parts[c++].n;
