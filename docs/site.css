@@ -179,6 +179,13 @@ body.dark .gh{background:var(--ivory);color:var(--ink)!important}
 .gh:hover{background:var(--ink);box-shadow:0 0 0 2px currentColor inset}
 body.dark .gh:hover{background:var(--ivory)}
 @media (prefers-reduced-motion:reduce){nav .links a::after{transition:none}}
+
+/* Hero facts, and the personality shuffle. */
+.facts{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:8px 20px;font-size:.9375rem;font-weight:600}
+.facts li{display:flex;align-items:center;gap:7px}.facts .i{width:18px;height:18px}
+.persona{display:flex;flex-wrap:wrap;align-items:center;gap:14px 18px;width:100%}
+.who{display:grid;gap:4px;background:var(--ivory);color:var(--ink);border-radius:6px;padding:14px 18px;min-height:96px;flex:1 1 16rem;align-content:center}
+.who b{font:600 1.5rem/1.15 var(--serif);letter-spacing:-.015em}.who span{font-size:.9375rem;line-height:1.4}
 /* Moving between sections. The page settles on the start of a section when you stop near one, and each
    block of a section slides up out of a slot, like paper pulled from a printer, as it comes into view.
    Both are off while a link glides the page, and under reduced motion. */

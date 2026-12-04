@@ -5,11 +5,11 @@ const total = (o) => Object.values(o).reduce((a, b) => a + b, 0), num = (n) => M
 const times = (n, one, many = one + 's') => `${num(n)} ${n === 1 ? one : many}`, pct = (x) => `${Math.round(x * 100)}%`;
 const WEEK = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
-const TIME = [
+export const TIME = [
   ['Midnight', (h) => h >= 22 || h < 5, 'moon'], ['Early', (h) => h >= 5 && h < 10, 'sunrise'],
   ['Daylight', (h) => h >= 10 && h < 17, 'sun'], ['Evening', (h) => h >= 17 && h < 22, 'sunset'],
 ];
-const ROLE = {
+export const ROLE = {
   design: ['Director', 'eye', 'You see it in your head first, then you keep going until the screen matches.'],
   fix: ['Detective', 'lens', 'Something is broken, and you would like to know why. So you find out.'],
   build: ['Builder', 'blocks', 'You arrive with an idea and leave with a thing that works.'],
