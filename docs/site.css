@@ -17,7 +17,7 @@ header a{pointer-events:auto}
 .name{font:600 1.4375rem/1 var(--serif);letter-spacing:-.015em;text-decoration:none;padding:12px 0}
 nav{display:flex;align-items:center;gap:clamp(14px,2.2vw,30px)}nav a{text-decoration:none;padding:10px 0;font-size:1.0625rem}nav a:hover{text-decoration:underline}
 .gh{border:1.5px solid;border-radius:6px;padding:7px 14px!important}.gh:hover{text-decoration:none!important;background:color-mix(in srgb,currentColor 14%,transparent)}
-#track{position:fixed;z-index:11;inset:66px var(--pad) auto;display:flex;gap:5px;color:var(--ink);transition:color .25s}body.dark #track{color:var(--ivory)}#track i{flex:1;height:18px;padding-block:7px;background:color-mix(in srgb,currentColor 22%,transparent);background-clip:content-box;border-radius:3px;cursor:pointer;position:relative}
+#track{position:fixed;z-index:11;inset:68px var(--pad) auto;display:flex;gap:5px;color:var(--ink);transition:color .25s}body.dark #track{color:var(--ivory)}#track i{flex:1;height:18px;padding-block:7px;background:color-mix(in srgb,currentColor 22%,transparent);background-clip:content-box;border-radius:3px;cursor:pointer;position:relative}
 #track i b{border-radius:3px}
 #track i:hover{background-color:color-mix(in srgb,currentColor 45%,transparent)}
 #track i.now{padding-block:6px}#track b{display:block;height:100%;background:currentColor;transform-origin:0 0;transform:scaleX(0)}
@@ -171,7 +171,7 @@ details[open]::details-content{block-size:auto}
 }
 
 /* Header: the spark as a mark, links that underline from the left, and a solid star that reads on every colour. */
-header{height:72px}
+header{height:88px;padding-bottom:16px}
 .name{display:inline-flex;align-items:center;gap:11px;font-size:1.375rem;letter-spacing:-.02em}
 .name img{width:32px;height:32px;border-radius:7px;box-shadow:0 1px 0 rgb(20 20 19/.15)}
 nav .links a{position:relative;font-weight:500;letter-spacing:-.005em}
@@ -200,6 +200,13 @@ html:not(.on) [data-bg=heather]{background:#cbcadb}
 .fresh li:nth-child(odd) img{rotate:-1.2deg}.fresh li:nth-child(even) img{rotate:1deg}
 .fresh h3{font-size:1.375rem;margin-top:8px}.fresh p{font-size:.9375rem;line-height:1.45}
 @media (max-width:860px){.fresh{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;margin-inline:calc(-1 * var(--pad));padding:8px var(--pad) 16px;scrollbar-width:none}.fresh li{flex:0 0 68%;scroll-snap-align:start}}
+
+/* The sound switch. */
+.tone{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:50%;border:1.5px solid;background:none;color:inherit;cursor:pointer;transition:background .2s}
+.tone:hover{background:color-mix(in srgb,currentColor 14%,transparent)}
+.tone[aria-pressed=true]{background:currentColor}.tone[aria-pressed=true] .i{stroke:var(--off,#f0eee6)}
+body.dark .tone[aria-pressed=true] .i{stroke:var(--ink)}
+.tone .on,.tone[aria-pressed=true] .off{display:none}.tone[aria-pressed=true] .on{display:block}
 /* Moving between sections. The page settles on the start of a section when you stop near one, and each
    block of a section slides up out of a slot, like paper pulled from a printer, as it comes into view.
    Both are off while a link glides the page, and under reduced motion. */
@@ -221,7 +228,7 @@ html.on .flow .wide>*,html.on footer .wide>*{animation:pull linear both;animatio
 .tag{display:none}
 .gh .count{display:none}
 .menu-btn{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1.5px solid;border-radius:6px;background-color:transparent;color:inherit;font:600 1rem var(--sans);cursor:pointer}
-.links{display:none;position:fixed;inset:70px 12px auto;flex-direction:column;background:var(--ivory);color:var(--ink);border-radius:8px;padding:8px;box-shadow:0 18px 50px rgb(0 0 0/.25)}
+.links{display:none;position:fixed;inset:88px 12px auto;flex-direction:column;background:var(--ivory);color:var(--ink);border-radius:8px;padding:8px;box-shadow:0 18px 50px rgb(0 0 0/.25)}
 .links[data-open]{display:flex}
 .links a{padding:14px 12px!important;font:600 1.375rem var(--serif);border-radius:6px}
 .links a:hover{background:var(--white);text-decoration:none}

@@ -1,6 +1,6 @@
 User-agent: *
 Allow: /
 Disallow: /demo.html
+Disallow: /og.html
 
 Sitemap: https://laxnz.github.io/agents-wrapped/sitemap.xml
-Disallow: /og.html
