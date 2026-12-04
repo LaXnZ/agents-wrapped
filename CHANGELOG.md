@@ -2,6 +2,18 @@
 
 Every release of Agents Wrapped. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/): a new chapter or option is a minor version, a fix is a patch.
 
+## [1.9.0] - 2026-12-05
+
+### Added
+- **Duet**: every run saves a small code that holds only counts. Swap codes with a friend and add theirs with `--duet`, and your story gets a chapter where your two clocks of the day slide together.
+- Four more chapters: **Curious or commanding**, **Plan first**, **Juggler** and **What it co-wrote**.
+- `--from` and `--to` make a story for any 7 to 366 days: a sprint, a quarter, a launch.
+- `--hide` leaves chapters out of the page, the video and the pictures before you share.
+- Website: sound you can turn on, a header that stays and names the part you are in, a progress bar you can click, three facts under the title, and a personality shuffle.
+
+### Security
+- A duet code from someone else is checked field by field, so a changed one can't put anything else on your page.
+
 ## [1.8.0] - 2026-12-05
 
 ### Added
@@ -41,6 +53,7 @@ Every release of Agents Wrapped. The format follows [Keep a Changelog](https://k
 - One run makes three things: the interactive page, a 9:16 video with music, and a picture of every chapter.
 - Installing takes one command, with nothing to clone.
 
+[1.9.0]: https://github.com/LaXnZ/agents-wrapped/compare/v1.8.0...v1.9.0
 [1.8.0]: https://github.com/LaXnZ/agents-wrapped/compare/v1.7.0...v1.8.0
 [1.7.0]: https://github.com/LaXnZ/agents-wrapped/compare/v1.6.0...v1.7.0
 [1.6.0]: https://github.com/LaXnZ/agents-wrapped/releases/tag/v1.6.0

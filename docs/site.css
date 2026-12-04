@@ -207,6 +207,11 @@ html:not(.on) [data-bg=heather]{background:#cbcadb}
 .tone[aria-pressed=true]{background:currentColor}.tone[aria-pressed=true] .i{stroke:var(--off,#f0eee6)}
 body.dark .tone[aria-pressed=true] .i{stroke:var(--ink)}
 .tone .on,.tone[aria-pressed=true] .off{display:none}.tone[aria-pressed=true] .on{display:block}
+.duo-card{aspect-ratio:9/16;border-radius:8px;background:var(--ink);color:var(--ivory);padding:22px;display:grid;align-content:end;gap:12px;position:relative;overflow:hidden;box-shadow:0 0 0 1px rgb(20 20 19/.15),0 12px 30px rgb(20 20 19/.18)}
+.duo-card b{font:600 2rem/1 var(--serif)}.duo-card span{font-size:.9375rem;line-height:1.45}
+.duo-card code{flex:none;font-size:.8125rem;background:rgb(240 238 230/.12);border-radius:4px;padding:6px 8px}
+.dots{position:absolute;top:22%;left:50%;translate:-50% 0;display:flex}.dots i{width:92px;height:92px;border-radius:50%;border:10px dotted #d97757}.dots i+i{border-color:#6a9bcc;margin-left:-34px}
+#new .lead code{font-size:.9em;background:rgb(20 20 19/.08);padding:1px 5px;border-radius:4px}
 /* Moving between sections. The page settles on the start of a section when you stop near one, and each
    block of a section slides up out of a slot, like paper pulled from a printer, as it comes into view.
    Both are off while a link glides the page, and under reduced motion. */

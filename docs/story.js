@@ -104,6 +104,31 @@ function layWords(q, b, count, per = 7) {
 }
 
 const A = {
+  /** Duet: two clocks of the day, yours and theirs, that slide together. */
+  duet(i, b, t, q) {
+    const half = STRIPS / 2, mine = i < half, j = mine ? i : i - half, clock = mine ? q.a : q.b, most = Math.max(1, ...clock), h = Math.min(23, ((j / half) * 24) | 0), R = Math.min(b.w * 0.24, b.h * 0.46);
+    const k = ease(clamp(q.p)), cx = lerp(b.x + b.w * (mine ? 0.25 : 0.75), b.cx, k), a = -PI / 2 + ((j + 0.5) / half) * TAU, v = clock[h] / most;
+    return ray(cx, b.cy, a, R * 0.26, R * (0.3 + 0.7 * v), 2.6 * b.k, 1.4 * b.k, mine ? C.clay : C.sky, mine ? 1 : 0.85);
+  },
+  /** Two piles of paper side by side, dropped in plank by plank. Curious or commanding, plan first. */
+  piles(i, b, t, q) {
+    const nL = Math.max(1, Math.round(STRIPS * q.a / (q.a + q.b))), left = i < nL, j = left ? i : i - nL, n = left ? nL : STRIPS - nL, rh = Math.min((b.h * 0.8) / Math.max(nL, STRIPS - nL), 7 * b.k);
+    const x = b.x + b.w * (left ? 0.27 : 0.73), w = b.w * 0.34 * (0.86 + 0.14 * noise(i)), y = b.y + b.h - (j + 0.5) * rh, k = ease(clamp(q.p * 1.5 - (j / n) * 0.5)), tilt = (noise(i + 2) - 0.5) * 4 * b.k;
+    return [x - w / 2, lerp(b.y - 30, y + tilt, k), x + w / 2, lerp(b.y - 30, y - tilt, k), rh * 0.92, rh * 0.92, left ? q.ca : q.cb, k > 0.02 ? 1 : 0];
+  },
+  /** Juggler: one paper ball for each project, thrown up and around. */
+  arch(i, b, t, q) {
+    const balls = q.n, ball = i % balls, m = Math.ceil(STRIPS / balls), j = (i / balls) | 0, k = ease(clamp(q.p * 1.3 - (ball / balls) * 0.3));
+    const a = PI + ((((ball + 0.5) / balls) + t * 0.05) % 1) * PI, cx = b.cx + Math.cos(a) * b.w * 0.4 * k, cy = b.y + b.h * 0.92 + Math.sin(a) * b.h * 0.8 * k, r = Math.min(b.w, b.h) * (balls > 12 ? 0.035 : 0.06);
+    return ray(cx, cy, (j / m) * TAU + t, 0, r, r * 0.5, 0, [C.sky, C.olive, C.fig, C.clay, C.kraft][ball % 5], 1);
+  },
+  /** What it co-wrote: one strip for each commit, climbing a branch drawing like a git graph. */
+  branch(i, b, t, q) {
+    const n = Math.min(STRIPS, q.n); if (i >= n) return gone(b.cx, b.y + b.h);
+    const w = (x) => Math.max(-1, Math.min(1, Math.sin(x * 0.045) * 1.5 + Math.sin(x * 0.11) * 0.3)), X = (x) => b.cx + w(x) * b.w * 0.26, Y = (x) => b.y + b.h * 0.98 - (x / n) * b.h * 0.96;
+    const dot = i % 12 === 0, lane = Math.round(w(i)) + 1, on = i < n * q.p;
+    return dot ? [X(i) - 6 * b.k, Y(i), X(i) + 6 * b.k, Y(i), 12 * b.k, 12 * b.k, [C.sky, C.ink, C.clay][lane], on ? 1 : 0] : [X(Math.max(0, i - 1)), Y(Math.max(0, i - 1)), X(i), Y(i), 4 * b.k, 4 * b.k, [C.sky, C.ink, C.clay][lane], on ? 1 : 0];
+  },
   /** Your weather: sun rays for the good moments, a warm glow, rain for the stuck ones, fog and a breeze. */
   weather(i, b, t, q) {
     let c = 0, at = 0; while (c < q.parts.length - 1 && i >= at + q.parts[c].n) at += q.parts[c++].n;
@@ -434,7 +459,7 @@ const another = (g) => { const all = [...g.children], x = all[(all.findIndex((o)
 const share = (arr, max) => { const t = arr.reduce((a, x) => a + x.v, 0) || 1; let left = max; return arr.map((x, i) => { const n = i === arr.length - 1 ? left : Math.max(6, Math.round((x.v / t) * max)); left -= n; return { ...x, n: Math.max(4, n) }; }); };
 const label = (ctx, text, x, y, size, colour, align = 'center', weight = 600) => { ctx.font = `${weight} ${size}px "Wrapped Sans",system-ui,sans-serif`; ctx.textAlign = align; ctx.textBaseline = 'middle'; ctx.fillStyle = colour; ctx.fillText(text, x, y); };
 
-const YEAR = /^\d{4}$/.test(S.label), PERIOD = YEAR ? S.label : S.label.toLowerCase(), FILE = PERIOD.replace(/\s+/g, '-');
+const YEAR = /^\d{4}$/.test(S.label), PERIOD = YEAR ? S.label : S.label.replace(/^Last\b/, 'last'), FILE = PERIOD.replace(/\s+/g, '-');
 const COUNTED = S.coverage.workFrom === null ? '' : S.coverage.partial ? `Counted on the ${S.coverage.workDays} days whose sessions are still on this computer.` : '';
 const perDay = Math.max(1, Math.round(S.prompts / Math.max(1, S.active)));
 
@@ -605,6 +630,13 @@ const CHAPTERS = [
     card: (q) => ({ lead: `I said “${S.phrases[q?.on || 0][0]}”`, big: s_(S.phrases[q?.on || 0][1], 'time'), tail: 'and meant it' }),
   },
   {
+    id: 'curious', icon: 'chat', title: 'Curious or commanding', bg: MINE.pale(0), mood: { root: 5, level: 1 }, when: () => S.prompts >= 100 && S.questions > 0,
+    q: () => ({ p: 0, a: S.questions, b: S.prompts - S.questions, ca: C.sky, cb: C.clay, la: 'questions', lb: 'instructions' }), art: A.piles, over: (ctx, b, q, fg) => { label(ctx, q.la, b.x + b.w * 0.27, b.y + b.h * 0.07, 13 * b.k, fg); label(ctx, q.lb, b.x + b.w * 0.73, b.y + b.h * 0.07, 13 * b.k, fg); },
+    body: () => { const k = S.questions / S.prompts; return [lead(k >= 0.35 ? 'You are curious' : k >= 0.2 ? 'Half curious, half in charge' : 'You are in command'), one(pct(k) + ' questions', pct(k) + ' questions'), tail(`${s_(S.questions, 'question')} and ${s_(S.prompts - S.questions, 'instruction')}. ${k >= 0.35 ? 'You ask why before you ask for things.' : 'You know what you want, and you say it.'}`)]; },
+    act: { icon: 'chat', label: 'Drop them in', axis: 'y', len: 1800, ask: ['Curious or commanding?', 'Fill the piles', 'Drag up to drop in your questions and your instructions.'], step: (api, q, k) => (q.p = k) },
+    card: () => ({ lead: 'My messages were', big: pct(S.questions / S.prompts) + ' questions', tail: 'and the rest instructions', q: { p: 1 } }),
+  },
+  {
     id: 'weather', icon: 'sunrise', title: 'Your weather', bg: C.ivory, mood: { root: 2, level: 1 }, when: () => Object.values(S.weather || {}).reduce((a, b) => a + b, 0) >= 30,
     q: () => ({ p: 0, on: null, parts: share(WX.map((w) => ({ k: w.k, v: S.weather[w.k], c: w.c })).filter((x) => x.v), STRIPS) }), art: A.weather,
     body(api, q) {
@@ -733,6 +765,25 @@ const CHAPTERS = [
     card: () => ({ lead: 'I stopped my agent', big: s_(S.work.stopped, 'time'), tail: 'mid reply', q: { p: 1, cut: 90 } }),
   },
   {
+    id: 'plan', icon: 'plan', title: 'Plan first', bg: C.oat, mood: { root: 2, level: 1 }, when: () => S.coverage.workDays > 5 && S.work.plans >= 3,
+    q: () => ({ p: 0, a: S.work.plans * 20, b: S.prompts, ca: C.olive, cb: C.kraft, la: 'plans, ×20', lb: 'messages' }), art: A.piles, over: (ctx, b, q, fg) => { label(ctx, q.la, b.x + b.w * 0.27, b.y + b.h * 0.07, 13 * b.k, fg); label(ctx, q.lb, b.x + b.w * 0.73, b.y + b.h * 0.07, 13 * b.k, fg); },
+    body: () => { const per = S.prompts / S.work.plans; return [lead(per < 60 ? 'You plan first' : 'You dive straight in'), one(s_(S.work.plans, 'plan'), s_(S.work.plans, 'plan')), tail(`About one plan for every ${fmt(per)} messages. ${per < 60 ? 'You read the plan before anything gets built.' : 'Plans are there when the job is big.'} ${COUNTED}`)]; },
+    act: { icon: 'plan', label: 'Weigh it', axis: 'y', len: 1800, ask: ['Planner or diver?', 'Weigh it up', 'Drag up to stack your plans against your messages.'], step: (api, q, k) => (q.p = k) },
+    card: () => ({ lead: 'I made', big: s_(S.work.plans, 'plan'), tail: 'before building', q: { p: 1 } }),
+  },
+  {
+    id: 'juggler', icon: 'shuffle', title: 'Juggler', bg: MINE.pale(2), mood: { root: 7, level: 2 }, when: () => S.projects.count >= 3, q: () => ({ p: 0, n: Math.min(40, S.projects.count) }), art: A.arch,
+    body: () => [lead('You kept juggling'), one(s_(S.projects.count, 'project'), s_(S.projects.count, 'project')), tail(`Your biggest had ${pct(S.projects.share)} of your messages. Only the number is kept, never a name or a folder.`)],
+    act: { icon: 'shuffle', label: 'Throw them up', axis: 'y', len: 1600, ask: ['How many at once?', 'Throw them up', 'Drag up to keep every project in the air.'], step: (api, q, k) => (q.p = k) },
+    card: () => ({ lead: 'I juggled', big: s_(S.projects.count, 'project'), tail: 'this year', q: { p: 1 } }),
+  },
+  {
+    id: 'cowrote', icon: 'file', title: 'What it co-wrote', bg: C.ivory, mood: { root: 0, level: 2 }, when: () => S.work.commits >= 10, q: () => ({ p: 0, n: S.work.commits }), art: A.branch,
+    body: () => [lead('Your agents committed'), one(s_(S.work.commits, 'time'), s_(S.work.commits, 'time')), tail(`Every strip is a commit an agent made for you, on branches that split and came back. ${COUNTED}`)],
+    act: { icon: 'file', label: 'Grow it', axis: 'y', len: 2000, ask: ['What did it write?', 'Grow the branch', 'Drag up to grow it, one commit at a time.'], step: (api, q, k) => (q.p = k) },
+    card: () => ({ lead: 'My agents committed', big: s_(S.work.commits, 'time'), tail: 'this year', q: { p: 1 } }),
+  },
+  {
     id: 'peak', icon: 'trophy', title: 'Your biggest day', bg: MINE.bold(3), mood: { root: 2, level: 3 }, when: () => S.best.day >= 0, q: () => ({ p: 0, hours: S.best.hours }), art: A.skyline,
     over: (ctx, b, q, fg) => [0, 6, 12, 18].forEach((x) => label(ctx, hourName(x), b.x + (b.w / 24) * x, b.y + b.h - 9 * b.k, 12 * b.k, fg, 'left')),
     body: () => { const h2 = S.best.hours.indexOf(Math.max(...S.best.hours)), on = S.best.hours.filter(Boolean).length; return [lead('Your biggest day was'), one(dayName(S.best.day), dayName(S.best.day)), tail(`${s_(S.best.prompts, 'message')} across ${s_(on, 'different hour')}${S.best.prompts >= perDay * 2 ? `, ${fmt(S.best.prompts / perDay)} times a normal day` : ''}. The tallest tower is ${hourName(h2)}.`)]; },
@@ -775,6 +826,17 @@ const CHAPTERS = [
     card: () => ({ lead: 'I am', big: S.persona.name, tail: S.persona.line, q: { p: 1 } }),
   },
   {
+    id: 'duet', icon: 'heart', title: 'Duet', bg: C.ink, dark: true, mood: { root: 5, level: 2 }, when: () => !!S.duet, q: () => ({ p: 0, a: S.clock, b: S.duet.clock }), art: A.duet,
+    over: (ctx, b, q, fg) => q.p < 0.5 && [[0.26, S.name || 'you'], [0.74, S.duet.name || 'them']].forEach(([x, n]) => label(ctx, n, b.x + b.w * x, b.y + b.h - 10 * b.k, 13 * b.k, fg)),
+    body: () => {
+      const D = S.duet, me = S.name || 'You', them = D.name || 'your friend', peak = (c) => c.indexOf(Math.max(...c)), tag = (x) => (x >= 22 || x < 5 ? 'night owl' : x < 10 ? 'early riser' : x < 17 ? 'daytime person' : 'evening person'), a = tag(peak(S.clock)), b = tag(peak(D.clock));
+      const head = a === b ? `Two ${a}s` : `${a[0].toUpperCase() + a.slice(1)} and ${b}`, stops = S.work.stopped === D.stopped ? 'You both stop your agents just as often.' : S.work.stopped > D.stopped ? `You interrupt more: ${fmt(S.work.stopped)} stops to ${fmt(D.stopped)}.` : `${them} interrupts more: ${fmt(D.stopped)} stops to your ${fmt(S.work.stopped)}.`;
+      return [lead(`${me} and ${them}`), one(head, head), tail(`Together you sent ${fmt(S.prompts + D.prompts)} messages over ${fmt(S.active + D.active)} days. ${stops}${D.persona ? ` ${S.persona.name} meets ${D.persona}.` : ''}`)];
+    },
+    act: { icon: 'heart', label: 'Bring them together', axis: 'x', len: 1800, ask: ['Two clocks of the day', 'Yours and theirs', 'Drag to bring them together.'], step: (api, q, k) => (q.p = k) },
+    card: () => ({ lead: `${S.name || 'Me'} and ${S.duet.name || 'my friend'}`, big: `${fmt(S.prompts + S.duet.prompts)} messages`, tail: 'together this year', q: { p: 1 } }),
+  },
+  {
     id: 'note', icon: 'letter', title: 'A note from Claude', bg: MINE.bold(0), mood: { root: 0, level: 0 }, when: () => S.note, q: () => ({ p: 0 }), art: A.envelope,
     over(ctx, b, q, fg) { const e = post(b, q.p); ctx.globalAlpha *= 1 - clamp(q.p * 2); ctx.font = `600 ${e.w * 0.07}px "Wrapped Serif",Georgia,serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = rgb(C.ink); ctx.fillText(S.name ? `For ${S.name}` : 'For you', b.cx, e.y + e.h * 0.83); ctx.globalAlpha = 1; },
     body(api, q) {
@@ -810,7 +872,7 @@ const CHAPTERS = [
     },
     begin: (api, q) => q.draw(),
   },
-].filter((c) => c && (!c.when || c.when()));
+].filter((c) => c && (!c.when || c.when()) && !(S.hide || []).includes(c.id));
 
 // The music is made in the browser while you watch. There are no audio files.
 const Sound = (() => {
