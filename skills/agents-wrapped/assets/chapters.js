@@ -411,6 +411,17 @@ const CHAPTERS = [
     card: () => ({ lead: 'I am', big: S.persona.name, tail: S.persona.line, q: { p: 1 } }),
   },
   {
+    id: 'duet', icon: 'heart', title: 'Duet', bg: C.ink, dark: true, mood: { root: 5, level: 2 }, when: () => !!S.duet, q: () => ({ p: 0, a: S.clock, b: S.duet.clock }), art: A.duet,
+    over: (ctx, b, q, fg) => q.p < 0.5 && [[0.26, S.name || 'you'], [0.74, S.duet.name || 'them']].forEach(([x, n]) => label(ctx, n, b.x + b.w * x, b.y + b.h - 10 * b.k, 13 * b.k, fg)),
+    body: () => {
+      const D = S.duet, me = S.name || 'You', them = D.name || 'your friend', peak = (c) => c.indexOf(Math.max(...c)), tag = (x) => (x >= 22 || x < 5 ? 'night owl' : x < 10 ? 'early riser' : x < 17 ? 'daytime person' : 'evening person'), a = tag(peak(S.clock)), b = tag(peak(D.clock));
+      const head = a === b ? `Two ${a}s` : `${a[0].toUpperCase() + a.slice(1)} and ${b}`, stops = S.work.stopped === D.stopped ? 'You both stop your agents just as often.' : S.work.stopped > D.stopped ? `You interrupt more: ${fmt(S.work.stopped)} stops to ${fmt(D.stopped)}.` : `${them} interrupts more: ${fmt(D.stopped)} stops to your ${fmt(S.work.stopped)}.`;
+      return [lead(`${me} and ${them}`), one(head, head), tail(`Together you sent ${fmt(S.prompts + D.prompts)} messages over ${fmt(S.active + D.active)} days. ${stops}${D.persona ? ` ${S.persona.name} meets ${D.persona}.` : ''}`)];
+    },
+    act: { icon: 'heart', label: 'Bring them together', axis: 'x', len: 1800, ask: ['Two clocks of the day', 'Yours and theirs', 'Drag to bring them together.'], step: (api, q, k) => (q.p = k) },
+    card: () => ({ lead: `${S.name || 'Me'} and ${S.duet.name || 'my friend'}`, big: `${fmt(S.prompts + S.duet.prompts)} messages`, tail: 'together this year', q: { p: 1 } }),
+  },
+  {
     id: 'note', icon: 'letter', title: 'A note from Claude', bg: MINE.bold(0), mood: { root: 0, level: 0 }, when: () => S.note, q: () => ({ p: 0 }), art: A.envelope,
     over(ctx, b, q, fg) { const e = post(b, q.p); ctx.globalAlpha *= 1 - clamp(q.p * 2); ctx.font = `600 ${e.w * 0.07}px "Wrapped Serif",Georgia,serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = rgb(C.ink); ctx.fillText(S.name ? `For ${S.name}` : 'For you', b.cx, e.y + e.h * 0.83); ctx.globalAlpha = 1; },
     body(api, q) {

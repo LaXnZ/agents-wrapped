@@ -102,6 +102,16 @@ npx github:LaXnZ/agents-wrapped --again --hide note,typos # leave chapters out b
 npx github:LaXnZ/agents-wrapped --help                  # everything else
 ```
 
+### Duet: compare with a friend
+
+Every run saves a small duet code next to your page, in `duet-code-2026.txt`. It holds only counts: messages, days, hours, your 24 hour clock, your top kind of work, your streak and your personality name, plus your first name if you gave one. Never words, projects or paths. Swap codes with a friend, then:
+
+```bash
+npx github:LaXnZ/agents-wrapped --again --name Nilu --duet AW1.eyJu...
+```
+
+Your story gets a Duet chapter: your two clocks of the day slide together, with who is the night owl, who interrupts more and how much you sent together. A code from someone else is checked field by field, so a changed one can't put anything else on your page.
+
 `--hide` leaves chapters out of the page, the video and the pictures, so what you share has only what you chose. `--help` lists every chapter name.
 
 The tab icon is a small spark made from your own year. Your page is saved as `~/agents-wrapped/agents-wrapped-2026.html`. It is one file that works without the internet.

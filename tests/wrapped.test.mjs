@@ -13,6 +13,7 @@ import { hasSqlite, makeHome, SECRETS } from './home.mjs';
 import { demoDays } from '../skills/agents-wrapped/scripts/demo.mjs';
 import { browsers } from '../skills/agents-wrapped/scripts/export.mjs';
 import { tell } from '../skills/agents-wrapped/scripts/story.mjs';
+import { makeCode, readCode } from '../skills/agents-wrapped/scripts/duet.mjs';
 
 const SKILL = fileURLToPath(new URL('../skills/agents-wrapped/', import.meta.url)), CLI = join(SKILL, 'scripts/wrapped.mjs');
 const env = (home) => ({ PATH: process.env.PATH, HOME: home, USERPROFILE: home });
@@ -34,7 +35,7 @@ test('no prompt, name or path reaches any file it writes or anything it prints',
   const look = run(home, '--look', '--year', '2025', ...all), r = run(home, '--again', '--year', '2025', '--name', 'Nilu');
   assert.equal(r.status, 0, r.stderr);
   for (const text of [look.stdout, look.stderr, r.stdout, r.stderr, ...files(out).map((f) => readFileSync(f, 'utf8'))]) assert.ok(!/zebra/i.test(text), 'something private got out');
-  assert.equal(files(out).length, 3);
+  assert.equal(files(out).length, 4); // page, stats, diary and the duet code
   if (process.platform !== 'win32') for (const f of files(out)) assert.equal(statSync(f).mode & 0o077, 0, 'only the owner should be able to read it');
 });
 
@@ -60,6 +61,19 @@ test('any dates, and chapters left out before sharing', () => {
   const html = readFileSync(join(dir, 'agents-wrapped-2026-03-01-to-2026-05-31.html'), 'utf8');
   assert.match(html, /"label":"92 days"/); assert.match(html, /"hide":\["note","typos"\]/, 'the opening can never be hidden');
   for (const bad of [['--from', '2026-02-30'], ['--from', '2026-03-01', '--to', '2026-03-03'], ['--from', '2022-01-01', '--to', '2022-06-01']]) assert.equal(run(home, '--demo', '--out', dir, ...bad).status, 1, bad.join(' '));
+  rmSync(dir, { recursive: true, force: true });
+});
+
+test('a duet code holds only counts, and a changed one cannot put anything on the page', () => {
+  const s = tell(demoDays(2026), { from: new Date(2026, 0, 1), to: new Date(2026, 11, 31), name: 'Nilu', label: '2026' }), code = makeCode(s), back = readCode(code);
+  assert.equal(back.prompts, s.prompts); assert.deepEqual(back.clock, s.clock); assert.equal(back.name, 'Nilu');
+  assert.deepEqual(Object.keys(JSON.parse(Buffer.from(code.slice(4), 'base64url'))).sort(), ['c', 'd', 'h', 'k', 'l', 'n', 'p', 'q', 't', 'w', 'x', 'y']);
+  const bad = 'AW1.' + Buffer.from(JSON.stringify({ n: '<script>alert(1)</script>', l: '2026<img>', p: 50, d: 9, h: 3, w: 900, q: 4, x: 1, t: 2, c: Array(24).fill(2), k: '<b>', y: 'The Evil <i>Hacker</i>' })).toString('base64url'), r = readCode(bad);
+  assert.equal(r.name, ''); assert.equal(r.label, ''); assert.equal(r.kind, null); assert.equal(r.persona, '');
+  for (const junk of ['hello', 'AW1.not-json-at-all-really-not', 'AW1.' + Buffer.from(JSON.stringify({ p: -1, c: [] })).toString('base64url')]) assert.throws(() => readCode(junk));
+  const dir = mkdtempSync(join(tmpdir(), 'wrapped-duet-')), out = run(home, '--demo', '--out', dir, '--name', 'Sam', '--duet', code);
+  assert.equal(out.status, 0, out.stderr); assert.match(readFileSync(join(dir, 'agents-wrapped-2026-demo.html'), 'utf8'), /"duet":\{"name":"Nilu"/);
+  assert.match(readFileSync(join(dir, 'duet-code-2026-demo.txt'), 'utf8'), /^AW1\./);
   rmSync(dir, { recursive: true, force: true });
 });
 

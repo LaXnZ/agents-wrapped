@@ -28,6 +28,12 @@ function layWords(q, b, count, per = 7) {
 }
 
 const A = {
+  /** Duet: two clocks of the day, yours and theirs, that slide together. */
+  duet(i, b, t, q) {
+    const half = STRIPS / 2, mine = i < half, j = mine ? i : i - half, clock = mine ? q.a : q.b, most = Math.max(1, ...clock), h = Math.min(23, ((j / half) * 24) | 0), R = Math.min(b.w * 0.24, b.h * 0.46);
+    const k = ease(clamp(q.p)), cx = lerp(b.x + b.w * (mine ? 0.25 : 0.75), b.cx, k), a = -PI / 2 + ((j + 0.5) / half) * TAU, v = clock[h] / most;
+    return ray(cx, b.cy, a, R * 0.26, R * (0.3 + 0.7 * v), 2.6 * b.k, 1.4 * b.k, mine ? C.clay : C.sky, mine ? 1 : 0.85);
+  },
   /** Two piles of paper side by side, dropped in plank by plank. Curious or commanding, plan first. */
   piles(i, b, t, q) {
     const nL = Math.max(1, Math.round(STRIPS * q.a / (q.a + q.b))), left = i < nL, j = left ? i : i - nL, n = left ? nL : STRIPS - nL, rh = Math.min((b.h * 0.8) / Math.max(nL, STRIPS - nL), 7 * b.k);

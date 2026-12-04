@@ -15,6 +15,7 @@ import { tell, yearsBefore } from './story.mjs';
 import { demoDays } from './demo.mjs';
 import { page } from './page.mjs';
 import { browsers, film } from './export.mjs';
+import { makeCode, readCode } from './duet.mjs';
 
 const HELP = `Agents Wrapped: your year with your coding agents, as an interactive page, a video and pictures.
 
@@ -33,6 +34,7 @@ const HELP = `Agents Wrapped: your year with your coding agents, as an interacti
   --also <folder>      Add a .claude folder copied from another computer or a backup.
   --git                Count commits that credit Claude, in folders where you used it.
   --note <file>        A short note to show near the end (plain text).
+  --duet <code>        Compare your year with a friend's. Swap the duet code saved next to your page.
   --hide note,typos    Leave chapters out of the page, video and pictures before you share.
                        Names: first count guess year words typos talk weather curious clock squares rest
                        kinds crew models hands helpers stop plan juggler cowrote peak travel then bond you note next
@@ -47,7 +49,7 @@ const HELP = `Agents Wrapped: your year with your coding agents, as an interacti
 const list = { type: 'string', multiple: true, default: [] };
 let o;
 try {
-  o = parseArgs({ options: { year: { type: 'string' }, days: { type: 'string' }, from: { type: 'string' }, to: { type: 'string' }, hide: { type: 'string' }, name: { type: 'string', default: '' }, only: { type: 'string' }, skip: { type: 'string' }, chat: list, import: list, also: list, git: { type: 'boolean' }, note: { type: 'string' }, again: { type: 'boolean' }, look: { type: 'boolean' }, out: { type: 'string' }, 'no-diary': { type: 'boolean' }, 'no-open': { type: 'boolean' }, 'no-video': { type: 'boolean' }, demo: { type: 'boolean' }, help: { type: 'boolean', short: 'h' } } }).values;
+  o = parseArgs({ options: { year: { type: 'string' }, days: { type: 'string' }, from: { type: 'string' }, to: { type: 'string' }, hide: { type: 'string' }, duet: { type: 'string' }, name: { type: 'string', default: '' }, only: { type: 'string' }, skip: { type: 'string' }, chat: list, import: list, also: list, git: { type: 'boolean' }, note: { type: 'string' }, again: { type: 'boolean' }, look: { type: 'boolean' }, out: { type: 'string' }, 'no-diary': { type: 'boolean' }, 'no-open': { type: 'boolean' }, 'no-video': { type: 'boolean' }, demo: { type: 'boolean' }, help: { type: 'boolean', short: 'h' } } }).values;
 } catch (e) { stop(`${e.message}\n\n${HELP}`); }
 if (o.help) { console.log(HELP); process.exit(0); }
 
@@ -156,12 +158,15 @@ if (o.look) {
 const days = o.demo ? demoDays(year) : joinAgents(byAgent);
 const note = o.note ? readFileSync(path(o.note), 'utf8').trim().slice(0, 900) : '';
 const s = tell(days, { from: FROM, to: TO, name: o.name.trim().slice(0, 24), label: LABEL, note }); s.hide = hide;
+// Duet: a friend's code, read as plain counts. Your own code is saved next to the page for them.
+if (o.duet) { const t = existsSync(path(o.duet)) && !o.duet.startsWith('AW1.') ? readFileSync(path(o.duet), 'utf8') : o.duet; try { s.duet = readCode(t); } catch (e) { stop(e.message); } }
 if (!back && !range) s.before = o.demo ? [{ year: year - 1, prompts: 1204, days: 88, agent: 'Cursor', kind: 'fix' }] : yearsBefore(days, year);
 if (s.prompts < 5) stop(`I only found ${s.prompts} messages for ${LABEL}, which isn't enough for a story. Try another --year, or add a claude.ai export with --chat.`);
 
 const id = range ? `${dayKeyOf(FROM)}-to-${dayKeyOf(TO)}` : back ? `last-${back}-days` : o.demo ? `${year}-demo` : year;
 save(`stats-${id}.json`, JSON.stringify(s, null, 1));
 const file = save(`agents-wrapped-${id}.html`, page(s));
+const duet = makeCode(s); save(`duet-code-${id}.txt`, duet + '\n'); say(`Your duet code is in duet-code-${id}.txt. Send it to a friend, and add theirs with --duet. It holds only counts.`);
 for (const n of notes) say('Note: ' + n);
 console.log(file);
 if (!o['no-open']) {
