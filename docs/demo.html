@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-h0GOtB28UYc7Zm1s9WujrU+6ix5kw9+HdHRI2Z0hCdc='; style-src 'sha256-16GNcBXoX8qVvnQ0kYmjF3qr4c9wk5l0MQQapjha5Oc='; font-src data:; img-src data: blob:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-hdXVKJbM4kOIAKxYxTVxjljbdIsu+6jPN4DlvzuGtTY='; style-src 'sha256-7tQr7v0t8GNvz79BslZxOa334ieSIqJpG5/G3I9P/pQ='; font-src data:; img-src data: blob:; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex">
@@ -26,6 +26,17 @@ body:not(.wet) #water,.wet #art{visibility:hidden}
 #phone{color:var(--fg);transition:color .35s .12s}
 button,input{font:inherit;color:inherit}
 button{min-height:44px;padding:0 16px;white-space:nowrap;border:1.5px solid currentColor;border-radius:6px;background:none;cursor:pointer;touch-action:manipulation}
+button:has(>.i){display:inline-flex;align-items:center;justify-content:center;gap:9px}
+#menu,#sound,#back,#keep,.shut{width:44px;padding:0;flex:none}
+.i{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.i-quiet,.off .i-loud,.i-again,.last .i-next{display:none}
+.off .i-quiet,.last .i-again{display:block}
+.main{padding-left:18px}
+.choices .i{width:18px;height:18px}
+.choices button:has(>.i){gap:7px}
+.safe{display:flex;align-items:center;gap:7px}.safe .i{width:16px;height:16px}
+.tips li{display:grid;grid-template-columns:auto 1fr;column-gap:12px;align-items:start}.tips .i{width:24px;height:24px;margin-top:1px}.tips p{grid-column:2}
+#say{display:flex;align-items:center;gap:8px}
 button:disabled{cursor:default;opacity:.35}
 :focus-visible{outline:3px solid var(--fg);outline-offset:3px}
 #stage:focus{outline:none}
@@ -33,9 +44,9 @@ button:disabled{cursor:default;opacity:.35}
 
 header,footer{position:fixed;left:0;right:0;z-index:5;display:flex;align-items:center;gap:8px;padding-inline:max(clamp(16px,5cqw,40px),env(safe-area-inset-left)) max(clamp(16px,5cqw,40px),env(safe-area-inset-right))}
 header{top:env(safe-area-inset-top);height:64px;justify-content:flex-end}
-header button{border-color:transparent;padding:0 8px;font-size:.9375rem}
-header button:first-of-type{margin-right:auto;margin-left:-8px}
-#sound{margin-right:-8px;min-width:92px;text-align:right}
+header button{border-color:transparent}
+#menu{margin:0 auto 0 -11px}
+#sound{margin-right:-11px}
 #track{position:absolute;top:8px;left:clamp(16px,5cqw,40px);right:clamp(16px,5cqw,40px);display:flex;gap:3px}
 #track i{flex:1;height:3px;background:currentColor;opacity:.22;transition:opacity .4s}
 #track i.on{opacity:1}
@@ -119,15 +130,17 @@ input:disabled{opacity:.35;cursor:default}
 dialog{margin:auto;width:calc(var(--fw) - 32px);max-height:calc(var(--fh) - 32px);padding:20px;border:0;border-radius:8px;background:#fffdf8;color:var(--ink);--fg:var(--ink);overscroll-behavior:contain}
 dialog::backdrop{background:rgb(20 20 19/.6)}
 dialog h2{font:600 1.75rem/1.1 var(--serif);margin-bottom:14px}
-dialog ol{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
-dialog li button{width:100%;height:96px;padding:10px 12px;text-align:left;display:flex;align-items:flex-end;border:0;background:var(--c)!important;font:600 1.125rem/1.1 var(--serif)}
+dialog ol{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px}
+dialog li button{width:100%;height:88px;padding:10px 12px;white-space:normal;text-align:left;display:flex!important;flex-direction:column;align-items:flex-start!important;justify-content:space-between!important;border:0;background:var(--c)!important;font:600 1.125rem/1.1 var(--serif)}
 dialog li button.dark{color:var(--ivory)}
 dialog li button:hover,dialog [aria-current]{box-shadow:inset 0 0 0 3px var(--ink)}
 dialog li button.dark:hover,dialog .dark[aria-current]{box-shadow:inset 0 0 0 3px #d97757}
-.shut{margin-top:14px}
+dialog .top{display:flex;align-items:center;justify-content:space-between;margin:-6px -8px 10px 0}
+dialog .top h2{margin:0}
+.shut{border-color:transparent}
 #say{position:fixed;z-index:6;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%);padding:10px 16px;border-radius:6px;background:var(--fg);color:var(--ivory);opacity:0;visibility:hidden;transition:opacity .2s,visibility .2s;white-space:nowrap}
 .dark #say{color:var(--ink)}#say.on{opacity:1;visibility:visible}
-@container phone (max-width:359px){footer button{padding:0 12px}footer #next{min-width:88px}}
+@container phone (max-width:359px){footer #next{padding:0 14px}}
 @container phone (max-height:640px){.tail{font-size:.9375rem;line-height:1.36}.small{font-size:.8125rem;line-height:1.32}.big{font-size:min(11cqw,2.5rem)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important;transition-delay:0s!important}}
 </style>
@@ -138,20 +151,66 @@ dialog li button.dark:hover,dialog .dark[aria-current]{box-shadow:inset 0 0 0 3p
 <div id="phone">
 <header>
   <div id="track" aria-hidden="true"></div>
-  <button id="menu" type="button">All chapters</button>
-  <button id="sound" type="button" aria-pressed="false">Sound on</button>
+  <button id="menu" type="button" aria-label="All chapters" title="All chapters"><svg class="i i-grid" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.2 4h4.1a1.2 1.2 0 0 1 1.2 1.2v4.1a1.2 1.2 0 0 1 -1.2 1.2h-4.1a1.2 1.2 0 0 1 -1.2 -1.2v-4.1a1.2 1.2 0 0 1 1.2 -1.2zM14.7 4h4.1a1.2 1.2 0 0 1 1.2 1.2v4.1a1.2 1.2 0 0 1 -1.2 1.2h-4.1a1.2 1.2 0 0 1 -1.2 -1.2v-4.1a1.2 1.2 0 0 1 1.2 -1.2zM5.2 13.5h4.1a1.2 1.2 0 0 1 1.2 1.2v4.1a1.2 1.2 0 0 1 -1.2 1.2h-4.1a1.2 1.2 0 0 1 -1.2 -1.2v-4.1a1.2 1.2 0 0 1 1.2 -1.2zM14.7 13.5h4.1a1.2 1.2 0 0 1 1.2 1.2v4.1a1.2 1.2 0 0 1 -1.2 1.2h-4.1a1.2 1.2 0 0 1 -1.2 -1.2v-4.1a1.2 1.2 0 0 1 1.2 -1.2z"/></svg></button>
+  <button id="sound" type="button" aria-label="Turn the sound off" title="Turn the sound off"><svg class="i i-loud" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9.2a4 4 0 0 1 0 5.6M18.2 6.5a7.8 7.8 0 0 1 0 11"/></svg><svg class="i i-quiet" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM16 9.5l5 5M21 9.5l-5 5"/></svg></button>
 </header>
 <main id="stage" tabindex="-1"></main>
 <footer>
-  <button id="back" type="button">Back</button>
-  <button id="keep" type="button">Save picture</button>
-  <button id="next" type="button">Next</button>
+  <button id="back" type="button" aria-label="Back" title="Back"><svg class="i i-back" viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 12h-15M10.5 6l-6 6 6 6"/></svg></button>
+  <button id="keep" type="button" aria-label="Save this picture" title="Save this picture"><svg class="i i-save" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M4.5 19.5h15"/></svg></button>
+  <button id="next" type="button"><span>Next</span><svg class="i i-next" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12h15M13.5 6l6 6-6 6"/></svg><svg class="i i-again" viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 12a7.5 7.5 0 1 1-2.3-5.4M19.5 3.5v4h-4"/></svg></button>
 </footer>
 <p id="say" role="status"></p>
 </div>
 <dialog id="all" aria-label="All chapters"></dialog>
 <script>"use strict";
-const STORY={"v":1,"label":"2026","name":"Nilu","note":"You asked a lot of good questions this year, and you did not settle for the first answer.\n\nOctober was something else. I hope you slept after that.\n\nSee you in January.","from":"2026-01-01","days":365,"daily":[0,0,0,0,0,30,11,0,0,0,0,31,26,36,9,23,0,8,39,35,18,22,8,12,0,36,31,30,18,15,3,11,15,9,44,51,0,18,0,39,18,32,24,0,11,0,11,0,18,16,0,16,3,30,28,36,46,29,0,16,37,25,31,0,22,0,0,31,10,24,21,23,11,3,10,15,13,0,0,3,10,22,0,23,4,14,5,0,15,9,0,0,6,0,2,7,0,7,9,0,0,0,3,5,14,13,11,2,0,11,0,0,0,6,0,2,11,0,0,5,0,3,0,13,18,19,6,19,6,4,22,0,0,17,29,4,11,0,17,16,0,0,8,0,0,26,18,34,43,15,4,20,0,9,15,0,0,12,9,37,22,22,54,0,21,22,0,23,35,59,7,10,23,24,30,15,31,19,14,31,61,22,34,51,18,0,27,54,47,50,61,0,0,0,0,0,0,0,0,0,0,0,0,0,23,0,18,0,42,32,18,47,10,0,41,38,0,32,33,14,0,0,18,13,26,24,7,0,0,8,28,0,8,0,0,21,30,0,23,26,6,7,27,0,10,24,0,0,0,19,17,23,9,24,6,8,8,20,21,5,13,0,2,0,0,16,0,33,7,5,0,0,10,32,0,6,5,0,38,33,45,37,0,0,33,50,9,43,192,13,0,19,19,13,0,40,18,8,43,31,61,18,13,0,0,34,50,40,23,29,0,0,60,37,70,22,59,26,0,16,34,16,60,38,0,0,74,78,60,32,55,13,0,63,77,37,30,19,26,12,28,35,37,21,50,0,8,73,14,38,49,62,0,0,20,59,58,52,55,19,14,33,16,41,11],"dayKind":[null,null,null,null,null,"build","build",null,null,null,null,"build","explore","explore","explore","explore",null,"build","build","explore","build","explore","build","build",null,"build","explore","explore","build","explore","build","build","build","build","build","fix",null,"build",null,"explore","explore","build","build",null,"build",null,"build",null,"build","explore",null,"explore","build","explore","fix","explore","explore","explore",null,"fix","explore","build","build",null,"explore",null,null,"explore","explore","build","build","explore","explore","build","build","explore","build",null,null,"build","explore","explore",null,"explore","build","build","build",null,"fix","build",null,null,"explore",null,"explore","explore",null,"explore","explore",null,null,null,"build","build","build","explore","explore","explore",null,"build",null,null,null,"build",null,null,"explore",null,null,"build",null,"build",null,"build","explore","build","build","build","build","build","explore",null,null,"explore","explore","build","explore",null,"fix","explore",null,null,"build",null,null,"explore","explore","explore","explore","build","build","build",null,"explore","build",null,null,"build","explore","fix","build","explore","fix",null,"explore","explore",null,"explore","fix","explore","explore","explore","build","explore","explore","build","fix","explore","build","build","build","explore","explore","explore","explore",null,"explore","fix","explore","build","build",null,null,null,null,null,null,null,null,null,null,null,null,null,"build",null,"build",null,"explore","build","explore","explore","explore",null,"explore","explore",null,"build","build","build",null,null,"explore","build","build","build","build",null,null,"fix","build",null,"build",null,null,"explore","explore",null,"explore","explore","build","explore","build",null,"explore","build",null,null,null,"explore","build","explore","explore","explore","build","fix","build","explore","fix","explore","build",null,"explore",null,null,"fix",null,"explore","build","build",null,null,"build","explore",null,"build","build",null,"build","build","build","explore",null,null,"fix","explore","build","explore","explore","explore",null,"build","explore","build",null,"build","build","build","explore","fix","build","fix","build",null,null,"build","build","build","explore","build",null,null,"explore","explore","explore","explore","explore","explore",null,"build","build","fix","fix","build",null,null,"build","build","explore","explore","explore","build",null,"explore","build","explore","explore","build","build","build","build","explore","build","build","explore",null,"build","explore","build","explore","build","explore",null,null,"build","explore","explore","explore","explore","explore","build","build","build","explore","explore"],"prompts":6500,"words":192975,"images":518,"questions":1958,"longest":560,"chats":732,"clock":[494,434,296,214,169,99,49,14,4,0,11,26,61,113,179,209,336,409,507,559,560,624,575,558],"active":259,"hours":1047,"first":{"day":5,"minute":527},"streak":{"days":18,"from":167},"best":{"day":288,"prompts":192,"hours":[8,12,8,8,3,1,1,3,0,0,0,0,5,6,10,7,13,13,17,14,11,22,12,18]},"kinds":{"explore":2076,"fix":1575,"build":1855,"design":639,"write":506,"ship":461,"plan":370},"phrases":[["please",1418],["make sure",798],["one more thing",707],["perfect",577],["why",531],["thank you",458],["not working",390],["wait",252]],"typos":{"total":237,"top":[["everything",113],["function",62],["please",26],["should",24],["change",12]]},"projects":{"count":13,"share":0.6153846153846154},"agents":[{"name":"Claude Code","prompts":4908,"days":259,"first":5,"last":364},{"name":"Codex","prompts":1301,"days":253,"first":5,"last":364},{"name":"Cursor","prompts":291,"days":115,"first":5,"last":364}],"models":[{"name":"Opus 5.5","replies":16829,"share":0.3697462375041195,"days":95,"first":244,"month":"2026-12"},{"name":"Opus 5","replies":10172,"share":0.22348676260573438,"days":99,"first":92,"month":"2026-06"},{"name":"Sonnet 4.5","replies":7526,"share":0.16535208173129737,"days":65,"first":5,"month":"2026-02"},{"name":"GPT 5.3 Codex","replies":3181,"share":0.06988904756673624,"days":194,"first":92,"month":"2026-12"},{"name":"Sonnet 5.5","replies":3027,"share":0.06650554762166319,"days":95,"first":244,"month":"2026-12"}],"modelCount":7,"tools":[["Ran commands",16758],["Read files",13464],["Edited files",11071],["Searched the code",5704],["Searched the web",1318],["Called in helpers",312]],"langs":[["Python",4522],["TypeScript",3151],["Markdown",1299],["SQL",631]],"work":{"replies":45500,"words":1547000,"right":119,"helpers":338,"plans":0,"skills":192,"commits":782,"stopped":80},"months":[{"key":"2026-01","prompts":441,"days":20,"kind":"explore","model":"Sonnet 4.5","agent":"Codex","best":[18,39]},{"key":"2026-02","prompts":505,"days":21,"kind":"explore","model":"Sonnet 4.5","agent":"Codex","best":[35,51]},{"key":"2026-03","prompts":397,"days":24,"kind":"explore","model":"Sonnet 4.5","agent":"Codex","best":[60,37]},{"key":"2026-04","prompts":114,"days":16,"kind":"explore","model":"Opus 5","agent":"Codex","best":[104,14]},{"key":"2026-05","prompts":352,"days":22,"kind":"explore","model":"Opus 5","agent":"Claude Code","best":[148,43]},{"key":"2026-06","prompts":625,"days":25,"kind":"explore","model":"Opus 5","agent":"Claude Code","best":[180,61]},{"key":"2026-07","prompts":544,"days":15,"kind":"explore","model":"Opus 5","agent":"Claude Code","best":[190,61]},{"key":"2026-08","prompts":440,"days":21,"kind":"explore","model":"Opus 5","agent":"Claude Code","best":[214,41]},{"key":"2026-09","prompts":280,"days":20,"kind":"explore","model":"Opus 5.5","agent":"Claude Code","best":[267,33]},{"key":"2026-10","prompts":819,"days":24,"kind":"explore","model":"Opus 5.5","agent":"Claude Code","best":[288,192]},{"key":"2026-11","prompts":989,"days":23,"kind":"explore","model":"Opus 5.5","agent":"Claude Code","best":[327,78]},{"key":"2026-12","prompts":994,"days":28,"kind":"explore","model":"Opus 5.5","agent":"Claude Code","best":[334,77]}],"coverage":{"workFrom":5,"workDays":259,"partial":false},"persona":{"name":"The Evening Explorer","when":"Evening","sky":"sunset","role":"Explorer","picture":"peaks","line":"You ask the next question before the first answer has cooled down.","kind":"explore","second":"a nose for trouble"},"quirks":[{"id":"night","score":1.9,"picture":"moon","lead":"While everyone was asleep, you sent","big":"1,607 messages","tail":"between midnight and 5 am. That is 25% of everything you said."},{"id":"stubborn","score":1.33,"picture":"hammer","lead":"It did not always work","big":"390 times","tail":"you said so. And then you kept going."}],"bond":{"name":"Housemates","close":0.62,"line":"You were together on 259 of 365 days. At this point it should help with the rent."},"colours":2,"next":[["Say it once","You wrote “make sure” 798 times. Put what it means to you in a CLAUDE.md file and every session starts out knowing."],["Plan before you build","I didn’t see plan mode in your sessions. Press Shift and Tab before a big job and read the plan first. It is cheaper to change a plan than a build."],["Come back next month","Run this again every few weeks. It keeps a diary of numbers, so next year’s story has every month in it."]],"before":[{"year":2025,"prompts":1204,"days":88,"agent":"Cursor","kind":"fix"}]};
+const STORY={"v":1,"label":"2026","name":"Nilu","note":"You asked a lot of good questions this year, and you did not settle for the first answer.\n\nOctober was something else. I hope you slept after that.\n\nSee you in January.","from":"2026-01-01","days":365,"daily":[0,0,0,0,0,30,11,0,0,0,0,31,26,36,9,23,0,8,39,35,18,22,8,12,0,36,31,30,18,15,3,11,15,9,44,51,0,18,0,39,18,32,24,0,11,0,11,0,18,16,0,16,3,30,28,36,46,29,0,16,37,25,31,0,22,0,0,31,10,24,21,23,11,3,10,15,13,0,0,3,10,22,0,23,4,14,5,0,15,9,0,0,6,0,2,7,0,7,9,0,0,0,3,5,14,13,11,2,0,11,0,0,0,6,0,2,11,0,0,5,0,3,0,13,18,19,6,19,6,4,22,0,0,17,29,4,11,0,17,16,0,0,8,0,0,26,18,34,43,15,4,20,0,9,15,0,0,12,9,37,22,22,54,0,21,22,0,23,35,59,7,10,23,24,30,15,31,19,14,31,61,22,34,51,18,0,27,54,47,50,61,0,0,0,0,0,0,0,0,0,0,0,0,0,23,0,18,0,42,32,18,47,10,0,41,38,0,32,33,14,0,0,18,13,26,24,7,0,0,8,28,0,8,0,0,21,30,0,23,26,6,7,27,0,10,24,0,0,0,19,17,23,9,24,6,8,8,20,21,5,13,0,2,0,0,16,0,33,7,5,0,0,10,32,0,6,5,0,38,33,45,37,0,0,33,50,9,43,192,13,0,19,19,13,0,40,18,8,43,31,61,18,13,0,0,34,50,40,23,29,0,0,60,37,70,22,59,26,0,16,34,16,60,38,0,0,74,78,60,32,55,13,0,63,77,37,30,19,26,12,28,35,37,21,50,0,8,73,14,38,49,62,0,0,20,59,58,52,55,19,14,33,16,41,11],"dayKind":[null,null,null,null,null,"build","build",null,null,null,null,"build","explore","explore","explore","explore",null,"build","build","explore","build","explore","build","build",null,"build","explore","explore","build","explore","build","build","build","build","build","fix",null,"build",null,"explore","explore","build","build",null,"build",null,"build",null,"build","explore",null,"explore","build","explore","fix","explore","explore","explore",null,"fix","explore","build","build",null,"explore",null,null,"explore","explore","build","build","explore","explore","build","build","explore","build",null,null,"build","explore","explore",null,"explore","build","build","build",null,"fix","build",null,null,"explore",null,"explore","explore",null,"explore","explore",null,null,null,"build","build","build","explore","explore","explore",null,"build",null,null,null,"build",null,null,"explore",null,null,"build",null,"build",null,"build","explore","build","build","build","build","build","explore",null,null,"explore","explore","build","explore",null,"fix","explore",null,null,"build",null,null,"explore","explore","explore","explore","build","build","build",null,"explore","build",null,null,"build","explore","fix","build","explore","fix",null,"explore","explore",null,"explore","fix","explore","explore","explore","build","explore","explore","build","fix","explore","build","build","build","explore","explore","explore","explore",null,"explore","fix","explore","build","build",null,null,null,null,null,null,null,null,null,null,null,null,null,"build",null,"build",null,"explore","build","explore","explore","explore",null,"explore","explore",null,"build","build","build",null,null,"explore","build","build","build","build",null,null,"fix","build",null,"build",null,null,"explore","explore",null,"explore","explore","build","explore","build",null,"explore","build",null,null,null,"explore","build","explore","explore","explore","build","fix","build","explore","fix","explore","build",null,"explore",null,null,"fix",null,"explore","build","build",null,null,"build","explore",null,"build","build",null,"build","build","build","explore",null,null,"fix","explore","build","explore","explore","explore",null,"build","explore","build",null,"build","build","build","explore","fix","build","fix","build",null,null,"build","build","build","explore","build",null,null,"explore","explore","explore","explore","explore","explore",null,"build","build","fix","fix","build",null,null,"build","build","explore","explore","explore","build",null,"explore","build","explore","explore","build","build","build","build","explore","build","build","explore",null,"build","explore","build","explore","build","explore",null,null,"build","explore","explore","explore","explore","explore","build","build","build","explore","explore"],"prompts":6500,"words":192975,"images":518,"questions":1958,"longest":560,"chats":732,"clock":[494,434,296,214,169,99,49,14,4,0,11,26,61,113,179,209,336,409,507,559,560,624,575,558],"active":259,"hours":1047,"first":{"day":5,"minute":527},"streak":{"days":18,"from":167},"best":{"day":288,"prompts":192,"hours":[8,12,8,8,3,1,1,3,0,0,0,0,5,6,10,7,13,13,17,14,11,22,12,18]},"kinds":{"explore":2076,"fix":1575,"build":1855,"design":639,"write":506,"ship":461,"plan":370},"phrases":[["please",1418],["make sure",798],["one more thing",707],["perfect",577],["why",531],["thank you",458],["not working",390],["wait",252]],"typos":{"total":237,"top":[["everything",113],["function",62],["please",26],["should",24],["change",12]]},"projects":{"count":13,"share":0.6153846153846154},"agents":[{"name":"Claude Code","prompts":4908,"days":259,"first":5,"last":364},{"name":"Codex","prompts":1301,"days":253,"first":5,"last":364},{"name":"Cursor","prompts":291,"days":115,"first":5,"last":364}],"models":[{"name":"Opus 5.5","replies":16829,"share":0.3697462375041195,"days":95,"first":244,"month":"2026-12"},{"name":"Opus 5","replies":10172,"share":0.22348676260573438,"days":99,"first":92,"month":"2026-06"},{"name":"Sonnet 4.5","replies":7526,"share":0.16535208173129737,"days":65,"first":5,"month":"2026-02"},{"name":"GPT 5.3 Codex","replies":3181,"share":0.06988904756673624,"days":194,"first":92,"month":"2026-12"},{"name":"Sonnet 5.5","replies":3027,"share":0.06650554762166319,"days":95,"first":244,"month":"2026-12"}],"modelCount":7,"tools":[["Ran commands",16758],["Read files",13464],["Edited files",11071],["Searched the code",5704],["Searched the web",1318],["Called in helpers",312]],"langs":[["Python",4522],["TypeScript",3151],["Markdown",1299],["SQL",631]],"work":{"replies":45500,"words":1547000,"right":119,"helpers":338,"plans":0,"skills":192,"commits":782,"stopped":80},"months":[{"key":"2026-01","prompts":441,"days":20,"kind":"explore","model":"Sonnet 4.5","agent":"Codex","best":[18,39]},{"key":"2026-02","prompts":505,"days":21,"kind":"explore","model":"Sonnet 4.5","agent":"Codex","best":[35,51]},{"key":"2026-03","prompts":397,"days":24,"kind":"explore","model":"Sonnet 4.5","agent":"Codex","best":[60,37]},{"key":"2026-04","prompts":114,"days":16,"kind":"explore","model":"Opus 5","agent":"Codex","best":[104,14]},{"key":"2026-05","prompts":352,"days":22,"kind":"explore","model":"Opus 5","agent":"Claude Code","best":[148,43]},{"key":"2026-06","prompts":625,"days":25,"kind":"explore","model":"Opus 5","agent":"Claude Code","best":[180,61]},{"key":"2026-07","prompts":544,"days":15,"kind":"explore","model":"Opus 5","agent":"Claude Code","best":[190,61]},{"key":"2026-08","prompts":440,"days":21,"kind":"explore","model":"Opus 5","agent":"Claude Code","best":[214,41]},{"key":"2026-09","prompts":280,"days":20,"kind":"explore","model":"Opus 5.5","agent":"Claude Code","best":[267,33]},{"key":"2026-10","prompts":819,"days":24,"kind":"explore","model":"Opus 5.5","agent":"Claude Code","best":[288,192]},{"key":"2026-11","prompts":989,"days":23,"kind":"explore","model":"Opus 5.5","agent":"Claude Code","best":[327,78]},{"key":"2026-12","prompts":994,"days":28,"kind":"explore","model":"Opus 5.5","agent":"Claude Code","best":[334,77]}],"coverage":{"workFrom":5,"workDays":259,"partial":false},"persona":{"name":"The Evening Explorer","when":"Evening","sky":"sunset","role":"Explorer","picture":"peaks","line":"You ask the next question before the first answer has cooled down.","kind":"explore","second":"a nose for trouble"},"quirks":[{"id":"night","score":1.9,"picture":"moon","lead":"While everyone was asleep, you sent","big":"1,607 messages","tail":"between midnight and 5 am. That is 25% of everything you said."},{"id":"stubborn","score":1.33,"picture":"hammer","lead":"It did not always work","big":"390 times","tail":"you said so. And then you kept going."}],"bond":{"name":"Housemates","close":0.62,"line":"You were together on 259 of 365 days. At this point it should help with the rent."},"colours":2,"next":[["Say it once","You wrote “make sure” 798 times. Put what it means to you in a CLAUDE.md file and every session starts out knowing.","file"],["Plan before you build","I didn’t see plan mode in your sessions. Press Shift and Tab before a big job and read the plan first. It is cheaper to change a plan than a build.","plan"],["Come back next month","Run this again every few weeks. It keeps a diary of numbers, so next year’s story has every month in it.","calendar"]],"before":[{"year":2025,"prompts":1204,"days":88,"agent":"Cursor","kind":"fix"}]};
+const ICON={
+  "grid": "M5.2 4h4.1a1.2 1.2 0 0 1 1.2 1.2v4.1a1.2 1.2 0 0 1 -1.2 1.2h-4.1a1.2 1.2 0 0 1 -1.2 -1.2v-4.1a1.2 1.2 0 0 1 1.2 -1.2zM14.7 4h4.1a1.2 1.2 0 0 1 1.2 1.2v4.1a1.2 1.2 0 0 1 -1.2 1.2h-4.1a1.2 1.2 0 0 1 -1.2 -1.2v-4.1a1.2 1.2 0 0 1 1.2 -1.2zM5.2 13.5h4.1a1.2 1.2 0 0 1 1.2 1.2v4.1a1.2 1.2 0 0 1 -1.2 1.2h-4.1a1.2 1.2 0 0 1 -1.2 -1.2v-4.1a1.2 1.2 0 0 1 1.2 -1.2zM14.7 13.5h4.1a1.2 1.2 0 0 1 1.2 1.2v4.1a1.2 1.2 0 0 1 -1.2 1.2h-4.1a1.2 1.2 0 0 1 -1.2 -1.2v-4.1a1.2 1.2 0 0 1 1.2 -1.2z",
+  "loud": "M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9.2a4 4 0 0 1 0 5.6M18.2 6.5a7.8 7.8 0 0 1 0 11",
+  "quiet": "M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM16 9.5l5 5M21 9.5l-5 5",
+  "back": "M19.5 12h-15M10.5 6l-6 6 6 6",
+  "next": "M4.5 12h15M13.5 6l6 6-6 6",
+  "save": "M12 4v11M7.5 10.5L12 15l4.5-4.5M4.5 19.5h15",
+  "again": "M19.5 12a7.5 7.5 0 1 1-2.3-5.4M19.5 3.5v4h-4",
+  "shut": "M6 6l12 12M18 6L6 18",
+  "check": "M5 12.5l4.5 4.5L19 7.5",
+  "gift": "M5.7 10.4h12.6a1.2 1.2 0 0 1 1.2 1.2v7.2a1.2 1.2 0 0 1 -1.2 1.2h-12.6a1.2 1.2 0 0 1 -1.2 -1.2v-7.2a1.2 1.2 0 0 1 1.2 -1.2zM4.2 6.8h15.6a1 1 0 0 1 1 1v1.6a1 1 0 0 1 -1 1h-15.6a1 1 0 0 1 -1 -1v-1.6a1 1 0 0 1 1 -1zM12 6.8V20M12 6.8C9.5 6.8 7.2 5.8 7.2 4.3 7.2 2.6 10.6 2.6 12 6.8c1.4-4.2 4.8-4.2 4.8-2.5 0 1.5-2.3 2.5-4.8 2.5",
+  "lock": "M6.6 10.5h10.8a1.6 1.6 0 0 1 1.6 1.6v6.3a1.6 1.6 0 0 1 -1.6 1.6h-10.8a1.6 1.6 0 0 1 -1.6 -1.6v-6.3a1.6 1.6 0 0 1 1.6 -1.6zM8 10.5V8a4 4 0 0 1 8 0v2.5",
+  "flame": "M12 3.5c.6 3.2 5.5 5.2 5.5 10a5.5 5.5 0 0 1-11 0c0-2 .9-3.3 2-4.4.3 1.3 1 2 1.8 2.2-.3-3 .3-5.8 1.7-7.8z",
+  "eye": "M2.8 12S6.2 5.8 12 5.8 21.2 12 21.2 12 17.8 18.2 12 18.2 2.8 12 2.8 12zM9.2 12a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0z",
+  "shuffle": "M4 7h3.2c4.6 0 5 10 9.6 10H20M17.4 14.4L20 17l-2.6 2.6M4 17h3.2c1.6 0 2.7-1.2 3.5-2.7M13.3 9.7C14.1 8.2 15.2 7 16.8 7H20M17.4 4.4L20 7l-2.6 2.6",
+  "scissors": "M3.5 6.5a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0zM3.5 17.5a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0zM8.1 7.9L20 17M8.1 16.1L20 7",
+  "cards": "M5.4 7h7.7a1.4 1.4 0 0 1 1.4 1.4v10.2a1.4 1.4 0 0 1 -1.4 1.4h-7.7a1.4 1.4 0 0 1 -1.4 -1.4v-10.2a1.4 1.4 0 0 1 1.4 -1.4zM8.5 4h9.6A1.9 1.9 0 0 1 20 5.9V17",
+  "design": "M20 4c-5 1.2-9 5-10.6 8.6l2 2C15 13 18.8 9 20 4zM9 13.4c-2.6-.2-3.2 2-3.4 3.8-.1 1-.7 1.8-1.6 2.3 3.2.9 7-.3 7-3.6",
+  "fix": "M12 8.5h0a4 4 0 0 1 4 4v3a4 4 0 0 1 -4 4h0a4 4 0 0 1 -4 -4v-3a4 4 0 0 1 4 -4zM9 8.8a3 3 0 0 1 6 0M12 12.5v7M4 10.5l4 1.7M4 19.5l4-2.4M3.5 14.8H8M20 10.5l-4 1.7M20 19.5l-4-2.4M20.5 14.8H16",
+  "build": "M5 13h5.2a1 1 0 0 1 1 1v5a1 1 0 0 1 -1 1h-5.2a1 1 0 0 1 -1 -1v-5a1 1 0 0 1 1 -1zM13.8 13h5.2a1 1 0 0 1 1 1v5a1 1 0 0 1 -1 1h-5.2a1 1 0 0 1 -1 -1v-5a1 1 0 0 1 1 -1zM9.4 4.4h5.2a1 1 0 0 1 1 1v5a1 1 0 0 1 -1 1h-5.2a1 1 0 0 1 -1 -1v-5a1 1 0 0 1 1 -1z",
+  "write": "M4 20l1-4.2L16.3 4.5a1.8 1.8 0 0 1 2.6 0l.6.6a1.8 1.8 0 0 1 0 2.6L8.2 19zM14.2 6.6l3.2 3.2",
+  "explore": "M4.8 11a6.2 6.2 0 1 0 12.4 0a6.2 6.2 0 1 0 -12.4 0zM15.6 15.6L20 20",
+  "ship": "M20.5 3.5L10.5 13.5M20.5 3.5L14.3 20.5l-3.8-7-7-3.8z",
+  "plan": "M3.5 6.3L9 4l6 2.3L20.5 4v13.7L15 20l-6-2.3L3.5 20zM9 4v13.7M15 6.3V20",
+  "terminal": "M5.1 5h13.8a1.6 1.6 0 0 1 1.6 1.6v10.8a1.6 1.6 0 0 1 -1.6 1.6h-13.8a1.6 1.6 0 0 1 -1.6 -1.6v-10.8a1.6 1.6 0 0 1 1.6 -1.6zM7.5 9.5l2.8 2.5-2.8 2.5M12.5 15h4",
+  "file": "M6 3.5h7.5l5 5v12H6zM13.5 3.5v5h5M9 13h6M9 16.5h4",
+  "globe": "M3.7 12a8.3 8.3 0 1 0 16.6 0a8.3 8.3 0 1 0 -16.6 0zM3.7 12h16.6M12 3.7c2.4 2.3 3.5 5 3.5 8.3s-1.1 6-3.5 8.3c-2.4-2.3-3.5-5-3.5-8.3s1.1-6 3.5-8.3z",
+  "people": "M5.8 8.5a3.2 3.2 0 1 0 6.4 0a3.2 3.2 0 1 0 -6.4 0zM3.5 19.5c.3-3.6 2.4-5.4 5.5-5.4s5.2 1.8 5.5 5.4M15 5.6a3.2 3.2 0 0 1 0 5.8M17.2 14.6c2 .7 3.1 2.3 3.3 4.9",
+  "star": "M12 4l2.4 5.2 5.6.7-4.1 3.9 1.1 5.6-5-2.8-5 2.8 1.1-5.6L4 9.9l5.6-.7z",
+  "list": "M10 6.5h10M10 12h10M10 17.5h10M4 6.7l1.2 1.2L7.2 5.5M4 12.2l1.2 1.2L7.2 11M4 17.7l1.2 1.2L7.2 16.5",
+  "plug": "M9 3.5V8M15 3.5V8M6.5 8h11v3.5a5.5 5.5 0 0 1-11 0zM12 17v3.5",
+  "chat": "M4 5.5h16v11h-9L7 20v-3.5H4z",
+  "calendar": "M5.5 5.5h13a1.5 1.5 0 0 1 1.5 1.5v11.5a1.5 1.5 0 0 1 -1.5 1.5h-13a1.5 1.5 0 0 1 -1.5 -1.5v-11.5a1.5 1.5 0 0 1 1.5 -1.5zM4 10h16M8.5 3.5v4M15.5 3.5v4",
+  "clock": "M3.7 12a8.3 8.3 0 1 0 16.6 0a8.3 8.3 0 1 0 -16.6 0zM12 7v5.2l3.4 2",
+  "book": "M12 6.5C10 5 7 4.6 4 5v13.5c3-.4 6 0 8 1.5 2-1.5 5-1.9 8-1.5V5c-3-.4-6 0-8 1.5zM12 6.5V20",
+  "sunrise": "M3.5 18.5h17M7 18.5a5 5 0 0 1 10 0M12 5v4M5 10.4l2.2 2M19 10.4l-2.2 2",
+  "trophy": "M7.5 4h9v5.5a4.5 4.5 0 0 1-9 0zM7.5 5.5H4c0 3 1.2 4.7 3.8 5M16.5 5.5H20c0 3-1.2 4.7-3.8 5M12 14v6M8 20h8",
+  "heart": "M12 19.8C5.5 15.3 3.8 12 3.8 9A4.2 4.2 0 0 1 12 7.5 4.2 4.2 0 0 1 20.2 9c0 3-1.7 6.3-8.2 10.8z",
+  "spark": "M12 3v5M12 16v5M3 12h5M16 12h5M5.6 5.6l3.6 3.6M14.8 14.8l3.6 3.6M5.6 18.4l3.6-3.6M14.8 9.2l3.6-3.6",
+  "person": "M8.2 8a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0 -7.6 0zM4.8 20c.5-4.4 3.2-6.4 7.2-6.4s6.7 2 7.2 6.4",
+  "bulb": "M9.2 17.5h5.6M10 20.5h4M8.9 14.6a5.8 5.8 0 1 1 6.2 0c-.7.5-1 1.2-1 2.1H9.9c0-.9-.3-1.6-1-2.1z",
+  "quote": "M5 6h5v6c0 3-1.5 5-4.5 6M14 6h5v6c0 3-1.5 5-4.5 6",
+  "letter": "M5 5.5h14a1.5 1.5 0 0 1 1.5 1.5v10a1.5 1.5 0 0 1 -1.5 1.5h-14a1.5 1.5 0 0 1 -1.5 -1.5v-10a1.5 1.5 0 0 1 1.5 -1.5zM4 7l8 6.2L20 7",
+  "camera": "M4 7.5h3.5L9 5h6l1.5 2.5H20v11H4zM8.8 12.8a3.2 3.2 0 1 0 6.4 0a3.2 3.2 0 1 0 -6.4 0z",
+  "share": "M7.6 3.5h8.8a1.6 1.6 0 0 1 1.6 1.6v13.8a1.6 1.6 0 0 1 -1.6 1.6h-8.8a1.6 1.6 0 0 1 -1.6 -1.6v-13.8a1.6 1.6 0 0 1 1.6 -1.6zM9.5 14h5M9.5 17h3M9.8 9a2.2 2.2 0 1 0 4.4 0a2.2 2.2 0 1 0 -4.4 0z"
+};
 // One strip of cut paper for each day of the year. Every chapter arranges the same 366 strips its own way,
 // and they travel from one arrangement to the next. A strip is
 //   [x1, y1, x2, y2, width at the start, width at the end, colour, opacity].
@@ -445,6 +504,12 @@ function h(tag, props, ...kids) {
   for (const x of kids.flat()) if (x != null && x !== false) e.append(x);
   return e;
 }
+/** A line icon, as a picture on the page or drawn into the artwork. */
+const icon = (n) => { const ns = document.querySelector('.i').namespaceURI, s = document.createElementNS(ns, 'svg'), p = document.createElementNS(ns, 'path'); s.setAttribute('class', `i i-${n}`); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true'); p.setAttribute('d', ICON[n]); s.append(p); return s; };
+const drawIcon = (ctx, n, x, y, size, colour) => { ctx.save(); ctx.translate(x, y - size / 2); ctx.scale(size / 24, size / 24); ctx.strokeStyle = colour; ctx.lineWidth = 1.9; ctx.lineCap = ctx.lineJoin = 'round'; ctx.stroke(new Path2D(ICON[n])); ctx.restore(); };
+/** Changes what a button says, together with its icon. */
+const say = (button, n, text) => button.replaceChildren(icon(n), text);
+const DID = { 'Ran commands': 'terminal', 'Read files': 'file', 'Edited files': 'write', 'Searched the code': 'explore', 'Searched the web': 'globe', 'Called in helpers': 'people', 'Used skills': 'star', 'Kept the to-do list': 'list', 'Made plans': 'plan', 'Used a browser': 'globe', 'Used connected apps': 'plug', 'Published pages': 'ship', 'Asked you questions': 'chat' };
 const b_ = (x) => h('b', null, String(x)), lead = (...x) => h('p', { class: 'lead' }, x), big = (...x) => h('h1', { class: 'big' }, x), 
   /** A headline that stays on one line, sized for the longest text it will ever hold. */
   one = (n, ...x) => { const e = big(...x); e.classList.add('one'); e.style.setProperty('--n', String(Math.max(5, n))); return e; },
@@ -476,7 +541,7 @@ const BOLD = [C.sky, C.olive, C.fig, C.clay, C.kraft], PALE = [C.cactus, C.coral
 const quirkChapter = (n) => {
   const k = S.quirks[n]; if (!k) return null; const said = k.tail.replace('{day}', k.day >= 0 ? dayName(k.day) : '');
   return {
-    id: `only${n + 1}`, title: n ? 'Also very you' : 'Very you', bg: MINE.bold(n + 4), liquid: true, mood: { root: n ? 5 : 2, level: 2 }, q: () => ({ p: 0, lines: engraving(k.picture), ink: n ? C.ink : C.ivory }), art: A.engrave,
+    id: `only${n + 1}`, icon: 'star', title: n ? 'Also very you' : 'Very you', bg: MINE.bold(n + 4), liquid: true, mood: { root: n ? 5 : 2, level: 2 }, q: () => ({ p: 0, lines: engraving(k.picture), ink: n ? C.ink : C.ivory }), art: A.engrave,
     body: () => [lead(k.lead), one(k.big.length, k.big), tail(said)], begin: (api, q) => api.run(1900, (x) => (q.p = x), 30),
     card: () => ({ lead: k.lead.replace(/\bYou\b/, 'I').replace(/\byou\b/g, 'I').replace(/\byour\b/g, 'my').replace('I don\u2019t ask. You', 'I don\u2019t ask. I'), big: k.big, tail: 'in my year with agents', q: { p: 1 } }),
   };
@@ -484,55 +549,55 @@ const quirkChapter = (n) => {
 
 const CHAPTERS = [
   {
-    id: 'open', liquid: true, title: 'The beginning', bg: C.ivory, mood: { root: 0, level: 0 }, art: A.parcel,
+    id: 'open', icon: 'gift', liquid: true, title: 'The beginning', bg: C.ivory, mood: { root: 0, level: 0 }, art: A.parcel,
     body: (api) => [
       lead('Agents Wrapped'),
       h('h1', { class: 'big' }, S.name ? `${S.name}, this was your ${PERIOD}` : YEAR ? `This was your ${PERIOD}` : `These were your ${PERIOD}`),
       tail(S.agents.length > 1 ? `You and ${s_(S.agents.length, 'agent')}. Every day you worked together is one strip of paper.` : 'Every day you and Claude worked together is one strip of paper.'),
-      h('div', { class: 'act' }, h('button', { class: 'main', type: 'button', onclick: api.start }, 'Unwrap it'), small('There is music. Everything stays on this computer.')),
+      h('div', { class: 'act' }, h('button', { class: 'main', type: 'button', onclick: api.start }, icon('gift'), 'Unwrap it'), h('p', { class: 'small safe' }, icon('lock'), 'With music. It all stays on this computer.')),
     ],
   },
   {
-    id: 'first', liquid: true, title: 'The first message', bg: MINE.bold(0), mood: { root: 0, level: 0 }, when: () => S.first, art: (i, b, t, q) => A.dawn(i, b, t, q.p), q: () => ({ p: 0 }),
+    id: 'first', icon: 'sunrise', liquid: true, title: 'The first message', bg: MINE.bold(0), mood: { root: 0, level: 0 }, when: () => S.first, art: (i, b, t, q) => A.dawn(i, b, t, q.p), q: () => ({ p: 0 }),
     body(api, q) { q.out = h('span', null, dayName(0)); q.time = h('span', null, '12:00 am'); return [lead('Let’s start where you started'), one(dayName(S.first.day).length + 1, h('span', { class: 'line' }, q.out), h('span', { class: 'line' }, q.time)), q.tail = tail(`${dateOf(S.first.day).toLocaleDateString('en', { weekday: 'long' })}. Your first message of ${YEAR ? S.label : 'these days'}. ${S.first.day < 1 ? 'Not even a day off.' : S.first.minute < 300 ? 'Yes, at that hour.' : S.first.minute < 540 ? 'Bright and early.' : S.first.minute >= 1260 ? 'The day was almost over.' : S.first.day > 30 ? 'Better late than never.' : 'And off you went.'}`)]; },
     begin: (api, q) => api.run(2600, (k) => { const m = Math.round((S.first.day * 1440 + S.first.minute) * k); q.p = k; q.out.textContent = dayName((m / 1440) | 0); q.time.textContent = clockTime(m % 1440); }, 2600),
     card: () => ({ lead: 'My first message', big: dayName(S.first.day), tail: `at ${clockTime(S.first.minute)}` }),
   },
   {
-    id: 'count', liquid: true, title: 'Messages sent', bg: C.heather, mood: { root: 0, level: 1 }, art: (i, b, t, q) => A.pile(i, b, t, q.p), q: () => ({ p: 0 }),
+    id: 'count', icon: 'chat', liquid: true, title: 'Messages sent', bg: C.heather, mood: { root: 0, level: 1 }, art: (i, b, t, q) => A.pile(i, b, t, q.p), q: () => ({ p: 0 }),
     body(api, q) { q.word = lead('You said hello'); q.n = one(fmt(S.prompts).length, '0'); return [q.word, q.n, tail(`messages on ${s_(S.active, 'day')}. That is about ${fmt(perDay)} on a day you showed up${S.images > 20 ? `, with ${fmt(S.images)} pictures along the way` : ''}.`)]; },
     begin(api, q) { const steps = [[0, 'You said hello', C.heather], [50, 'You kept talking', C.cactus], [400, 'You had a lot to say', C.kraft], [1500, 'You really got going', C.clay], [6000, 'You never put it down', C.coral]]; api.run(3400, (k) => { const n = S.prompts * k * k, s = steps.findLast((x) => n >= x[0]); q.p = k; q.n.textContent = fmt(n); if (q.word.textContent !== s[1]) { q.word.textContent = s[1]; api.bg(s[2], false, true); } }, 40).then((d) => d && api.splash(1.4)); },
     card: () => ({ lead: 'This year I sent', big: fmt(S.prompts), tail: `messages on ${s_(S.active, 'day')}` }),
   },
   {
-    id: 'guess', title: 'Guess your days', bg: C.oat, mood: { root: 2, level: 1 }, when: () => DAYS >= 28, art: A.dial, q: () => ({ guess: Math.round(DAYS / 2), shown: undefined, locked: false }),
+    id: 'guess', icon: 'calendar', title: 'Guess your days', bg: C.oat, mood: { root: 2, level: 1 }, when: () => DAYS >= 28, art: A.dial, q: () => ({ guess: Math.round(DAYS / 2), shown: undefined, locked: false }),
     body(api, q) {
       q.mid = h('p', { class: 'mid', 'aria-hidden': 'true' }, fmt(q.guess)); q.say = big('How many days did you show up?'); q.tail = tail(`Out of ${DAYS}. Turn the dial, then lock it in.`);
       q.r = slider('Your guess in days', DAYS, q.guess, (v) => { q.guess = v; q.mid.textContent = fmt(v); }, (v) => s_(v, 'day'));
       q.btn = h('button', { class: 'main', type: 'button', onclick: () => {
         if (q.locked) return; q.locked = true; q.r.disabled = true; q.btn.disabled = true; const from = q.guess, off = Math.abs(S.active - from); q.shown = 0;
         api.run(2000, (k) => { q.shown = S.active * k; q.mid.textContent = fmt(S.active * k); }, 2000).then((done) => { if (!done) return; Sound.land(); api.splash(); q.say.textContent = s_(S.active, 'day'); q.tail.textContent = off === 0 ? 'Exactly right. That is a little suspicious.' : off <= 7 ? `You were only ${s_(off, 'day')} off. You know yourself.` : `You said ${from}. You were there ${S.active > from ? 'more' : 'less'} than you think.`; });
-      } }, 'Lock it in');
+      } }, icon('lock'), 'Lock it in');
       return [q.mid, q.say, q.tail, h('div', { class: 'act row' }, q.r, q.btn)];
     },
     drag(q, b, x, y) { if (q.locked) return; const a = (Math.atan2(y - b.cy, x - b.cx) + PI / 2 + TAU) % TAU; q.guess = Math.round((a / TAU) * DAYS); q.r.value = q.guess; q.mid.textContent = fmt(q.guess); },
     card: () => ({ lead: 'I showed up on', big: s_(S.active, 'day'), tail: `out of ${DAYS}`, q: { guess: S.active, shown: S.active, locked: true } }),
   },
   {
-    id: 'year', title: 'Every single day', bg: C.ink, dark: true, mood: { root: 2, level: 2 }, q: () => ({ pick: -1, range: null }),
+    id: 'year', icon: 'spark', title: 'Every single day', bg: C.ink, dark: true, mood: { root: 2, level: 2 }, q: () => ({ pick: -1, range: null }),
     art: (i, b, t, q) => A.spark(i, b, t, q),
     body(api, q) {
       const st = S.streak, show = (i) => { q.pick = i; q.range = null; const n = S.daily[i]; q.say.textContent = dayName(i); q.tail.textContent = n ? `${s_(n, 'message')}${S.dayKind[i] ? `, mostly ${DOING[S.dayKind[i]]}` : ''}.` : 'Nothing. You had a day off.'; };
       q.show = (i) => { show(i); q.r.value = i; };
       q.say = one(15, YEAR ? 'Every day of it' : 'Every day'); q.tail = tail('Long strips are busy days. Drag around the spark to read them.');
       q.r = slider('Pick a day', DAYS - 1, 0, show, (i) => `${dayName(i)}, ${s_(S.daily[i], 'message')}`);
-      return [q.say, q.tail, h('div', { class: 'act row' }, q.r, st.days > 1 && h('button', { type: 'button', onclick: () => { q.pick = -1; q.range = [st.from, st.from + st.days]; q.say.textContent = `${st.days} days in a row`; q.tail.textContent = `Your longest run, from ${dayName(st.from)} to ${dayName(st.from + st.days - 1)}.`; } }, 'Longest run'))];
+      return [q.say, q.tail, h('div', { class: 'act row' }, q.r, st.days > 1 && h('button', { type: 'button', onclick: () => { q.pick = -1; q.range = [st.from, st.from + st.days]; q.say.textContent = `${st.days} days in a row`; q.tail.textContent = `Your longest run, from ${dayName(st.from)} to ${dayName(st.from + st.days - 1)}.`; } }, icon('flame'), 'Longest run'))];
     },
     drag(q, b, x, y) { const a = (Math.atan2(y - b.cy, x - b.cx) + PI / 2 + TAU) % TAU; q.show(Math.min(DAYS - 1, ((a / TAU) * DAYS) | 0)); },
     card: () => ({ lead: 'My year as a spark', big: `${s_(S.streak.days, 'day')} in a row`, tail: `was my longest run` }),
   },
   {
-    id: 'words', liquid: true, title: 'Words you wrote', bg: MINE.bold(1), mood: { root: -3, level: 1 }, when: () => S.words > 500,
+    id: 'words', icon: 'book', liquid: true, title: 'Words you wrote', bg: MINE.bold(1), mood: { root: -3, level: 1 }, when: () => S.words > 500,
     q() { const n = 13, cs = [C.ivory, C.ink, C.clay, C.oat, C.pine, C.kraft, C.fig, C.cactus]; return { spines: Array.from({ length: n }, (_, i) => ({ w: 0.6 + noise(i * 7 + 2) * 1.2, h: 0.62 + noise(i * 5 + 1) * 0.36, c: cs[(i * 3) % 8] })) }; },
     art: A.books,
     body() { const k = likeBooks(S.words); return [lead('You wrote'), big(`${fmt(S.words)} words`), tail(k.c ? `That is as long as ${k.c === 1 ? '' : `${COUNT[k.c] || fmt(k.c)} copies of `}${k.t}. Your longest message alone had ${fmt(S.longest)}.` : `Your longest message had ${fmt(S.longest)} of them.`), S.work.words > S.words && small(`The answers came to ${fmt(S.work.words)} words. ${COUNTED}`)]; },
@@ -540,14 +605,14 @@ const CHAPTERS = [
   },
   quirkChapter(0),
   {
-    id: 'typos', liquid: true, title: 'Words you scrambled', bg: MINE.bold(2), mood: { root: -3, level: 2 }, when: () => S.typos.total >= 15, q: () => ({ p: 0, on: 0, fixed: false }), art: (i, b, t, q) => A.knot(i, b, t, q.p),
+    id: 'typos', icon: 'shuffle', liquid: true, title: 'Words you scrambled', bg: MINE.bold(2), mood: { root: -3, level: 2 }, when: () => S.typos.total >= 15, q: () => ({ p: 0, on: 0, fixed: false }), art: (i, b, t, q) => A.knot(i, b, t, q.p),
     body(api, q) {
       const words = S.typos.top.map((x) => x[0]).filter((w) => w.length > 3).slice(0, 5);
       q.word = one(longest(words)); q.word.classList.add('word'); q.tail = tail('You type fast. Sometimes the letters arrive in the wrong order.');
       const write = (w, good) => { const bad = scramble(w); q.word.setAttribute('aria-label', good ? w : bad); if (q.word.dataset.w !== w) { q.word.dataset.w = w; q.word.replaceChildren(...[...bad].map((c) => h('span', { 'aria-hidden': 'true' }, c))); } const ls = [...q.word.children], k = [...w].findIndex((c, i) => c !== bad[i]); ls.forEach((l) => (l.style.transform = '')); if (good && k >= 0) { const d = ls[k + 1].offsetLeft - ls[k].offsetLeft; ls[k].style.transform = `translateX(${ls[k + 1].offsetWidth}px)`; ls[k + 1].style.transform = `translateX(${-d}px)`; } };
       q.btn = h('button', { class: 'main', type: 'button', onclick: () => {
-        if (!q.fixed) { q.fixed = true; write(words[q.on], true); Sound.land(); const p0 = q.p; api.run(900, (k) => (q.p = lerp(p0, (q.on + 1) / words.length, k))); q.tail.textContent = `You scrambled ${s_(S.typos.total, 'common word')}. It knew what you meant every time you kept going.`; q.btn.textContent = words.length > 1 ? 'Another one' : 'Understood'; } else { q.on = (q.on + 1) % words.length; q.fixed = false; write(words[q.on], false); if (!q.on) q.p = 0; q.btn.textContent = 'Read it like your agent'; }
-      } }, 'Read it like your agent');
+        if (!q.fixed) { q.fixed = true; write(words[q.on], true); Sound.land(); const p0 = q.p; api.run(900, (k) => (q.p = lerp(p0, (q.on + 1) / words.length, k))); q.tail.textContent = `You scrambled ${s_(S.typos.total, 'common word')}. It knew what you meant every time you kept going.`; say(q.btn, words.length > 1 ? 'shuffle' : 'check', words.length > 1 ? 'Another one' : 'Understood'); } else { q.on = (q.on + 1) % words.length; q.fixed = false; write(words[q.on], false); if (!q.on) q.p = 0; say(q.btn, 'eye', 'Read it like your agent'); }
+      } }, icon('eye'), 'Read it like your agent');
       q.init = () => write(words[0], false);
       return [lead('You wrote'), q.word, q.tail, h('div', { class: 'act' }, q.btn)];
     },
@@ -555,7 +620,7 @@ const CHAPTERS = [
     card: () => ({ lead: 'I scrambled', big: `${fmt(S.typos.total)} words`, tail: `like “${scramble(S.typos.top[0][0])}”, and was understood anyway`, q: { p: 0.55 } }),
   },
   {
-    id: 'talk', title: 'Things you said a lot', bg: C.kraft, mood: { root: 5, level: 2 }, when: () => S.phrases.length > 1, q: () => ({ on: 0, count: S.phrases[0][1], each: Math.max(1, Math.ceil(S.phrases[0][1] / 330)) }), art: A.tally,
+    id: 'talk', icon: 'quote', title: 'Things you said a lot', bg: C.kraft, mood: { root: 5, level: 2 }, when: () => S.phrases.length > 1, q: () => ({ on: 0, count: S.phrases[0][1], each: Math.max(1, Math.ceil(S.phrases[0][1] / 330)) }), art: A.tally,
     body(api, q) {
       const nice = { please: 'Very polite.', 'thank you': 'It can’t drink tea, but it noticed.', sorry: 'It never held it against you.', 'make sure': 'It made sure. Mostly.', properly: 'You have standards.', better: 'Good was never enough.', 'not working': 'And then, eventually, it was.', 'try again': 'And it did.', why: 'A fair question, every time.', wait: 'It was already halfway through.', 'are you sure': 'It was. Then it checked.', okay: 'The quiet sign of a good day.', perfect: 'The best word in the whole list.', quickly: 'As fast as it could.', actually: 'You changed your mind. That is allowed.', 'one more thing': 'There was always one more thing.', haha: 'At least one of you was having fun.', hello: 'Manners first.' };
       q.say = one(longest(S.phrases.map((x) => x[0])) + 1, ''); q.tail = tail('');
@@ -565,7 +630,7 @@ const CHAPTERS = [
     card: (q) => ({ lead: `I said “${S.phrases[q?.on || 0][0]}”`, big: s_(S.phrases[q?.on || 0][1], 'time'), tail: 'and meant it' }),
   },
   {
-    id: 'clock', title: 'Your hour', bg: C.heather, mood: { root: 5, level: 1 }, q: () => ({ hour: S.clock.indexOf(Math.max(...S.clock)), dark: false }), art: A.clock,
+    id: 'clock', icon: 'clock', title: 'Your hour', bg: C.heather, mood: { root: 5, level: 1 }, q: () => ({ hour: S.clock.indexOf(Math.max(...S.clock)), dark: false }), art: A.clock,
     over: (ctx, b, q, fg) => b.r > 100 && [0, 6, 12, 18].forEach((x) => { const a = -PI / 2 + (x / 24) * TAU + TAU / 48; label(ctx, hourName(x), b.cx + Math.cos(a) * b.r * 0.145, b.cy + Math.sin(a) * b.r * 0.145, Math.max(9, b.r * 0.055), fg); }),
     body(api, q) {
       const best = q.hour, sky = (x) => (x >= 21 || x < 5 ? [C.navy, 1] : x < 8 ? [C.coral] : x < 17 ? [C.sky] : [C.kraft]);
@@ -579,21 +644,21 @@ const CHAPTERS = [
     card: () => ({ lead: 'My hour is', big: hourName(S.clock.indexOf(Math.max(...S.clock))), tail: 'when I talk to my agents the most' }),
   },
   {
-    id: 'kinds', title: 'What you worked on', bg: MINE.pale(0), mood: { root: 0, level: 2 }, when: () => Object.keys(S.kinds).length > 1,
+    id: 'kinds', icon: 'build', title: 'What you worked on', bg: MINE.pale(0), mood: { root: 0, level: 2 }, when: () => Object.keys(S.kinds).length > 1,
     q() { const a = Object.entries(S.kinds).sort((x, y) => y[1] - x[1]).map(([k, v]) => ({ k, v, c: KIND_C[k] })); return { cols: share(a, STRIPS), on: 0 }; }, art: A.stacks,
     over: (ctx, b, q, fg) => q.cols.forEach((c, i) => { const w = b.w / q.cols.length; label(ctx, c.k === 'explore' ? 'find' : c.k, b.x + w * (i + 0.5), b.y + b.h - 10 * b.k, Math.min(15 * b.k, w * 0.27), fg); }),
     body(api, q) {
       const t = q.cols.reduce((a, c) => a + c.v, 0); q.say = one(11, ''); q.tail = tail('');
       const line = { design: 'Colours, spacing, and one more try.', fix: 'Somebody has to.', build: 'Things exist now that didn’t before.', write: 'Finding the words.', explore: 'Questions first.', ship: 'Out of the door.', plan: 'Thinking before doing.' };
       const set = (i) => { const c = q.cols[i]; q.on = i; if (q.lead) q.lead.textContent = i ? 'Some of the time, you were' : 'Mostly, you were'; q.say.textContent = DOING[c.k]; q.tail.textContent = `${pct(c.v / t)} of the time. ${line[c.k]}`; }; q.set = set; set(0);
-      return [q.lead = lead('Mostly, you were'), q.say, q.tail, h('div', { class: 'act' }, q.pick = choices('Kinds of work', q.cols.map((c) => DOING[c.k]), 0, set))];
+      return [q.lead = lead('Mostly, you were'), q.say, q.tail, h('div', { class: 'act' }, q.pick = choices('Kinds of work', q.cols.map((c) => [icon(c.k), DOING[c.k]]), 0, set))];
     },
     drag(q, b, x) { const i = clamp(((x - b.x) / b.w) * q.cols.length, 0, q.cols.length - 1) | 0; if (i !== q.on) q.pick.children[i].click(); },
     card: () => { const [k, v] = Object.entries(S.kinds).sort((x, y) => y[1] - x[1])[0], t = Object.values(S.kinds).reduce((a, x) => a + x); return { lead: 'Mostly, I was', big: DOING[k], tail: `${pct(v / t)} of the time` }; },
   },
   quirkChapter(1),
   {
-    id: 'crew', title: 'Your crew', bg: C.oat, mood: { root: -5, level: 2 }, when: () => S.agents.length > 1,
+    id: 'crew', icon: 'people', title: 'Your crew', bg: C.oat, mood: { root: -5, level: 2 }, when: () => S.agents.length > 1,
     q() {
       const a = S.agents.slice(0, 7), place = { 2: [[0.34, 0.5, 0.33], [0.79, 0.6, 0.2]], 3: [[0.34, 0.42, 0.32], [0.78, 0.36, 0.2], [0.68, 0.8, 0.16]] }[a.length] || [[0.36, 0.44, 0.28], [0.77, 0.27, 0.17], [0.78, 0.7, 0.15], [0.13, 0.86, 0.11], [0.45, 0.88, 0.1], [0.1, 0.12, 0.1], [0.58, 0.08, 0.08]];
       return { on: 0, crew: share(a.map((x, i) => ({ name: x.name, v: Math.sqrt(x.prompts), x: place[i][0], y: place[i][1], r: place[i][2], c: [C.ink, C.fig, C.sky, C.olive, C.plum, C.navy, C.kraft][i] })), STRIPS) };
@@ -608,7 +673,7 @@ const CHAPTERS = [
     card: () => ({ lead: 'My crew this year', big: S.agents[0].name, tail: `with ${list(S.agents.slice(1, 5).map((a) => a.name))}` }),
   },
   {
-    id: 'models', title: 'Your top models', bg: C.ivory, mood: { root: -5, level: 3 }, when: () => S.models.length > 0, q: () => ({ c: C.coral }), art: A.burst, solo: true,
+    id: 'models', icon: 'cards', title: 'Your top models', bg: C.ivory, mood: { root: -5, level: 3 }, when: () => S.models.length > 0, q: () => ({ c: C.coral }), art: A.burst, solo: true,
     body(api, q) {
       const n = S.models.length, word = n === 1 ? 'Your model' : `Your top ${COUNT[n] || n}`; let at = n - 1;
       q.say = big(S.modelCount === 1 ? 'One model answered you' : `${S.modelCount > 8 ? S.modelCount : COUNT[S.modelCount][0].toUpperCase() + COUNT[S.modelCount].slice(1)} models answered you`); q.tail = tail(n === 1 ? 'Open the pack to meet it.' : `${word} ${n === 1 ? 'is' : 'are'} sealed inside.`);
@@ -618,29 +683,29 @@ const CHAPTERS = [
       const deck = h('div', { class: 'deck' }, cards); const pack = h('button', { type: 'button', class: 'pack', 'aria-label': 'Tear the pack open' }, h('span', { class: 'strip', 'aria-hidden': 'true' }), h('span', { class: 'sheet' }, art(9, [C.clay, C.rust]), h('strong', null, word), h('span', null, S.label)));
       const place = () => cards.forEach((c, i) => { const d = at - i; c.classList.remove('over'); c.classList.toggle('done', d < 0); c.inert = d !== 0; c.style.zIndex = String(i + 1); c.style.setProperty('--d', String(Math.max(0, d))); });
       const name = () => { q.say.textContent = S.models[at].name; q.tail.textContent = at ? `Your number ${at + 1}. Tap the card to turn it over.` : `Your top model. It gave ${pct(S.models[0].share)} of all the replies.`; };
-      q.btn = h('button', { class: 'main', type: 'button', onclick: () => { if (!deck.classList.contains('out')) return open(); if (at === 0) { at = n - 1; } else at--; place(); name(); if (!at) { Sound.land(); api.splash(1.6); } else { Sound.count(0.7); } q.btn.textContent = at ? 'Next card' : n > 1 ? 'See them again' : ''; } }, 'Tear it open');
-      const open = () => { if (deck.classList.contains('out')) return; Sound.tear(); api.splash(1.8); pack.classList.add('torn'); deck.classList.add('out'); pack.inert = true; place(); name(); if (n === 1) q.btn.remove(); else q.btn.textContent = 'Next card'; };
+      q.btn = h('button', { class: 'main', type: 'button', onclick: () => { if (!deck.classList.contains('out')) return open(); if (at === 0) { at = n - 1; } else at--; place(); name(); if (!at) { Sound.land(); api.splash(1.6); } else { Sound.count(0.7); } say(q.btn, at ? 'cards' : 'again', at ? 'Next card' : 'See them again'); } }, icon('scissors'), 'Tear it open');
+      const open = () => { if (deck.classList.contains('out')) return; Sound.tear(); api.splash(1.8); pack.classList.add('torn'); deck.classList.add('out'); pack.inert = true; place(); name(); if (n === 1) q.btn.remove(); else say(q.btn, 'cards', 'Next card'); };
       pack.addEventListener('click', open); cards.forEach((c) => (c.inert = true)); place(); cards.forEach((c) => (c.inert = true));
       return [h('div', { class: 'table' }, deck, pack), q.say, q.tail, COUNTED && small(COUNTED), h('div', { class: 'act' }, q.btn)];
     },
     card: () => ({ lead: 'My top model', big: S.models[0].name, tail: S.models.length > 1 ? `then ${list(S.models.slice(1, 4).map((m) => m.name))}` : 'all the way', q: { c: C.coral } }),
   },
   {
-    id: 'hands', title: 'What they did for you', bg: MINE.pale(1), mood: { root: 0, level: 2 }, when: () => S.tools.length > 1, q: () => ({ p: 0, rows: S.tools.slice(0, 5).map(([k, v]) => ({ k, n: v, v: v / S.tools[0][1] })) }), art: A.rows,
-    over: (ctx, b, q, fg) => q.rows.forEach((r, i) => { const rh = b.h / q.rows.length, y = b.y + rh * (i + 0.38), z = Math.min(19 * b.k, rh * 0.28); label(ctx, r.k, b.x, y, z, fg, 'left'); label(ctx, fmt(r.n * q.p), b.x + b.w, y, z, fg, 'right'); }),
+    id: 'hands', icon: 'terminal', title: 'What they did for you', bg: MINE.pale(1), mood: { root: 0, level: 2 }, when: () => S.tools.length > 1, q: () => ({ p: 0, rows: S.tools.slice(0, 5).map(([k, v]) => ({ k, n: v, v: v / S.tools[0][1] })) }), art: A.rows,
+    over: (ctx, b, q, fg) => q.rows.forEach((r, i) => { const rh = b.h / q.rows.length, y = b.y + rh * (i + 0.38), z = Math.min(19 * b.k, rh * 0.28), n = DID[r.k]; if (n) drawIcon(ctx, n, b.x, y - z * 0.06, z * 1.25, fg); label(ctx, r.k, b.x + (n ? z * 1.62 : 0), y, z, fg, 'left'); label(ctx, fmt(r.n * q.p), b.x + b.w, y, z, fg, 'right'); }),
     body: () => { const w = S.work, x = [w.commits > 4 && `saved ${s_(w.commits, 'commit')}`, w.helpers > 4 && `called in ${s_(w.helpers, 'helper')}`, w.right > 2 && `told you that you were right ${s_(w.right, 'time')}`].filter(Boolean); return [lead('While you waited, they'), big(S.tools[0][0].toLowerCase()), tail(`${s_(S.tools[0][1], 'time')}. ${S.langs.length ? `Mostly in ${list(S.langs.slice(0, 3).map((l) => l[0]))}.` : ''}${x.length ? ` They also ${list(x)}.` : ''}`), COUNTED && small(COUNTED), h('ul', { class: 'hidden' }, S.tools.map(([k, v]) => h('li', null, `${k}: ${fmt(v)}`)))]; },
     begin: (api, q) => api.run(1500, (k) => (q.p = k)),
     card: () => ({ lead: 'While I waited, they', big: S.tools[0][0].toLowerCase(), tail: s_(S.tools[0][1], 'time'), q: { p: 1 } }),
   },
   {
-    id: 'peak', title: 'Your biggest day', bg: MINE.bold(3), mood: { root: 2, level: 3 }, when: () => S.best.day >= 0, q: () => ({ p: 0, hours: S.best.hours }), art: A.skyline,
+    id: 'peak', icon: 'trophy', title: 'Your biggest day', bg: MINE.bold(3), mood: { root: 2, level: 3 }, when: () => S.best.day >= 0, q: () => ({ p: 0, hours: S.best.hours }), art: A.skyline,
     over: (ctx, b, q, fg) => [0, 6, 12, 18].forEach((x) => label(ctx, hourName(x), b.x + (b.w / 24) * x, b.y + b.h - 9 * b.k, 12 * b.k, fg, 'left')),
     body: () => { const h2 = S.best.hours.indexOf(Math.max(...S.best.hours)), on = S.best.hours.filter(Boolean).length; return [lead('Your biggest day was'), one(dayName(S.best.day).length, dayName(S.best.day)), tail(`${s_(S.best.prompts, 'message')} across ${s_(on, 'different hour')}${S.best.prompts >= perDay * 2 ? `, ${fmt(S.best.prompts / perDay)} times a normal day` : ''}. The tallest tower is ${hourName(h2)}.`)]; },
     begin: (api, q) => api.run(2200, (k) => (q.p = k), 40),
     card: () => ({ lead: 'My biggest day', big: dayName(S.best.day), tail: s_(S.best.prompts, 'message'), q: { p: 1 } }),
   },
   {
-    id: 'travel', title: 'Time machine', bg: C.ink, dark: true, mood: { root: -3, level: 3 }, when: () => S.months.filter((m) => m.prompts).length > 2, q: () => ({ jump: 0 }), art: A.warp,
+    id: 'travel', icon: 'again', title: 'Time machine', bg: C.ink, dark: true, mood: { root: -3, level: 3 }, when: () => S.months.filter((m) => m.prompts).length > 2, q: () => ({ jump: 0 }), art: A.warp,
     body(api, q) {
       const stops = [...(S.before || []).map((y) => ({ t: String(y.year), n: y.prompts, d: y.days, kind: y.kind, who: y.agent })), ...S.months.filter((m) => m.prompts).map((m) => ({ t: MONTH[+m.key.slice(5) - 1], n: m.prompts, d: m.days, kind: m.kind, who: m.model || m.agent, best: m.best }))];
       q.say = one(9, ''); q.tail = tail('');
@@ -652,33 +717,33 @@ const CHAPTERS = [
     card: () => { const m = [...S.months].sort((a, b) => b.prompts - a.prompts)[0]; return { lead: 'My busiest month', big: MONTH[+m.key.slice(5) - 1], tail: `${s_(m.prompts, 'message')} on ${s_(m.days, 'day')}` }; },
   },
   {
-    id: 'bond', title: 'You and your agents', bg: C.oat, mood: { root: 2, level: 2 }, q: () => ({ p: 0, close: S.bond.close }), art: A.rings,
+    id: 'bond', icon: 'heart', title: 'You and your agents', bg: C.oat, mood: { root: 2, level: 2 }, q: () => ({ p: 0, close: S.bond.close }), art: A.rings,
     body: () => [lead('So what are you two, really?'), big(S.bond.name), tail(S.bond.line)], begin: (api, q) => api.run(2400, (k) => (q.p = k), 30).then((d) => d && Sound.land()),
     card: () => ({ lead: 'My agents and I are', big: S.bond.name.toLowerCase(), tail: 'according to the numbers', q: { p: 1 } }),
   },
   {
-    id: 'you', liquid: true, title: 'Who you are', bg: MINE.deep, dark: true, mood: { root: 5, level: 3 }, q: () => ({ p: 0, lines: engraving(S.persona.picture, S.persona.sky) }), art: A.engrave,
+    id: 'you', icon: 'person', liquid: true, title: 'Who you are', bg: MINE.deep, dark: true, mood: { root: 5, level: 3 }, q: () => ({ p: 0, lines: engraving(S.persona.picture, S.persona.sky) }), art: A.engrave,
     body: () => { const best = S.clock.indexOf(Math.max(...S.clock)), t = Object.values(S.kinds).reduce((a, x) => a + x, 0) || 1; return [lead('All of that makes you'), big(S.persona.name), tail(`${S.persona.line}${S.persona.second ? ` You also have ${S.persona.second}.` : ''}`), small(`Because your hour is ${hourName(best)}, and ${pct((S.kinds[S.persona.kind] || 0) / t)} of your work was ${DOING[S.persona.kind]}.${S.questions / S.prompts > 0.2 ? ` You asked ${s_(S.questions, 'question')}.` : ''}`)]; },
     begin: (api, q) => api.run(2600, (k) => (q.p = k), 60).then((d) => { if (d) { Sound.land(); api.splash(1.6); } }),
     card: () => ({ lead: 'I am', big: S.persona.name, tail: S.persona.line, q: { p: 1 } }),
   },
   {
-    id: 'note', title: 'A note from Claude', bg: C.ivory, mood: { root: 0, level: 0 }, when: () => S.note, art: A.lines, tiny: true,
+    id: 'note', icon: 'letter', title: 'A note from Claude', bg: C.ivory, mood: { root: 0, level: 0 }, when: () => S.note, art: A.lines, tiny: true,
     body: () => [h('h1', { class: 'mediumbig' }, 'A note from Claude'), h('div', { class: 'note' }, S.note.split(/\n\s*\n/).map((p) => h('p', null, p)))],
     card: () => null,
   },
   {
-    id: 'next', title: 'Three things to try', bg: MINE.pale(2), mood: { root: 0, level: 1 }, art: A.lines, tiny: true,
-    body: () => [h('h1', { class: 'mediumbig' }, `${S.next.length === 3 ? 'Three things' : 'Something'} to try next`), h('ol', { class: 'tips' }, S.next.map(([t, d]) => h('li', null, h('h2', null, t), h('p', null, d))))],
+    id: 'next', icon: 'bulb', title: 'Three things to try', bg: MINE.pale(2), mood: { root: 0, level: 1 }, art: A.lines, tiny: true,
+    body: () => [h('h1', { class: 'mediumbig' }, `${S.next.length === 3 ? 'Three things' : 'Something'} to try next`), h('ol', { class: 'tips' }, S.next.map(([t, d, i]) => h('li', null, icon(i || 'bulb'), h('h2', null, t), h('p', null, d))))],
     card: () => null,
   },
   {
-    id: 'card', title: 'Your card', bg: C.oat, mood: { root: 0, level: 2 }, art: (i, b) => gone(b.cx, b.cy + b.r), solo: true, last: true,
+    id: 'card', icon: 'share', title: 'Your card', bg: C.oat, mood: { root: 0, level: 2 }, art: (i, b) => gone(b.cx, b.cy + b.r), solo: true, last: true,
     body(api, q) {
       const looks = [['Ink', C.ink, C.ivory], ['Deep', MINE.deep, C.ivory], ['Bright', MINE.bold(3), C.ink], ['Ivory', C.ivory, C.ink]]; let on = 0;
       const cv = h('canvas', { width: 1080, height: 1920, role: 'img', 'aria-label': `Your share card: ${S.persona.name}, ${s_(S.prompts, 'message')}, ${s_(S.active, 'day')}` });
       const draw = () => { api.finalCard(cv, looks[on]); return cv; }; q.draw = draw;
-      return [h('div', { class: 'table' }, h('div', { class: 'frame' }, cv)), h('h1', { class: 'mediumbig' }, 'Keep it, or share it'), tail('It has numbers only. No prompts, no project names, no file names.'), h('div', { class: 'act' }, choices('Colour', looks.map((l) => l[0]), 0, (i) => { on = i; draw(); }), h('button', { class: 'main', type: 'button', onclick: () => api.save(draw(), `agents-wrapped-${FILE}`) }, 'Save the card'))];
+      return [h('div', { class: 'table' }, h('div', { class: 'frame' }, cv)), h('h1', { class: 'mediumbig' }, 'Keep it, or share it'), tail('It has numbers only. No prompts, no project names, no file names.'), h('div', { class: 'act' }, choices('Colour', looks.map((l) => l[0]), 0, (i) => { on = i; draw(); }), h('button', { class: 'main', type: 'button', onclick: () => api.save(draw(), `agents-wrapped-${FILE}`) }, icon('save'), 'Save the card'))];
     },
     begin: (api, q) => q.draw(),
   },
@@ -785,13 +850,13 @@ function saveChapter() {
   api.save(cv, `agents-wrapped-${FILE}-${ch.id}`);
 }
 
-let telling; const tell = (t) => { $('say').textContent = t; $('say').classList.add('on'); clearTimeout(telling); telling = setTimeout(() => $('say').classList.remove('on'), 2400); };
+let telling; const tell = (t) => { $('say').replaceChildren(icon('check'), t); $('say').classList.add('on'); clearTimeout(telling); telling = setTimeout(() => $('say').classList.remove('on'), 2400); };
 
 function show(n, first = false) {
   const ms = performance.now() - clock0; if (!first) before = Array.from({ length: STRIPS }, (_, i) => (still ? CHAPTERS[at].art(i, box, 4, q) : strip(i, ms / 1000)));
   for (const j of tasks) j.done(false); tasks.clear(); at = n; changed = ms; const ch = CHAPTERS[at], id = ++turn; q = ch.q ? ch.q() : {}; box = place(ch); size(); api.bg(ch.bg, ch.dark); Sound.mood(ch.mood || {});
   const words = h('section', { class: `words is-${ch.id}${ch.tiny ? ' tiny' : ''}`, 'aria-label': ch.title }, ch.body(api, q)); [...words.children].forEach((e, i) => e.style.setProperty('--i', String(i))); stage.replaceChildren(words);
-  $('back').disabled = at === 0; $('next').textContent = ch.last ? 'Play again' : 'Next'; setTimeout(() => words.classList.toggle('scrolls', words.scrollHeight > words.clientHeight + 3), still ? 0 : 1300); $('keep').hidden = !ch.card || !ch.card(q); [...$('track').children].forEach((e, i) => e.classList.toggle('on', i <= at));
+  $('back').disabled = at === 0; $('next').firstElementChild.textContent = ch.last ? 'Play again' : 'Next'; $('next').classList.toggle('last', !!ch.last); setTimeout(() => words.classList.toggle('scrolls', words.scrollHeight > words.clientHeight + 3), still ? 0 : 1300); $('keep').hidden = !ch.card || !ch.card(q); [...$('track').children].forEach((e, i) => e.classList.toggle('on', i <= at));
   stage.classList.toggle('grab', !!ch.drag); if (!first) { Sound.turn(); stage.focus({ preventScroll: true }); } hand = null;
   if (ch.begin) setTimeout(() => id === turn && ch.begin(api, q), still ? 0 : 60);
 }
@@ -807,9 +872,9 @@ addEventListener('pointerup', (e) => { if (e.pointerType !== 'mouse') last = nul
 const go = (d) => { if (!started && d > 0) return api.start(); const n = at + d; if (n < 0) return; show(n >= CHAPTERS.length ? 0 : n); };
 
 $('next').onclick = () => go(1); $('back').onclick = () => go(-1); $('keep').onclick = saveChapter;
-$('sound').onclick = (e) => { const on = Sound.toggle(); e.currentTarget.textContent = on ? 'Sound on' : 'Sound off'; e.currentTarget.setAttribute('aria-pressed', String(!on)); };
+$('sound').onclick = () => { const on = Sound.toggle(), b = $('sound'); b.classList.toggle('off', !on); b.title = `Turn the sound ${on ? 'off' : 'on'}`; b.setAttribute('aria-label', b.title); };
 const all = $('all');
-$('menu').onclick = () => { all.replaceChildren(h('h2', null, 'All chapters'), h('ol', null, CHAPTERS.map((c, i) => { const b = h('button', { type: 'button', 'aria-current': i === at ? 'true' : undefined, onclick: () => { all.close(); started = true; document.body.classList.add('going'); Sound.start(); show(i); } }, c.title); b.style.setProperty('--c', rgb(c.bg)); b.classList.toggle('dark', !!c.dark); return h('li', null, b); })), h('button', { type: 'button', class: 'shut', onclick: () => all.close() }, 'Close')); all.showModal(); };
+$('menu').onclick = () => { all.replaceChildren(h('div', { class: 'top' }, h('h2', null, 'All chapters'), h('button', { type: 'button', class: 'shut', 'aria-label': 'Close', title: 'Close', onclick: () => all.close() }, icon('shut'))), h('ol', null, CHAPTERS.map((c, i) => { const b = h('button', { type: 'button', 'aria-current': i === at ? 'true' : undefined, onclick: () => { all.close(); started = true; document.body.classList.add('going'); Sound.start(); show(i); } }, icon(c.icon), h('span', null, c.title)); b.style.setProperty('--c', rgb(c.bg)); b.classList.toggle('dark', !!c.dark); return h('li', null, b); }))); all.showModal(); };
 all.addEventListener('click', (e) => e.target === all && all.close());
 
 addEventListener('keydown', (e) => {

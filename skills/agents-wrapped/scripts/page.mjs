@@ -9,9 +9,13 @@ const asset = (f) => readFileSync(fileURLToPath(new URL(`../assets/${f}`, import
 const hash = (s) => `'sha256-${createHash('sha256').update(s).digest('base64')}'`;
 const face = (name, file, weight) => `@font-face{font-family:"${name}";src:url(data:font/woff2;base64,${asset(`fonts/${file}`).toString('base64')}) format("woff2");font-weight:${weight};font-display:block}`;
 
+// One set of line icons on a 24 by 24 grid. The page uses the same paths for its buttons and its artwork.
+const ICONS = asset('icons.json').toString().trim(), ICON = JSON.parse(ICONS);
+const ico = (n) => `<svg class="i i-${n}" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[n]}"/></svg>`;
+
 export function page(story) {
   const data = JSON.stringify(story).replace(/</g, '\\u003c');
-  const script = `"use strict";\nconst STORY=${data};\n${['strips.js', 'sound.js', 'water.js', 'chapters.js', 'app.js'].map((f) => asset(f)).join('\n')}`;
+  const script = `"use strict";\nconst STORY=${data};\nconst ICON=${ICONS};\n${['strips.js', 'sound.js', 'water.js', 'chapters.js', 'app.js'].map((f) => asset(f)).join('\n')}`;
   const style = face('Wrapped Serif', 'serif.woff2', '300 700') + face('Wrapped Sans', 'sans.woff2', '400 700') + asset('style.css');
   const who = story.name ? story.name.replace(/[<>&"]/g, '') + '\u2019s ' : 'My ', title = `${who}${/^\d/.test(story.label) ? story.label : story.label.toLowerCase()} | Agents Wrapped`;
   return `<!doctype html>
@@ -37,14 +41,14 @@ export function page(story) {
 <div id="phone">
 <header>
   <div id="track" aria-hidden="true"></div>
-  <button id="menu" type="button">All chapters</button>
-  <button id="sound" type="button" aria-pressed="false">Sound on</button>
+  <button id="menu" type="button" aria-label="All chapters" title="All chapters">${ico('grid')}</button>
+  <button id="sound" type="button" aria-label="Turn the sound off" title="Turn the sound off">${ico('loud')}${ico('quiet')}</button>
 </header>
 <main id="stage" tabindex="-1"></main>
 <footer>
-  <button id="back" type="button">Back</button>
-  <button id="keep" type="button">Save picture</button>
-  <button id="next" type="button">Next</button>
+  <button id="back" type="button" aria-label="Back" title="Back">${ico('back')}</button>
+  <button id="keep" type="button" aria-label="Save this picture" title="Save this picture">${ico('save')}</button>
+  <button id="next" type="button"><span>Next</span>${ico('next')}${ico('again')}</button>
 </footer>
 <p id="say" role="status"></p>
 </div>

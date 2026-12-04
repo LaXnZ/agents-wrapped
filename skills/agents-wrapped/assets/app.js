@@ -99,13 +99,13 @@ function saveChapter() {
   api.save(cv, `agents-wrapped-${FILE}-${ch.id}`);
 }
 
-let telling; const tell = (t) => { $('say').textContent = t; $('say').classList.add('on'); clearTimeout(telling); telling = setTimeout(() => $('say').classList.remove('on'), 2400); };
+let telling; const tell = (t) => { $('say').replaceChildren(icon('check'), t); $('say').classList.add('on'); clearTimeout(telling); telling = setTimeout(() => $('say').classList.remove('on'), 2400); };
 
 function show(n, first = false) {
   const ms = performance.now() - clock0; if (!first) before = Array.from({ length: STRIPS }, (_, i) => (still ? CHAPTERS[at].art(i, box, 4, q) : strip(i, ms / 1000)));
   for (const j of tasks) j.done(false); tasks.clear(); at = n; changed = ms; const ch = CHAPTERS[at], id = ++turn; q = ch.q ? ch.q() : {}; box = place(ch); size(); api.bg(ch.bg, ch.dark); Sound.mood(ch.mood || {});
   const words = h('section', { class: `words is-${ch.id}${ch.tiny ? ' tiny' : ''}`, 'aria-label': ch.title }, ch.body(api, q)); [...words.children].forEach((e, i) => e.style.setProperty('--i', String(i))); stage.replaceChildren(words);
-  $('back').disabled = at === 0; $('next').textContent = ch.last ? 'Play again' : 'Next'; setTimeout(() => words.classList.toggle('scrolls', words.scrollHeight > words.clientHeight + 3), still ? 0 : 1300); $('keep').hidden = !ch.card || !ch.card(q); [...$('track').children].forEach((e, i) => e.classList.toggle('on', i <= at));
+  $('back').disabled = at === 0; $('next').firstElementChild.textContent = ch.last ? 'Play again' : 'Next'; $('next').classList.toggle('last', !!ch.last); setTimeout(() => words.classList.toggle('scrolls', words.scrollHeight > words.clientHeight + 3), still ? 0 : 1300); $('keep').hidden = !ch.card || !ch.card(q); [...$('track').children].forEach((e, i) => e.classList.toggle('on', i <= at));
   stage.classList.toggle('grab', !!ch.drag); if (!first) { Sound.turn(); stage.focus({ preventScroll: true }); } hand = null;
   if (ch.begin) setTimeout(() => id === turn && ch.begin(api, q), still ? 0 : 60);
 }
@@ -121,9 +121,9 @@ addEventListener('pointerup', (e) => { if (e.pointerType !== 'mouse') last = nul
 const go = (d) => { if (!started && d > 0) return api.start(); const n = at + d; if (n < 0) return; show(n >= CHAPTERS.length ? 0 : n); };
 
 $('next').onclick = () => go(1); $('back').onclick = () => go(-1); $('keep').onclick = saveChapter;
-$('sound').onclick = (e) => { const on = Sound.toggle(); e.currentTarget.textContent = on ? 'Sound on' : 'Sound off'; e.currentTarget.setAttribute('aria-pressed', String(!on)); };
+$('sound').onclick = () => { const on = Sound.toggle(), b = $('sound'); b.classList.toggle('off', !on); b.title = `Turn the sound ${on ? 'off' : 'on'}`; b.setAttribute('aria-label', b.title); };
 const all = $('all');
-$('menu').onclick = () => { all.replaceChildren(h('h2', null, 'All chapters'), h('ol', null, CHAPTERS.map((c, i) => { const b = h('button', { type: 'button', 'aria-current': i === at ? 'true' : undefined, onclick: () => { all.close(); started = true; document.body.classList.add('going'); Sound.start(); show(i); } }, c.title); b.style.setProperty('--c', rgb(c.bg)); b.classList.toggle('dark', !!c.dark); return h('li', null, b); })), h('button', { type: 'button', class: 'shut', onclick: () => all.close() }, 'Close')); all.showModal(); };
+$('menu').onclick = () => { all.replaceChildren(h('div', { class: 'top' }, h('h2', null, 'All chapters'), h('button', { type: 'button', class: 'shut', 'aria-label': 'Close', title: 'Close', onclick: () => all.close() }, icon('shut'))), h('ol', null, CHAPTERS.map((c, i) => { const b = h('button', { type: 'button', 'aria-current': i === at ? 'true' : undefined, onclick: () => { all.close(); started = true; document.body.classList.add('going'); Sound.start(); show(i); } }, icon(c.icon), h('span', null, c.title)); b.style.setProperty('--c', rgb(c.bg)); b.classList.toggle('dark', !!c.dark); return h('li', null, b); }))); all.showModal(); };
 all.addEventListener('click', (e) => e.target === all && all.close());
 
 addEventListener('keydown', (e) => {

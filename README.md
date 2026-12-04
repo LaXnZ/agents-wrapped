@@ -163,6 +163,7 @@ skills/agents-wrapped/
     water.js               the liquid: a small fluid simulation on the graphics card
     sound.js               the music, made in the browser
     app.js, style.css      moving around, saving pictures, the look
+    icons.json             one set of line icons, for buttons and artwork
     fonts/                 Source Serif 4 and Instrument Sans
 tests/                     npm test
 ```

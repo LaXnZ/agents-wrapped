@@ -10,16 +10,16 @@ const or = (a, b) => (BigInt('0x' + (a || 0)) | BigInt('0x' + (b || 0))).toStrin
 
 function advice(s, known) {
   const t = [], P = (n, d) => (d ? n / d : 0), rep = s.phrases.find(([k]) => ['make sure', 'properly', 'better'].includes(k));
-  if (rep && rep[1] >= 25) t.push(['Say it once', `You wrote “${rep[0]}” ${rep[1].toLocaleString('en')} times. Put what it means to you in a CLAUDE.md file and every session starts out knowing.`]);
-  if (known && !s.work.plans && s.prompts > 100) t.push(['Plan before you build', 'I didn\u2019t see plan mode in your sessions. Press Shift and Tab before a big job and read the plan first. It is cheaper to change a plan than a build.']);
-  if (known && s.work.skills < 5 && s.prompts > 100) t.push(['Teach it a skill', 'If you explain the same job twice, ask Claude to turn it into a skill. Next time it is one short command.']);
-  if (known && s.work.helpers < 10 && s.prompts > 200) t.push(['Send more than one', 'For big research, ask Claude to use subagents. They look in several places at the same time and bring back one answer.']);
-  if (P(s.images, s.prompts) < 0.05 && s.prompts > 50) t.push(['Show it', 'You rarely sent pictures. A screenshot of what is wrong often beats three paragraphs about it.']);
-  if (s.agents.length === 1 && s.prompts > 50) t.push(['Get a second opinion', 'Ask a different model to review your next big change. Two sets of eyes miss less than one.']);
-  if (P(s.questions, s.prompts) < 0.15 && s.prompts > 100) t.push(['Ask why', 'Most of your messages were instructions. Ask it to explain one choice a day and you will learn faster than you expect.']);
-  if (s.words / (s.prompts || 1) < 12 && s.prompts > 100) t.push(['Give it one more line', 'Your messages are short. One extra sentence about the goal saves a round of corrections.']);
-  if (s.persona.when === 'Midnight') t.push(['Leave it running', 'You do your best work late. Start a long job before bed and read the result with your coffee.']);
-  t.push(['Come back next month', 'Run this again every few weeks. It keeps a diary of numbers, so next year’s story has every month in it.']);
+  if (rep && rep[1] >= 25) t.push(['Say it once', `You wrote “${rep[0]}” ${rep[1].toLocaleString('en')} times. Put what it means to you in a CLAUDE.md file and every session starts out knowing.`, 'file']);
+  if (known && !s.work.plans && s.prompts > 100) t.push(['Plan before you build', 'I didn\u2019t see plan mode in your sessions. Press Shift and Tab before a big job and read the plan first. It is cheaper to change a plan than a build.', 'plan']);
+  if (known && s.work.skills < 5 && s.prompts > 100) t.push(['Teach it a skill', 'If you explain the same job twice, ask Claude to turn it into a skill. Next time it is one short command.', 'star']);
+  if (known && s.work.helpers < 10 && s.prompts > 200) t.push(['Send more than one', 'For big research, ask Claude to use subagents. They look in several places at the same time and bring back one answer.', 'people']);
+  if (P(s.images, s.prompts) < 0.05 && s.prompts > 50) t.push(['Show it', 'You rarely sent pictures. A screenshot of what is wrong often beats three paragraphs about it.', 'camera']);
+  if (s.agents.length === 1 && s.prompts > 50) t.push(['Get a second opinion', 'Ask a different model to review your next big change. Two sets of eyes miss less than one.', 'eye']);
+  if (P(s.questions, s.prompts) < 0.15 && s.prompts > 100) t.push(['Ask why', 'Most of your messages were instructions. Ask it to explain one choice a day and you will learn faster than you expect.', 'chat']);
+  if (s.words / (s.prompts || 1) < 12 && s.prompts > 100) t.push(['Give it one more line', 'Your messages are short. One extra sentence about the goal saves a round of corrections.', 'write']);
+  if (s.persona.when === 'Midnight') t.push(['Leave it running', 'You do your best work late. Start a long job before bed and read the result with your coffee.', 'clock']);
+  t.push(['Come back next month', 'Run this again every few weeks. It keeps a diary of numbers, so next year’s story has every month in it.', 'calendar']);
   return t.slice(0, 3);
 }
 
