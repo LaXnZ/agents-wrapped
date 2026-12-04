@@ -1,8 +1,10 @@
 # Agents Wrapped
 
+[![Latest release](https://img.shields.io/github/v/release/LaXnZ/agents-wrapped?label=release&color=d97757)](https://github.com/LaXnZ/agents-wrapped/releases) [![MIT licence](https://img.shields.io/badge/licence-MIT-788c5d)](LICENSE) [![Node 18 or newer](https://img.shields.io/badge/node-%E2%89%A518-6a9bcc)](#install) [![Nothing leaves your computer](https://img.shields.io/badge/nothing%20leaves-your%20computer-c46686)](SECURITY.md)
+
 **Your year with Claude Code, Codex, Cursor, Copilot and other coding agents, as an interactive story, a video and pictures.** Like Spotify Wrapped, but for the year you spent talking to AI. It is free, it runs on your computer, and nothing is sent anywhere.
 
-**[Play a made up year in your browser](https://laxnz.github.io/agents-wrapped/)** | [Install](#install) | [What it can read](#what-it-can-read) | [Safe to use](#safe-to-use) | [Questions](#questions)
+**[Play a made up year in your browser](https://laxnz.github.io/agents-wrapped/)** | [Install](#install) | [What it can read](#what-it-can-read) | [Safe to use](#safe-to-use) | [What's next](#whats-next) | [Questions](#questions)
 
 ```bash
 npx github:LaXnZ/agents-wrapped --name Nilu
@@ -16,7 +18,9 @@ Every day of your year is one strip of paper. The same 366 strips become a parce
 
 ![Twelve chapters: messages, every day as a spark, words, a year in squares, the busiest hour, your weather, streak and rest, your helpers, then and now, top models, agents and a personality](docs/chapters.png)
 
-**New in 1.8:** Your weather, Then and now, Streak and rest, Your helpers and The interrupter. See the [changelog](CHANGELOG.md).
+**New in 1.8.** Five more chapters, each with something to do with your hands. See the [changelog](CHANGELOG.md).
+
+<table><tr><td align="center" width="20%"><img src="docs/picture-weather.webp" width="150" alt="Your weather"><br><sub><b>Your weather</b></sub></td><td align="center" width="20%"><img src="docs/picture-then.webp" width="150" alt="Then and now"><br><sub><b>Then and now</b></sub></td><td align="center" width="20%"><img src="docs/picture-rest.webp" width="150" alt="Streak and rest"><br><sub><b>Streak and rest</b></sub></td><td align="center" width="20%"><img src="docs/picture-helpers.webp" width="150" alt="Your helpers"><br><sub><b>Your helpers</b></sub></td><td align="center" width="20%"><img src="docs/picture-stop.webp" width="150" alt="The interrupter"><br><sub><b>The interrupter</b></sub></td></tr></table>
 
 ## What you get
 
@@ -147,13 +151,21 @@ The note from Claude near the end is the only text written about you. Claude wri
 
 ## How the numbers work
 
+<details>
+<summary>Open</summary>
+
 - **Messages** are what you typed. Commands, tool results and automatic messages don't count.
 - **Hours** count every 5 minutes in which you or an agent did something. Two agents at once count once. On days without session files only your messages are known, so the real number is higher.
 - **Kinds of work** and **phrases** come from short word lists in [text.mjs](skills/agents-wrapped/scripts/text.mjs).
 - **Scrambled words** are common words with all the right letters in the wrong order, like "everyhting".
 - **Replies** are steps. One answer from an agent can have many.
 
+</details>
+
 ## What's inside
+
+<details>
+<summary>Open</summary>
 
 ```
 skills/agents-wrapped/
@@ -189,6 +201,8 @@ There is nothing to build and there are no dependencies. Run `npm test` after a 
 
 If someone's device asks for less motion, the pouring and the springs are switched off. Slower computers get fewer pixels instead of a stutter.
 
+</details>
+
 ## Questions
 
 **Which browser do I need?** Any recent one for the story. The video and the pictures need Chrome, Edge, Brave or Chromium somewhere on the computer.
@@ -198,6 +212,16 @@ If someone's device asks for less motion, the pouring and the springs are switch
 **How do I update?** In Claude Code, `/plugin marketplace update laxnz`. With skills, `npx skills update`. Your diary stays.
 
 **How do I remove it?** `/plugin uninstall agents-wrapped@laxnz`, then delete the `agents-wrapped` folder in your home folder.
+
+## What's next
+
+You decide. Every idea is a GitHub issue: give the ones you want a thumbs up, and the most wanted get built first.
+
+- **New screens:** plan first, juggler, what it co-wrote, your languages, curious or commanding.
+- **Make it yours:** your colours, hide a chapter before you share, any dates, square and wide shapes, a card for your GitHub profile, year over year, work and play, your music, your language.
+- **New things:** Duet (compare two people from count only codes), the making of a project, team wrap, a poster, a monthly postcard, a time capsule, your year as a track.
+
+**[Vote on the roadmap](https://github.com/LaXnZ/agents-wrapped/issues?q=is%3Aissue+is%3Aopen+label%3Aroadmap+sort%3Areactions-%2B1-desc)** or [suggest your own](https://github.com/LaXnZ/agents-wrapped/issues/new?template=0-idea.yml).
 
 ## Help it along
 

@@ -3,3 +3,4 @@ Allow: /
 Disallow: /demo.html
 
 Sitemap: https://laxnz.github.io/agents-wrapped/sitemap.xml
+Disallow: /og.html
