@@ -26,7 +26,7 @@ function advice(s, known) {
 /** Days in, story out. `from` and `to` are local dates. */
 export function tell(days, { from, to, name = '', label, note = '' }) {
   const D = Math.round((Date.UTC(to.getFullYear(), to.getMonth(), to.getDate()) - Date.UTC(from.getFullYear(), from.getMonth(), from.getDate())) / DAY) + 1;
-  const s = { v: 1, label, name, note, from: dayKey(from), days: D, daily: Array(D).fill(0), dayKind: Array(D).fill(null), prompts: 0, words: 0, images: 0, questions: 0, longest: 0, chats: 0, clock: Array(24).fill(0), active: 0 };
+  const s = { v: 1, label, name, note, from: dayKey(from), days: D, round: /^\d{4}$/.test(label) ? (new Date(+label, 1, 29).getMonth() === 1 ? 366 : 365) : D, daily: Array(D).fill(0), dayKind: Array(D).fill(null), prompts: 0, words: 0, images: 0, questions: 0, longest: 0, chats: 0, clock: Array(24).fill(0), active: 0 };
   const kinds = {}, phrases = {}, typos = {}, projects = {}, tools = {}, langs = {}, models = {}, agents = {}, months = {};
   const work = { replies: 0, words: 0, right: 0, helpers: 0, plans: 0, skills: 0, commits: 0, stopped: 0 };
   let slots = 0, run = 0, streak = [0, 0], best = [-1, 0], workFrom = null, workDays = 0, bestHours = null, first = null;

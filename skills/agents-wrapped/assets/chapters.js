@@ -88,16 +88,16 @@ const CHAPTERS = [
   {
     id: 'guess', icon: 'calendar', title: 'Guess your days', bg: C.oat, mood: { root: 2, level: 1 }, when: () => DAYS >= 28, art: A.dial, q: () => ({ guess: Math.round(DAYS / 2), shown: undefined, locked: false }),
     body(api, q) {
-      q.mid = h('p', { class: 'mid', 'aria-hidden': 'true' }, fmt(q.guess)); q.say = big('How many days did you show up?'); q.tail = tail(`Out of ${DAYS}. Turn the dial, then lock it in.`);
-      q.r = slider('Your guess in days', DAYS, q.guess, (v) => { q.guess = v; q.mid.textContent = fmt(v); }, (v) => s_(v, 'day'));
+      q.mid = h('p', { class: 'mid', 'aria-hidden': 'true' }, fmt(q.guess)); q.say = big('How many days did you show up?'); q.tail = tail(`Out of ${ROUND}${ROUND > DAYS ? `, with ${ROUND - DAYS} still to come` : ''}. Turn the dial, then lock it in.`);
+      q.r = slider('Your guess in days', ROUND, q.guess, (v) => { q.guess = v; q.mid.textContent = fmt(v); }, (v) => s_(v, 'day'));
       q.btn = h('button', { class: 'main', type: 'button', onclick: () => {
         if (q.locked) return; q.locked = true; q.r.disabled = true; q.btn.disabled = true; const from = q.guess, off = Math.abs(S.active - from); q.shown = 0;
         api.run(2000, (k) => { q.shown = S.active * k; q.mid.textContent = fmt(S.active * k); }, 2000).then((done) => { if (!done) return; Sound.land(); q.say.textContent = s_(S.active, 'day'); q.tail.textContent = off === 0 ? 'Exactly right. That is a little suspicious.' : off <= 7 ? `You were only ${s_(off, 'day')} off. You know yourself.` : `You said ${from}. You were there ${S.active > from ? 'more' : 'less'} than you think.`; });
       } }, icon('lock'), 'Lock it in');
       return [q.mid, q.say, q.tail, h('div', { class: 'act row' }, q.r, q.btn)];
     },
-    drag(q, b, x, y) { if (q.locked) return; const a = (Math.atan2(y - b.cy, x - b.cx) + PI / 2 + TAU) % TAU; q.guess = Math.round((a / TAU) * DAYS); q.r.value = q.guess; q.mid.textContent = fmt(q.guess); },
-    card: () => ({ lead: 'I showed up on', big: s_(S.active, 'day'), tail: `out of ${DAYS}`, q: { guess: S.active, shown: S.active, locked: true } }),
+    drag(q, b, x, y) { if (q.locked) return; const a = (Math.atan2(y - b.cy, x - b.cx) + PI / 2 + TAU) % TAU; q.guess = Math.round((a / TAU) * ROUND); q.r.value = q.guess; q.mid.textContent = fmt(q.guess); },
+    card: () => ({ lead: 'I showed up on', big: s_(S.active, 'day'), tail: `out of ${ROUND}`, q: { guess: S.active, shown: S.active, locked: true } }),
   },
   {
     id: 'year', icon: 'spark', title: 'Every single day', bg: C.ink, dark: true, mood: { root: 2, level: 2 }, q: () => ({ pick: -1, range: null }),
@@ -109,7 +109,7 @@ const CHAPTERS = [
       q.r = slider('Pick a day', DAYS - 1, 0, show, (i) => `${dayName(i)}, ${s_(S.daily[i], 'message')}`);
       return [q.say, q.tail, h('div', { class: 'act row' }, q.r, st.days > 1 && h('button', { type: 'button', onclick: () => { q.pick = -1; q.range = [st.from, st.from + st.days]; q.say.textContent = `${st.days} days in a row`; q.tail.textContent = `Your longest run, from ${dayName(st.from)} to ${dayName(st.from + st.days - 1)}.`; } }, icon('flame'), 'Longest run'))];
     },
-    drag(q, b, x, y) { const a = (Math.atan2(y - b.cy, x - b.cx) + PI / 2 + TAU) % TAU; q.show(Math.min(DAYS - 1, ((a / TAU) * DAYS) | 0)); },
+    drag(q, b, x, y) { const a = (Math.atan2(y - b.cy, x - b.cx) + PI / 2 + TAU) % TAU; q.show(Math.min(DAYS - 1, ((a / TAU) * ROUND) | 0)); },
     card: () => ({ lead: 'My year as a spark', big: `${s_(S.streak.days, 'day')} in a row`, tail: `was my longest run` }),
   },
   {

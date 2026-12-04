@@ -40,7 +40,7 @@ test('no prompt, name or path reaches any file it writes or anything it prints',
 test('the story adds up', () => {
   const s = JSON.parse(readFileSync(join(out, 'stats-2025.json'), 'utf8'));
   assert.equal(s.prompts, s.daily.reduce((a, b) => a + b)); assert.equal(s.prompts, s.agents.reduce((a, b) => a + b.prompts, 0)); assert.equal(s.prompts, s.clock.reduce((a, b) => a + b));
-  assert.equal(s.active, s.daily.filter(Boolean).length); assert.equal(s.days, 365);
+  assert.equal(s.active, s.daily.filter(Boolean).length); assert.equal(s.days, 365); assert.equal(s.round, 365);
   assert.equal(s.typos.top[0][0], 'properly'); assert.equal(Object.fromEntries(s.phrases)['make sure'], s.prompts);
   assert.equal(s.work.right, 1, 'a reply split over lines counts once'); assert.equal(s.work.stopped, 1); assert.equal(s.work.commits, hasSqlite ? 2 : 1);
   assert.ok(s.models.every((m) => /^(Opus|Sonnet|GPT|Gemini|Grok|Another model)/.test(m.name)), JSON.stringify(s.models));

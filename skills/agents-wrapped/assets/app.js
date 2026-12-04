@@ -17,18 +17,17 @@ function size() {
   box = place(CHAPTERS[at]); const s = document.documentElement.style; s.setProperty('--fw', W * zoom + 'px'); s.setProperty('--fh', H * zoom + 'px');
   for (const [k, v] of [['ax', box.x], ['ay', box.y], ['aw', box.w], ['ah', box.h], ['ar', box.r]]) s.setProperty('--' + k, v + 'px');
 }
-/** Your year again, enormous, behind the frame. It only moves when a chapter turns. */
-function behind(bg, dark, t, ms) {
-  const far = dark ? C.ivory : C.ink, ground = mix(bg, far, dark ? 0.06 : 0.12), R = Math.hypot(VW, VH) / 2, tone = [mix(ground, far, dark ? 0.05 : 0.07), mix(ground, bg, 0.55)], spin = (turn - 1) * 0.16 + (still ? 0 : 0.16 * out((ms - changed) / 1600));
-  ctx.fillStyle = rgb(ground); ctx.fillRect(0, 0, VW, VH);
-  for (const j of [0, 1]) { ctx.fillStyle = rgb(tone[j]); ctx.beginPath(); for (let i = j; i < DAYS; i += 2) { const a = (i / DAYS) * TAU + spin, v = Math.min(1, Math.sqrt(STORY.daily[i] / BUSY)), r = R * (0.42 + 0.6 * v), g = (TAU / DAYS) * 0.82; ctx.moveTo(VW / 2, VH / 2); ctx.lineTo(VW / 2 + Math.cos(a - g) * r, VH / 2 + Math.sin(a - g) * r); ctx.lineTo(VW / 2 + Math.cos(a + g) * r, VH / 2 + Math.sin(a + g) * r); } ctx.fill(); }
+/** A few big sheets of paper under the story, almost the same colour as it. They never move. */
+function behind(bg, dark) {
+  const far = dark ? C.ivory : C.ink, w = W * zoom, h_ = H * zoom, edge = dark ? 0.075 : 0.11; ctx.fillStyle = rgb(mix(bg, far, edge)); ctx.fillRect(0, 0, VW, VH);
+  for (const [i, [wide, turn_]] of [[3.1, -0.05], [2.25, 0.035], [1.5, -0.022]].entries()) { ctx.save(); ctx.translate(VW / 2, VH / 2); ctx.rotate(turn_); ctx.fillStyle = rgb(mix(bg, far, edge * (0.8 - i * 0.2))); ctx.beginPath(); ctx.roundRect((-w * wide) / 2, -h_ * 0.75, w * wide, h_ * 1.5, 8); ctx.fill(); ctx.restore(); }
 }
 const frameClip = () => { ctx.beginPath(); framed ? ctx.roundRect(FX, FY, W * zoom, H * zoom, 8) : ctx.rect(0, 0, VW, VH); };
 /** The empty page in one colour: the sides, then the frame. */
-function ground(bg, dark, t, ms) { if (framed) behind(bg, dark, t, ms); ctx.fillStyle = rgb(bg); frameClip(); ctx.fill(); }
+function ground(bg, dark) { if (framed) behind(bg, dark); ctx.fillStyle = rgb(bg); frameClip(); ctx.fill(); }
 /** A new colour pours in from where you pressed. */
-function flooding(f, t, ms) {
-  const k = clamp((ms - f.t0) / 1500); ctx.save(); ctx.clip(pour(f, k, VW, VH)); ground(f.c, f.dark, t, ms); ctx.restore(); return k >= 1;
+function flooding(f, ms) {
+  const k = clamp((ms - f.t0) / 1500); ctx.save(); ctx.clip(pour(f, k, VW, VH)); ground(f.c, f.dark); ctx.restore(); return k >= 1;
 }
 
 const strip = (i, t) => {
@@ -45,7 +44,7 @@ function frame(now) {
   slow = slow * 0.97 + Math.min(dt, 0.2) * 0.03; if (slow > 0.023 && ms > 2500 && Math.min(sharp, devicePixelRatio || 1) > 1) { sharp = Math.max(1, Math.min(sharp, devicePixelRatio || 1) * 0.75); slow = 0.016; size(); }
   for (const j of tasks) { const k = still ? 1 : clamp((ms - j.t0) / j.len); j.fn(ease(k)); if (j.beeps && Math.floor(k * (j.beeps / 80)) !== j.b && k < 1) { j.b = Math.floor(k * (j.beeps / 80)); Sound.count(k); } if (k >= 1) { tasks.delete(j); j.done(true); } }
   const dark = document.body.classList.contains('dark'); if (!floods.length) bgNow = still ? bgTo : mix(bgNow, bgTo, 0.09);
-  ground(bgNow, floods[0] ? floods[0].was : dark, t, ms); for (const f of [...floods]) if (flooding(f, t, ms)) { bgNow = f.c.slice(); floods.splice(0, floods.indexOf(f) + 1); if (floods[0]) floods[0].was = f.dark; }
+  ground(bgNow, floods[0] ? floods[0].was : dark); for (const f of [...floods]) if (flooding(f, ms)) { bgNow = f.c.slice(); floods.splice(0, floods.indexOf(f) + 1); if (floods[0]) floods[0].was = f.dark; }
   ctx.save(); frameClip(); ctx.clip(); ctx.translate(FX, FY); ctx.scale(zoom, zoom);
   const ch = CHAPTERS[at], m = pointer(dt, ch);
   paint(ctx, (i) => (still ? ch.art(i, box, t, q) : Touch.move(ch.touch, i, strip(i, ms / 1000), m, box, q, Math.min(dt, 1 / 40))));

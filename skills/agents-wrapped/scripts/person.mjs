@@ -62,7 +62,7 @@ function bond(s, w) {
   // Scores are squeezed above 1, so one extreme number can't win against everything else.
   const fair = (x) => (x > 1 ? 1 + Math.log2(x) * 0.35 : x);
   return [
-    ['Housemates', a / 0.62, 0.62, `You were together on ${num(s.active)} of ${num(s.days)} days. At this point it should help with the rent.`],
+    ['Housemates', a / 0.62, 0.62, `You were together on ${num(s.active)} of ${num(s.round)} days. At this point it should help with the rent.`],
     ['Pen pals', w.gap.days / 34, 0.06, `Once there were ${times(w.gap.days, 'day')} of silence. And then, one day, you wrote again.`],
     ['Sparring partners', push / 0.26, 0.3, 'You push back, it tries again, and the work gets better every round.'],
     ['Party hosts', many / 3.4, 0.2, `You kept ${times(many, 'agent')} busy and made sure everyone got a turn.`],

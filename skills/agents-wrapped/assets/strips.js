@@ -12,7 +12,8 @@ const noise = (i) => { const x = Math.sin(i * 127.1 + 3.3) * 43758.5453; return 
 const ray = (cx, cy, a, r0, r1, w0, w1, c, o = 1) => [cx + Math.cos(a) * r0, cy + Math.sin(a) * r0, cx + Math.cos(a) * r1, cy + Math.sin(a) * r1, w0, w1, c, o];
 const gone = (x, y, c = C.ivory) => [x, y, x, y, 0, 0, c, 0];
 
-const DAYS = STORY.days, MOST = Math.max(1, ...STORY.daily), BUSY = [...STORY.daily].filter(Boolean).sort((a, b) => a - b).at(-Math.ceil(STORY.active * 0.06)) || 1, FROM = new Date(STORY.from + 'T12:00');
+// DAYS have happened so far. ROUND is once around the circle, which for a year is all of it.
+const DAYS = STORY.days, ROUND = STORY.round, MOST = Math.max(1, ...STORY.daily), BUSY = [...STORY.daily].filter(Boolean).sort((a, b) => a - b).at(-Math.ceil(STORY.active * 0.06)) || 1, FROM = new Date(STORY.from + 'T12:00');
 const dateOf = (i) => new Date(FROM.getFullYear(), FROM.getMonth(), FROM.getDate() + i, 12);
 
 const A = {
@@ -28,11 +29,11 @@ const A = {
   // One huge day shouldn't flatten the rest, so most of the length comes from a normal busy day.
   /** The year as a spark: each ray is a day, and its length is how much you said. */
   spark(i, b, t, o = {}) {
-    if (i >= DAYS) return gone(b.cx, b.cy);
-    const n = STORY.daily[i], R = b.r, a = -PI / 2 + (i / DAYS) * TAU + (o.still ? 0 : Math.sin(t * 0.12) * 0.04), lit = !o.range || (i >= o.range[0] && i < o.range[1]), mine = o.pick === i;
-    const r0 = R * 0.17, len = n ? R * (0.08 + 0.56 * Math.min(1, Math.sqrt(n / BUSY)) + 0.18 * (n / MOST)) : R * 0.03, w = (TAU / DAYS) * R;
+    if (i >= ROUND) return gone(b.cx, b.cy);
+    const n = STORY.daily[i] || 0, R = b.r, a = -PI / 2 + (i / ROUND) * TAU + (o.still ? 0 : Math.sin(t * 0.12) * 0.04), lit = !o.range || (i >= o.range[0] && i < o.range[1]), mine = o.pick === i;
+    const r0 = R * 0.17, len = n ? R * (0.08 + 0.56 * Math.min(1, Math.sqrt(n / BUSY)) + 0.18 * (n / MOST)) : R * 0.03, w = (TAU / ROUND) * R;
     const c = o.colour || SEASON[dateOf(i).getMonth()];
-    return ray(b.cx, b.cy, a, r0, r0 + len * (mine ? 1.06 : 1), w * 0.16, n ? w * (mine ? 1.9 : 0.86) : w * 0.24, mine ? (o.hot || C.white) : c, lit ? 1 : 0.14);
+    return ray(b.cx, b.cy, a, r0, r0 + len * (mine ? 1.06 : 1), w * 0.16, n ? w * (mine ? 1.9 : 0.86) : w * 0.24, mine ? (o.hot || C.white) : c, i >= DAYS ? 0.4 : lit ? 1 : 0.14);
   },
   dawn(i, b, t, p) {
     const R = Math.min(b.w * 0.5, b.h * 0.94), cy = b.y + b.h - 24 + R * 0.6 * (1 - out(p)), a = PI + ((i + 0.5) / STRIPS) * PI, l = 0.78 + 0.22 * Math.sin(i * 0.9 + t * 0.7) * Math.sin(i * 0.23 - t * 0.4);
@@ -46,8 +47,8 @@ const A = {
     return [x - Math.cos(a) * L, y - Math.sin(a) * L - fall, x + Math.cos(a) * L, y + Math.sin(a) * L - fall, 5, 7, c, on > 0 ? 1 : 0];
   },
   dial(i, b, t, q) {
-    if (i >= DAYS) return gone(b.cx, b.cy);
-    const a = -PI / 2 + (i / DAYS) * TAU, w = (TAU / DAYS) * b.r, on = i < (q.shown ?? q.guess), near = !q.locked && Math.abs(i - q.guess) < 2;
+    if (i >= ROUND) return gone(b.cx, b.cy);
+    const a = -PI / 2 + (i / ROUND) * TAU, w = (TAU / ROUND) * b.r, on = i < (q.shown ?? q.guess), near = !q.locked && Math.abs(i - q.guess) < 2;
     return ray(b.cx, b.cy, a, b.r * 0.66, b.r * (near ? 1 : on ? 0.93 : 0.74), w * 0.5, w * 0.8, on ? (q.locked && i >= q.guess ? C.clay : C.ink) : C.kraft, on ? 1 : 0.75);
   },
   books(i, b, t, q) {
