@@ -2,7 +2,7 @@
 
 **Your year with Claude Code, Codex, Cursor, Copilot and other coding agents, as an interactive story, a video and pictures.** Like Spotify Wrapped, but for the year you spent talking to AI. It is free, it runs on your computer, and nothing is sent anywhere.
 
-**[Play a made up year in your browser](https://laxnz.github.io/agents-wrapped/)** | [Install](#install) | [What it can read](#what-it-can-read) | [Privacy](#privacy) | [Questions](#questions)
+**[Play a made up year in your browser](https://laxnz.github.io/agents-wrapped/)** | [Install](#install) | [What it can read](#what-it-can-read) | [Safe to use](#safe-to-use) | [Questions](#questions)
 
 ```bash
 npx github:LaXnZ/agents-wrapped --name Nilu
@@ -125,7 +125,9 @@ Chapters that need the session files, such as models and tools, say how many day
 
 It works with what is already on your computer. It never changes your settings, your sessions or anything else.
 
-## Privacy
+## Safe to use
+
+It is built to run on your real history, the one with pasted API keys, passwords and client names in it.
 
 | Promise | How it is kept |
 |---|---|
@@ -133,9 +135,11 @@ It works with what is already on your computer. It never changes your settings, 
 | Nothing is sent anywhere | The scripts have no network code. The page has a security policy that blocks every request. The hidden window that draws the video can't reach the internet and is thrown away after |
 | Your words stay private | Prompts are turned into counts and thrown away. The page has no prompts, replies, file names, project names or paths |
 | Names can't leak | Models, tools and languages are rebuilt from fixed lists. A private model shows up as "Another model" |
+| Secrets and code stay out | It never opens your code, `.env` files or keys. A key or password you pasted into a prompt becomes a word count and is gone. Only phrases from a fixed list can ever appear |
+| Only you can read what it makes | Every file is saved readable only by you |
 | You can delete it | Everything it makes is in `~/agents-wrapped` |
 
-There is a [test for each of these](tests/wrapped.test.mjs). It builds a pretend home folder with every agent in it, hides a secret word in every private place, and checks that the word never comes out and that no history file changes.
+There is a [test for each of these](tests/wrapped.test.mjs). It builds a pretend home folder with every agent in it, hides a secret word in every private place, plants fake API keys, tokens, passwords, a private key and a `.env` line, and checks that none of them comes out and that no history file changes. [SECURITY.md](SECURITY.md) has the full detail, and how to report a problem privately.
 
 The note from Claude near the end is the only text written about you. Claude writes it from the numbers. You can skip it.
 

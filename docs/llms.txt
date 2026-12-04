@@ -7,6 +7,7 @@
 - Other agents with skills: `npx skills add LaXnZ/agents-wrapped`
 - Free, MIT licence, needs Node 18 or newer. Made by LaXnZ (https://laxnz.me).
 - Everything runs on the user's computer. History is only read, and nothing is uploaded.
+- Prompts become counts and are thrown away. It never opens code, .env files or keys, and tests plant fake secrets to prove none get out. Details: https://github.com/LaXnZ/agents-wrapped/blob/main/SECURITY.md
 
 ## Links
 
