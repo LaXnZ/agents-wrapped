@@ -133,6 +133,19 @@ html.on .board:not(.seen) .idea::before{transform:scaleX(0)}
 .thanks .btn{min-height:44px;--fg:var(--ivory)}
 .thanks[hidden]{display:none}
 
+
+/* Questions: help slips, and answers that open smoothly where the browser can. */
+.slips{list-style:none;padding:0;display:grid;gap:10px;width:100%;margin-top:4px}
+.slips a{display:grid;grid-template-columns:40px minmax(0,1fr);gap:14px;align-items:center;background:var(--white);border-radius:6px;padding:14px 16px;text-decoration:none;outline:2px solid transparent;outline-offset:-2px;transition:outline-color .15s,background .15s}
+.slips a:hover{outline-color:var(--ink)}
+.slips .i{width:40px;height:40px;padding:9px;border-radius:50%;background:var(--ink);stroke:var(--ivory)}
+.slips span{display:grid;gap:2px;font-size:.9375rem;line-height:1.4}.slips b{font-size:1.0625rem}
+summary::after{transition:transform .25s}
+@media (prefers-reduced-motion:no-preference){
+:root{interpolate-size:allow-keywords}
+details::details-content{block-size:0;overflow-y:clip;transition:block-size .3s cubic-bezier(.16,1,.3,1),content-visibility .3s allow-discrete}
+details[open]::details-content{block-size:auto}
+}
 /* Moving between sections. The page settles on the start of a section when you stop near one, and each
    block of a section slides up out of a slot, like paper pulled from a printer, as it comes into view.
    Both are off while a link glides the page, and under reduced motion. */
