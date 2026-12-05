@@ -15,7 +15,7 @@ const m = { x: -999, y: -999, px: 0, py: 0, on: 0, book: -1, tx: -999, ty: -999,
 
 /** Where the picture goes: beside the words on a wide screen, above them on a phone. */
 function room(p) {
-  const wide = W > 860, b = p.id === 'end' ? { x: W * 0.08, y: H - Math.min(W * 0.42, H * 0.5), w: W * 0.84, h: Math.min(W * 0.84, H) } : p.id === 'first' ? { x: -W * 0.02, y: H * 0.45, w: W * 1.04, h: H * 0.56 } : wide ? { x: p.left ? W * 0.045 : W * 0.5, y: 104, w: W * 0.455, h: H - 168 } : { x: 22, y: 74, w: W - 44, h: Math.max(120, innerHeight - 74 - 46 - (p.text?.offsetHeight || H * 0.4)) };
+  const wide = W > 860, b = p.id === 'open' && wide ? { x: W * 0.56, y: H * 0.12, w: W * 0.34, h: H * 0.5 } : p.id === 'end' ? { x: W * 0.08, y: H - Math.min(W * 0.42, H * 0.5), w: W * 0.84, h: Math.min(W * 0.84, H) } : p.id === 'first' ? { x: -W * 0.02, y: H * 0.45, w: W * 1.04, h: H * 0.56 } : wide ? { x: p.left ? W * 0.045 : W * 0.5, y: 104, w: W * 0.455, h: H - 168 } : { x: 22, y: 74, w: W - 44, h: Math.max(120, innerHeight - 74 - 46 - (p.text?.offsetHeight || H * 0.4)) };
   const all = { ...b, cx: b.x + b.w / 2, cy: b.y + b.h / 2, r: Math.min(b.w, b.h) / 2, k: clamp(Math.min(b.w, b.h) / 400, 0.95, 1.6), W, H }; return p.ch ? fill({ ...p.ch, fit: p.ch.fit || p.id === 'end' }, all, p.st) : all;
 }
 function size() {
