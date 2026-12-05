@@ -176,6 +176,10 @@ Claude Code deletes session files after 30 days by default. This doesn't stop th
 - **Exports.** `--chat` adds your claude.ai or ChatGPT chats. On claude.ai: Settings, Privacy, Export data.
 - **Other computers.** `--also <folder>` adds a copied `.claude` folder. Nothing is counted twice.
 - **Git.** `--git` counts commits that credit Claude, for as long as the repo exists.
+- **Keep them longer.** Run in a terminal, it offers to have Claude Code keep sessions for 400 days instead of 30 (or use `--keep-sessions`), so next year's story has every month.
+- **A diary that fills itself in.** With the Claude Code plugin, you can switch on a hook that saves the day's numbers after each session, at most once a day.
+
+The terminal setup also asks if you want to add older history, and checks each path as you type it.
 
 Chapters that need session files, like models and tools, say how many days they cover. It never changes your sessions. It changes a setting only if you say yes: in the terminal it offers to have Claude Code keep sessions for 400 days instead of 30, and that changes one line of your own `settings.json`, after saving a copy.
 

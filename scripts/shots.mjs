@@ -14,7 +14,7 @@ try {
   copyFileSync(join(out, 'agents-wrapped-card-2026-demo.svg'), join(docs, 'profile-card.svg'));
   // The site's pictures: one per chapter it shows, 540 by 960.
   const files = readdirSync(join(out, 'agents-wrapped-2026-demo-pictures')), by = (id) => files.find((f) => f.endsWith(`-${id}.png`));
-  for (const id of ['card', 'squares', 'you', 'workplay', 'yoy', 'receipt', 'book', 'age', 'echo', 'longest']) ff('-i', pic(by(id)), '-vf', 'scale=540:960', '-quality', '82', join(docs, `picture-${id}.webp`));
+  for (const id of ['card', 'squares', 'you', 'workplay', 'yoy', 'receipt', 'book', 'langs', 'juggler']) ff('-i', pic(by(id)), '-vf', 'scale=540:960', '-quality', '82', join(docs, `picture-${id}.webp`));
   ff('-i', pic(by('poster')), '-vf', 'scale=760:1075', '-quality', '82', join(docs, 'picture-poster.webp'));
   // The README's grid: every chapter in story order, eight to a row. The card and poster sum the year up, so they are left out.
   // The gaps are see-through, so the grid sits on GitHub's light and dark pages alike.

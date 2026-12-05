@@ -204,13 +204,15 @@ body.dark .gh:hover{background:var(--ivory)}
 /* Five new chapters: a row of pictures, a swipeable strip on phones. */
 html:not(.on) [data-bg=heather]{background:#cbcadb}
 .fresh{list-style:none;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(14px,2vw,28px);margin-top:clamp(10px,2vh,24px)}
-.fresh li{display:grid;gap:8px;align-content:start}
+.fresh li{display:grid;gap:8px;align-content:start;min-width:0}
 .fresh img{width:100%;height:auto;border-radius:8px;box-shadow:0 0 0 1px rgb(20 20 19/.15),0 12px 30px rgb(20 20 19/.18)}
 .fresh li:nth-child(odd) img{rotate:-1.2deg}.fresh li:nth-child(even) img{rotate:1deg}
 .fresh h3{font-size:1.375rem;margin-top:8px}.fresh p{font-size:.9375rem;line-height:1.45}
-@media (max-width:860px){.fresh{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;margin-inline:calc(-1 * var(--pad));padding:8px var(--pad) 16px;scrollbar-width:none}.fresh li{flex:0 0 68%;scroll-snap-align:start}}
+@media (max-width:860px){.term{font-size:.75rem}.fresh{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;margin-inline:calc(-1 * var(--pad));padding:8px var(--pad) 16px;scrollbar-width:none}.fresh li{flex:0 0 68%;scroll-snap-align:start}}
 
 .duo-card{aspect-ratio:9/16;border-radius:8px;background:var(--ink);color:var(--ivory);padding:22px;display:grid;align-content:end;gap:12px;position:relative;overflow:hidden;box-shadow:0 0 0 1px rgb(20 20 19/.15),0 12px 30px rgb(20 20 19/.18)}
+.term{width:100%;min-width:0;aspect-ratio:9/16;border-radius:8px;background:#141413;color:#f0eee6;padding:18px 12px;display:grid;align-content:center;gap:5px;font:500 clamp(.5625rem,.72vw,.8125rem)/1.35 ui-monospace,"SF Mono",Menlo,monospace;box-shadow:0 0 0 1px rgb(20 20 19/.15),0 12px 30px rgb(20 20 19/.18);rotate:-1.2deg;overflow:hidden}
+.term span{white-space:pre;overflow:hidden;text-overflow:clip}.term .d{color:#788c5d}.term .a{color:#d97757}.term .h{opacity:.55}.term i{font-style:normal;color:#788c5d}.term em{font-style:normal;opacity:.55}
 .duo-card b{font:600 2rem/1 var(--serif)}.duo-card span{font-size:.9375rem;line-height:1.45}
 .duo-card code{flex:none;font-size:.8125rem;background:rgb(240 238 230/.12);border-radius:4px;padding:6px 8px}
 .dots{position:absolute;top:22%;left:50%;translate:-50% 0;display:flex}.dots i{width:92px;height:92px;border-radius:50%;border:10px dotted #d97757}.dots i+i{border-color:#6a9bcc;margin-left:-34px}
