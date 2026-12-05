@@ -2,6 +2,15 @@
 
 Every release of Agents Wrapped. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/): a new chapter or option is a minor version, a fix is a patch.
 
+## [1.17.2] - 2026-12-05
+
+### Changed
+- Website: the hero's command is a small terminal window beside the words, with the facts as a plain row; the star button's ring fills toward the next milestone, with a paper card that explains it; a full screen menu on phones; What's new shows short release titles; the roadmap heading says the whole roadmap is built; Copy buttons fill with gold on hover.
+- Website on phones: One run makes three things swipes sideways, and commands stay on one line.
+
+### Removed
+- The website's Who helped column and the contributor photos behind it.
+
 ## [1.17.1] - 2026-12-05
 
 ### Fixed
@@ -164,6 +173,7 @@ Every release of Agents Wrapped. The format follows [Keep a Changelog](https://k
 - One run makes three things: the interactive page, a 9:16 video with music, and a picture of every chapter.
 - Installing takes one command, with nothing to clone.
 
+[1.17.2]: https://github.com/LaXnZ/agents-wrapped/compare/v1.17.1...v1.17.2
 [1.17.1]: https://github.com/LaXnZ/agents-wrapped/compare/v1.17.0...v1.17.1
 [1.17.0]: https://github.com/LaXnZ/agents-wrapped/compare/v1.16.1...v1.17.0
 [1.16.1]: https://github.com/LaXnZ/agents-wrapped/compare/v1.16.0...v1.16.1
