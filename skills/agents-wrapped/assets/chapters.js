@@ -390,6 +390,20 @@ const CHAPTERS = [
     card: () => { const m = [...S.months].sort((a, b) => b.prompts - a.prompts)[0]; return { lead: 'My busiest month', big: MONTH[+m.key.slice(5) - 1], tail: `${s_(m.prompts, 'message')} on ${s_(m.days, 'day')}`, q: { month: monthOf(m.key) } }; },
   },
   {
+    id: 'workplay', icon: 'clock', title: 'Work and play', bg: MINE.pale(1), mood: { root: 2, level: 1 }, when: () => S.workplay && S.workplay.work + S.workplay.play >= 100,
+    q: () => ({ p: 0, a: S.workplay.work, b: S.workplay.play, ca: C.navy, cb: C.fig, la: 'working hours', lb: 'evenings and weekends' }), art: A.piles, over: (ctx, b, q, fg) => { label(ctx, q.la, b.x + b.w * 0.27, b.y + b.h * 0.07, 13 * b.k, fg); label(ctx, q.lb, b.x + b.w * 0.73, b.y + b.h * 0.07, 13 * b.k, fg); },
+    body: () => { const k = S.workplay.play / (S.workplay.work + S.workplay.play); return [lead(k > 0.5 ? 'Mostly after hours' : 'Mostly in working hours'), one(pct(k) + ' after hours', pct(k) + ' after hours'), tail(`${s_(S.workplay.work, 'message')} on weekdays from 9 to 6, and ${s_(S.workplay.play, 'message')} in the evenings and at weekends. ${k > 0.5 ? 'This is something you choose to do.' : 'It is part of your working day.'}`)]; },
+    act: { icon: 'clock', label: 'Sort them', axis: 'y', len: 1800, ask: ['Work or play?', 'Sort your messages', 'Drag up to sort working hours from evenings and weekends.'], step: (api, q, k) => (q.p = k) },
+    card: () => ({ lead: 'My messages were', big: pct(S.workplay.play / (S.workplay.work + S.workplay.play)) + ' after hours', tail: 'evenings and weekends', q: { p: 1 } }),
+  },
+  {
+    id: 'yoy', icon: 'again', title: 'Year over year', bg: C.oat, mood: { root: 5, level: 2 }, when: () => YEAR && !!(S.before || []).at(-1) && (S.before || []).at(-1).prompts >= 20,
+    q: () => ({ p: 0, a: S.prompts, b: (S.before || []).at(-1).prompts, ca: C.clay, cb: C.kraft, la: S.label, lb: String((S.before || []).at(-1).year) }), art: A.piles, over: (ctx, b, q, fg) => { label(ctx, q.la, b.x + b.w * 0.27, b.y + b.h * 0.07, 13 * b.k, fg); label(ctx, q.lb, b.x + b.w * 0.73, b.y + b.h * 0.07, 13 * b.k, fg); },
+    body: () => { const L = (S.before || []).at(-1), x = S.prompts / L.prompts, head = x >= 1.5 ? `${x >= 10 ? fmt(x) : x.toFixed(1).replace(/\.0$/, '')} times ${L.year}` : x <= 0.67 ? `A quieter year` : 'About the same'; return [lead(`${S.label} against ${L.year}`), one(head, head), tail(`${s_(S.prompts, 'message')} on ${s_(S.active, 'day')} this year, and ${s_(L.prompts, 'message')} on ${s_(L.days, 'day')} in ${L.year}.${L.agent ? ` Back then it was mostly ${L.agent}.` : ''}`)]; },
+    act: { icon: 'again', label: 'Stack them', axis: 'y', len: 1800, ask: ['This year and last', 'Stack them up', 'Drag up to stack this year against last.'], step: (api, q, k) => (q.p = k) },
+    card: () => ({ lead: `My ${S.label} against ${(S.before || []).at(-1).year}`, big: `${fmt(S.prompts)} messages`, tail: `and ${fmt((S.before || []).at(-1).prompts)} the year before`, q: { p: 1 } }),
+  },
+  {
     id: 'then', icon: 'again', title: 'Then and now', bg: MINE.pale(2), mood: { root: 2, level: 2 }, when: () => !!TN && Math.abs(TN.f.words - TN.t.words) >= 3, q: () => ({ p: 0, a: TN.f.words, b: TN.t.words }), art: A.words,
     body: () => {
       const less = TN.t.words < TN.f.words, moved = TN.f.hour !== null && TN.t.hour !== null && Math.abs(TN.f.hour - TN.t.hour) >= 3 ? ` You also moved from ${hourName(TN.f.hour)} to ${hourName(TN.t.hour)}.` : '', who = TN.f.agent && TN.t.agent && TN.f.agent !== TN.t.agent ? ` And from ${TN.f.agent} to ${TN.t.agent}.` : '';

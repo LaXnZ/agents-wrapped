@@ -62,6 +62,8 @@ test('any dates, and chapters left out before sharing', () => {
   const html = readFileSync(join(dir, 'agents-wrapped-2026-03-01-to-2026-05-31.html'), 'utf8');
   assert.match(html, /"label":"92 days"/); assert.match(html, /"hide":\["note","typos"\]/, 'the opening can never be hidden');
   for (const bad of [['--from', '2026-02-30'], ['--from', '2026-03-01', '--to', '2026-03-03'], ['--from', '2022-01-01', '--to', '2022-06-01']]) assert.equal(run(home, '--demo', '--out', dir, ...bad).status, 1, bad.join(' '));
+  assert.equal(run(home, '--demo', '--out', dir, '--colours', '40').status, 1);
+  assert.equal(run(home, '--demo', '--out', dir, '--no-video', '--colours', '12').status, 0); assert.match(readFileSync(join(dir, 'agents-wrapped-2026-demo.html'), 'utf8'), /"colours":12/);
   rmSync(dir, { recursive: true, force: true });
 });
 

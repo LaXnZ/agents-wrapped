@@ -118,7 +118,7 @@ npx github:LaXnZ/agents-wrapped --again --name Nilu --duet AW1.eyJu...
 
 Your story gets a Duet chapter: your two clocks of the day slide together, with who is the night owl, who interrupts more and how much you sent together. A code from someone else is checked field by field, so a changed one can't put anything else on your page.
 
-`--hide` leaves chapters out of the page, the video and the pictures, so what you share has only what you chose. `--help` lists every chapter name.
+`--colours 0` to `--colours 29` picks your story's colours yourself; by default they come from who you are. `--hide` leaves chapters out of the page, the video and the pictures, so what you share has only what you chose. `--help` lists every chapter name.
 
 The tab icon is a small spark made from your own year. Your page is saved as `~/agents-wrapped/agents-wrapped-2026.html`. It is one file that works without the internet.
 
