@@ -229,7 +229,7 @@ html:not(.on) [data-bg=heather]{background:#cbcadb}
 /* Hero: the words on top, the year as a waveform across the bottom. The strips draw it. */
 #top .pin{display:block;padding-top:clamp(104px,15vh,150px)}
 #top .text{max-width:none}
-@media (min-width:861px){#top .text{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);column-gap:4vw;row-gap:20px;align-items:start}#top h1{grid-column:1/-1}#top .lead{grid-column:1}#top .facts{grid-column:1}#top .hint{grid-column:1}#top .cmd{grid-column:2;grid-row:2/4}#top .row{grid-column:2;grid-row:4}}
+@media (min-width:861px){#top .text{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);grid-template-areas:'h h' 'lead term' 'facts term' 'row term' 'hint hint';column-gap:5vw;row-gap:18px;align-items:start}#top h1{grid-area:h}#top .lead{grid-area:lead}#top .facts{grid-area:facts;flex-wrap:nowrap}#top .facts li{font-size:.875rem;padding:6px 11px 6px 9px;white-space:nowrap}#top .row{grid-area:row}#top .hint{grid-area:hint;margin-top:6px}#top .cmd{grid-area:term;align-self:center;justify-self:end;width:100%}}
 #top .row{display:flex;flex-wrap:wrap;align-items:center;gap:14px}
 #top .hint{opacity:.8}
 #top h1{font-size:clamp(2.5rem,min(6.4vw,10vh),7rem);max-width:none}@media (max-width:860px){#top h1{max-width:13ch}}
@@ -315,15 +315,15 @@ h1{font-size:clamp(2.5rem,min(11.6vw,7.4svh),4.5rem)}section:not(.flow) h2{font-
 /* Phones: the header on one line. */
 @media (max-width:520px){.name{font-size:1.125rem;white-space:nowrap;gap:9px}.name img{width:28px;height:28px}.gh .say{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.gh{padding:0 13px!important}.menu-btn{padding:0 12px}}
 /* The hero's command, as a small terminal window: the command, then the setup's first questions, answered with the made up year. */
-.term-hero{display:block;padding:0;max-width:36rem;border-radius:8px;overflow:hidden;box-shadow:0 18px 50px rgb(20 20 19/.28)}
+.term-hero{display:block;padding:0;max-width:34rem;border-radius:8px;overflow:hidden;box-shadow:0 18px 50px rgb(20 20 19/.28)}
 .term-hero .bar{display:flex;align-items:center;gap:10px;padding:8px 8px 8px 14px;background:color-mix(in srgb,var(--ivory) 9%,var(--ink));border-bottom:1px solid rgb(240 238 230/.08)}
 .term-hero .tt{flex:1;font:500 .8125rem var(--sans);opacity:.55}
 .term-hero .body{padding:16px 18px 18px;font:500 clamp(.8125rem,1.05vw,1rem)/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
-.term-hero .ln{margin:0;white-space:pre;overflow:hidden;text-overflow:ellipsis}.term-hero .cmdl{display:flex;gap:10px;margin-bottom:12px}
+.term-hero .ln{margin:0;white-space:pre;overflow:hidden;text-overflow:ellipsis}.term-hero .cmdl{display:flex;gap:10px;margin-bottom:10px}.term-hero .ok{color:#9aae7f}
 .term-hero .cmdl code{font:inherit;font-weight:600}.term-hero .ps{color:#d97757}
 .term-hero .d{color:#9aae7f}.term-hero .a{color:#e8916f}.term-hero em{font-style:normal;opacity:.45;margin-left:.6em}.term-hero i{font-style:normal;color:#9aae7f}
 .term-hero .out .ln{color:rgb(240 238 230/.86)}.term-hero .out .d{color:#9aae7f}.term-hero .out .a{color:#e8916f}
 @media (prefers-reduced-motion:no-preference){html.on .term-hero .out .ln{animation:type .35s both}html.on .term-hero .out .ln:nth-child(n){animation-delay:calc(.5s + var(--n,0) * .22s)}}
 @keyframes type{from{opacity:0}}
 .term-hero .out .ln:nth-child(1){--n:0}.term-hero .out .ln:nth-child(2){--n:1}.term-hero .out .ln:nth-child(3){--n:2}.term-hero .out .ln:nth-child(4){--n:3}.term-hero .out .ln:nth-child(5){--n:4}.term-hero .out .ln:nth-child(6){--n:5}.term-hero .out .ln:nth-child(7){--n:6}.term-hero .out .ln:nth-child(8){--n:7}
-@media (max-width:860px){.term-hero .out .ln:nth-child(n+5){display:none}.term-hero .body{padding:12px 14px 14px}}
+@media (max-width:860px){.term-hero .body{padding:12px 14px 14px}}
