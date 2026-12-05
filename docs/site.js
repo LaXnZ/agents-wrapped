@@ -9,14 +9,21 @@ const parts = [...document.querySelectorAll('[data-bg]')].map((el) => {
   return { el, id, ch, st, name: (el.querySelector('h1,h2,.last')?.textContent || '').trim(), text: el.querySelector('.text, .wide'), pinned: !!el.querySelector('.pin'), bg: C[el.dataset.bg], dark: el.classList.contains('dark'), scrub: el.classList.contains('scrub'), left: el.classList.contains('left') };
 });
 const top_ = $('header'), band = (c) => { top_.style.backgroundColor = c; document.documentElement.style.setProperty('--now', c || 'transparent'); }; let last = 0; addEventListener('scroll', () => { const y = scrollY;  if (y < 30) band(''); else if (now) band(rgb(now.bg)); last = y; }, { passive: true });
-const bars = parts.map((p) => { const b = document.createElement('b'), i = document.createElement('i'); i.append(b); i.title = p.name; i.onclick = () => glide(p.el.getBoundingClientRect().top + scrollY); $('#track').append(i); return b; });
-let soft = null, W = 0, H = 0, now = 0, then = 0, pull = 0, from = null;
+// The progress line is the year in miniature: one tiny bar a day, inked as far as you have read.
+const tr = $('#track'), tx = tr.getContext('2d'), tip = $('#tip'); let inked = '';
+function mini(dark) {
+  const f = clamp(scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight)), w = tr.clientWidth, h = tr.clientHeight, key = `${f.toFixed(3)}${dark}${w}`; if (key === inked || !w) return; inked = key;
+  const d = Math.min(devicePixelRatio || 1, 2); if (tr.width !== Math.round(w * d)) { tr.width = Math.round(w * d); tr.height = Math.round(h * d); } tx.setTransform(d, 0, 0, d, 0, 0); tx.clearRect(0, 0, w, h);
+  const bw = Math.max(1, (w / DAYS) * 0.55); for (let i = 0; i < DAYS; i++) { const n = STORY.daily[i], k = n ? 0.25 + 0.75 * Math.sqrt(Math.min(1, n / BUSY)) : 0.1, x = ((i + 0.5) / DAYS) * w; tx.fillStyle = rgb(dark ? C.ivory : C.ink, (i + 0.5) / DAYS <= f ? 0.9 : 0.22); tx.fillRect(x - bw / 2, (h - h * k) / 2, bw, h * k); }
+}
+tr.onclick = (e) => glide(clamp(e.offsetX / tr.clientWidth) * (document.documentElement.scrollHeight - innerHeight));
+let soft = null, W = 0, H = 0, now = 0, then = 0;
 const m = { x: -999, y: -999, px: 0, py: 0, on: 0, book: -1, tx: -999, ty: -999, in: false };
 
 /** Where the picture goes: beside the words on a wide screen, above them on a phone. */
 function room(p) {
-  const wide = W > 860, b = p.id === 'open' && wide ? { x: W * 1.2, y: H * 0.3, w: W * 0.3, h: H * 0.4 } : p.id === 'end' ? { x: W * 0.08, y: H - Math.min(W * 0.42, H * 0.5), w: W * 0.84, h: Math.min(W * 0.84, H) } : p.id === 'first' ? { x: -W * 0.02, y: H * 0.45, w: W * 1.04, h: H * 0.56 } : wide ? { x: p.left ? W * 0.045 : W * 0.5, y: 104, w: W * 0.455, h: H - 168 } : { x: 22, y: 74, w: W - 44, h: Math.max(120, innerHeight - 74 - 46 - (p.text?.offsetHeight || H * 0.4)) };
-  const all = { ...b, cx: b.x + b.w / 2, cy: b.y + b.h / 2, r: Math.min(b.w, b.h) / 2, k: clamp(Math.min(b.w, b.h) / 400, 0.95, 1.6), W, H }; return p.ch ? fill({ ...p.ch, fit: p.ch.fit || p.id === 'end' }, all, p.st) : all;
+  const wide = W > 860, under = p.id === 'wave' ? Math.max(H * 0.5, (p.text?.offsetTop || 0) + (p.text?.offsetHeight || 0) + 28) : 0, b = p.id === 'wave' ? { x: wide ? W * 0.045 : 16, y: under, w: wide ? W * 0.91 : W - 32, h: Math.max(80, H - under - (wide ? 40 : 24)) } : p.id === 'end' ? { x: W * 0.08, y: H - Math.min(W * 0.42, H * 0.5), w: W * 0.84, h: Math.min(W * 0.84, H) } : p.id === 'first' ? { x: -W * 0.02, y: H * 0.45, w: W * 1.04, h: H * 0.56 } : wide ? { x: p.left ? W * 0.045 : W * 0.5, y: 104, w: W * 0.455, h: H - 168 } : { x: 22, y: 74, w: W - 44, h: Math.max(120, innerHeight - 74 - 46 - (p.text?.offsetHeight || H * 0.4)) };
+  const all = { ...b, cx: b.x + b.w / 2, cy: b.y + b.h / 2, r: Math.min(b.w, b.h) / 2, k: clamp(Math.min(b.w, b.h) / 400, 0.95, 1.6), W, H }; return p.ch ? fill({ ...p.ch, fit: p.ch.fit || p.id === 'end' }, all, p.st) : all; // The waveform has no chapter, so it keeps its box as it is.
 }
 function size() {
   W = innerWidth; H = cv.clientHeight; const d = Math.min(devicePixelRatio || 1, 2, Math.sqrt(5e6 / (W * H))); cv.width = W * d; cv.height = H * d; ctx.setTransform(d, 0, 0, d, 0, 0);
@@ -27,16 +34,23 @@ function edge(y, t) {
   const k = clamp(y / H), a = calm.matches ? 0 : Math.sin(k * PI) * Math.min(46, H * 0.05); ctx.beginPath(); ctx.moveTo(0, H); for (let x = 0; x <= W + 24; x += 24) ctx.lineTo(x, y + Math.sin(x * 0.0058 + t * 0.7 + k * 3) * a + Math.sin(x * 0.0131 - t * 0.5) * a * 0.45); ctx.lineTo(W + 24, H); ctx.fill();
   if (a) for (let i = 0; i < 5; i++) { const r = a * (0.16 + noise(i + 3) * 0.3), x = (noise(i + 11) * 1.1 - 0.05) * W, up = a * (1.5 + noise(i + 7) * 1.4) * Math.sin(clamp(1.15 - k * 1.1 + noise(i) * 0.15) * PI); ctx.beginPath(); ctx.arc(x, y - up, r, 0, TAU); ctx.fill(); }
 }
-const art = (p, i, t, box) => { if (!p.ch) return gone(W * noise(i), H * 1.1, C.ink); const s = p.ch.art(i, box, t, p.st); if (p.id === 'travel') s[7] *= 0.38; return s; }; // quiet stars, because there are words on top
+/** The hero: every day of the made up year as one upright strip, tall on busy days, coloured by the season. They rise once, left to right, then breathe. */
+const HUE = [C.navy, C.plum, C.pine, C.olive, C.kraft, C.clay, C.rust, C.fig, C.clay, C.kraft, C.pine, C.navy]; // cool winters, warm summers, all deep enough for the sky
+function wave(i, b, t, st) {
+  if (i >= DAYS) return gone(b.cx, b.y + b.h, C.ink);
+  const n = STORY.daily[i], k = n ? 0.1 + 0.9 * Math.sqrt(Math.min(1, n / BUSY)) : 0.035, x = b.x + ((i + 0.5) * b.w) / DAYS, w = Math.max(1.2, (b.w / DAYS) * 0.6);
+  const rise = calm.matches ? 1 : ease(clamp((t - (st.t0 ??= t)) * 0.9 - (i / DAYS) * 0.7)), breathe = calm.matches ? 1 : 1 + 0.035 * Math.sin(t * 1.6 + i * 0.21), h = b.h * k * rise * breathe;
+  return [x, b.y + b.h / 2 - h / 2, x, b.y + b.h / 2 + h / 2, w, w, st.pick === i ? C.white : HUE[dateOf(i).getMonth()], 1];
+}
+const art = (p, i, t, box) => { if (p.id === 'wave') return wave(i, box, t, p.st); if (!p.ch) return gone(W * noise(i), H * 1.1, C.ink); const s = p.ch.art(i, box, t, p.st); if (p.id === 'travel') s[7] *= 0.38; return s; }; // quiet stars, because there are words on top
 
 function frame(ms) {
   requestAnimationFrame(frame); if (document.hidden) return; const dt = Math.min(0.04, (ms - then) / 1000); then = ms; const t = calm.matches ? 4 : ms / 1000;
   const tops = parts.map((p) => p.el.getBoundingClientRect()); let at = tops.findLastIndex((r) => r.top <= 0); if (at < 0) at = 0; const next = parts[at + 1], cur = parts[at], k = next ? clamp(1 - tops[at + 1].top / H) : 0;
-  parts.forEach((p, i) => { const r = tops[i]; if (p.scrub) { const to = calm.matches ? 1 : clamp((-r.top + H * 0.12) / Math.max(1, r.height - H * 0.95)) ** (p.id === 'count' ? 1.2 : 1); p.st.p += (to - p.st.p) * (calm.matches ? 1 : 1 - Math.exp(-dt * 11)); } const w = clamp((H - r.top) / r.height - (i ? 0 : H / r.height)) / (i ? 1 : 1 - H / r.height || 1); if (bars[i].was !== (bars[i].was = w.toFixed(3))) bars[i].style.transform = `scaleX(${clamp(w)})`; });
+  parts.forEach((p, i) => { const r = tops[i]; if (p.scrub) { const to = calm.matches ? 1 : clamp((-r.top + H * 0.12) / Math.max(1, r.height - H * 0.95)) ** (p.id === 'count' ? 1.2 : 1); p.st.p += (to - p.st.p) * (calm.matches ? 1 : 1 - Math.exp(-dt * 11)); } });
   // The paper follows the scroll a moment later, so a mouse wheel doesn't make it jump.
   const g = at + k; if (soft === null || calm.matches) soft = g; soft += (g - soft) * (1 - Math.exp(-dt * (9 + Math.abs(g - soft) * 22))); if (Math.abs(g - soft) < 0.0006) soft = g;
   const sa = Math.min(parts.length - 1, Math.floor(soft)), sk = soft - sa, was = parts[sa], to = parts[sa + 1];
-  if (cur.id === 'open' || from) { pull += ((from ? from.pull : 0) - pull) * (1 - Math.exp(-dt * (from ? 30 : 9))); cur.st.pull = pull; cur.st.lean = (cur.st.lean || 0) + ((m.in ? clamp((m.tx - cur.box.cx) / cur.box.r, -1, 1) : 0) - (cur.st.lean || 0)) * (1 - Math.exp(-dt * 7)); }
   ctx.fillStyle = rgb(cur.bg); ctx.fillRect(0, 0, W, H); if (k > 0) { ctx.fillStyle = rgb(next.bg); edge(tops[at + 1].top, t); }
   // The pointer, smoothed, so paper can answer it.
   const b = cur.box, inside = m.in && k < 0.08 && cur.ch?.touch && m.tx > b.x - 20 && m.tx < b.x + b.w + 20 && m.ty > b.y - 10 && m.ty < b.y + b.h + 10, s = 1 - Math.exp(-dt * 16); if (inside && m.on < 0.02) { m.x = m.tx; m.y = m.ty; } m.px = m.x; m.py = m.y; m.x += (m.tx - m.x) * s; m.y += (m.ty - m.y) * s; m.on += ((inside ? 1 : 0) - m.on) * (1 - Math.exp(-dt * 9));
@@ -49,21 +63,22 @@ function frame(ms) {
     const sway = Math.sin(e * PI) * Math.min(W, 1200) * 0.045, f = a[0] * 0.01 + i * 0.02; const o = [0, 1, 2, 3, 4, 5].map((j) => lerp(a[j], z[j], e) + (j > 3 ? 0 : (j % 2 ? Math.sin(f) : Math.cos(f)) * sway)); o.push(mix(a[6], z[6], e), lerp(a[7], z[7], e)); return o;
   }, 1.3);
   for (const [p, o] of [[was, 1 - sk * 7], [to, sk * 7 - 6]]) if (p?.ch?.over && o > 0 && p.id !== 'travel') { ctx.globalAlpha = clamp(o); p.ch.over(ctx, p.box, p.st, rgb(p.dark ? C.ivory : C.ink)); ctx.globalAlpha = 1; }
+  mini(now?.dark);
+  // Point at a day in the waveform to read it.
+  if (cur.id === 'wave') { const v = cur.box, on = m.in && sk < 0.05 && m.tx > v.x && m.tx < v.x + v.w && m.ty > v.y - 12 && m.ty < v.y + v.h + 12, i = on ? Math.min(DAYS - 1, Math.max(0, ((m.tx - v.x) / v.w) * DAYS | 0)) : -1;
+    if (i !== cur.st.pick) { cur.st.pick = i; tip.hidden = i < 0; if (i >= 0) tip.textContent = `${dayName(i)}: ${STORY.daily[i] ? s_(STORY.daily[i], 'message') : 'a day off'}`; }
+    if (i >= 0) { const x = clamp(v.x + ((i + 0.5) * v.w) / DAYS - tip.offsetWidth / 2, 8, W - tip.offsetWidth - 8); tip.style.transform = `translate(${x}px,${v.y - tip.offsetHeight - 10}px)`; }
+  } else if (!tip.hidden) { tip.hidden = true; parts[0].st.pick = -1; }
   // Point at a strip or a square to read its day.
   if ((cur.id === 'year' || cur.id === 'squares') && m.in && sk < 0.05) {
     const v = cur.box, d = Math.hypot(m.tx - v.cx, m.ty - v.cy), on = cur.id === 'year' ? d > v.r * 0.1 && d < v.r * 1.05 : m.tx > v.x && m.tx < v.x + v.w && m.ty > v.y && m.ty < v.y + v.h, i = !on ? -1 : cur.id === 'year' ? Math.min(DAYS - 1, (((Math.atan2(m.ty - v.cy, m.tx - v.cx) + PI / 2 + TAU) % TAU) / TAU * ROUND) | 0) : sheet(v).find(m.tx, m.ty);
     if (i !== cur.st.pick) { cur.st.pick = i; const p = $(`[data-day=${cur.id}]`); p.first ||= p.textContent; p.textContent = i < 0 ? p.first : `${dayName(i)}: ${STORY.daily[i] ? s_(STORY.daily[i], 'message') : 'a day off'}`; }
   } else if (cur.st.pick >= 0 && !m.in) cur.st.pick = -1;
-  const up = tops.findLastIndex((r) => r.top <= 38), P = parts[Math.max(0, up)]; if (P !== now) { now = P; bars.forEach((b, j) => b.parentNode.classList.toggle('now', parts[j] === P)); document.body.classList.toggle('dark', P.dark); $('meta[name=theme-color]').content = rgb(P.bg); band(scrollY > 30 ? rgb(P.bg) : ''); }
+  const up = tops.findLastIndex((r) => r.top <= 38), P = parts[Math.max(0, up)]; if (P !== now) { now = P; document.body.classList.toggle('dark', P.dark); $('meta[name=theme-color]').content = rgb(P.bg); band(scrollY > 30 ? rgb(P.bg) : ''); }
 }
 
-addEventListener('pointermove', (e) => { m.tx = e.clientX; m.ty = e.clientY; m.in = e.pointerType === 'mouse' && !e.target.closest('a,button'); if (from) { from.pull = clamp(Math.hypot(e.clientX - from.x, e.clientY - from.y) / (parts[0].box.r * 0.7)); if (from.pull >= 1) { from = null; document.body.classList.remove('pulling'); play(); } } }, { passive: true });
+addEventListener('pointermove', (e) => { m.tx = e.clientX; m.ty = e.clientY; m.in = e.pointerType === 'mouse' && !e.target.closest('a,button'); }, { passive: true });
 document.addEventListener('pointerleave', () => (m.in = false));
-// Pull the bow to play.
-const overBow = (e) => { const b = parts[0].box; return scrollY < H * 0.2 && W > 860 && e.pointerType === 'mouse' && Math.abs(e.clientX - b.cx) < b.w / 2 && Math.abs(e.clientY - b.cy) < b.h / 2; };
-addEventListener('pointerdown', (e) => { if (e.button || e.target.closest('a,button,dialog,code,.text>*') || !overBow(e)) return; e.preventDefault(); from = { x: e.clientX, y: e.clientY, pull: 0 }; document.body.classList.add('pulling'); });
-addEventListener('pointerup', () => { from = null; document.body.classList.remove('pulling'); });
-addEventListener('pointermove', (e) => document.body.classList.toggle('bow', !e.target.closest('a,button,dialog,.text>*') && overBow(e)), { passive: true });
 
 const box_ = $('#play'), show_ = $('#play iframe');
 function play() { if (W <= 860 || !box_.showModal) { location.href = 'demo.html#first'; return; } show_.src = 'demo.html#first'; box_.showModal(); show_.focus(); history.pushState({ play: 1 }, '', '#play'); }
@@ -84,8 +99,6 @@ for (const a of document.querySelectorAll('a[href^="#"]:not(.skip)')) a.addEvent
 // No two are the same: shuffle through the 28 personalities.
 const who = $('.who'), shuffle = $('#shuffle'); let pi = PERSONAS.findIndex(([n]) => n === 'The Evening Explorer');
 shuffle.onclick = () => { pi = (pi + 1 + Math.floor(Math.random() * (PERSONAS.length - 1))) % PERSONAS.length; const [n, line] = PERSONAS[pi]; who.querySelector('b').textContent = n; who.querySelector('span').textContent = line; };
-// The story in the hero is a preview until you choose to play, so scrolling over it still scrolls the page.
-const phone = $('.phone'); if (phone) phone.querySelector('.wake').onclick = () => { phone.classList.add('live'); const f = phone.querySelector('iframe'); f.removeAttribute('tabindex'); f.focus(); };
 // On phones the links fold into a menu.
 const menu = $('.menu-btn'), links = $('#links');
 menu.onclick = () => { const open = menu.getAttribute('aria-expanded') !== 'true'; menu.setAttribute('aria-expanded', open); links.toggleAttribute('data-open', open); };
