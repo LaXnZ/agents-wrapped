@@ -124,6 +124,17 @@ const WX = [{ k: 'sunny', name: 'Sunny', says: '"perfect" or laughed', c: C.kraf
 const week = () => { let n = 0, best = { from: 0, n: 0 }; for (let i = 0; i < DAYS; i++) { n += S.daily[i] || 0; if (i >= 7) n -= S.daily[i - 7] || 0; if (i >= 6 && n > best.n) best = { from: i - 6, n }; } return best; };
 /** This year against the last, in a few words. The message count has its own chapter, so this leads with the change. */
 const growth = () => { const L = (S.before || []).at(-1), x = S.prompts / L.prompts; return x >= 1.5 ? `${x >= 10 ? fmt(x) : x.toFixed(1).replace(/\.0$/, '')} times ${L.year}` : x <= 0.67 ? 'A quieter year' : 'About the same'; };
+/** The book's title: what you did most, and when you did it. The same year always gets the same title. */
+const top1 = (o) => Object.entries(o || {}).sort((a, b) => b[1] - a[1])[0]?.[0];
+const ACT = { fix: 'Fixing Things', build: 'Building Things', explore: 'Finding Out', design: 'Drawing It Up', write: 'Words for Machines', ship: 'Shipping It', plan: 'Plans and Other Promises' }, WHEN = { Midnight: 'After Midnight', Early: 'Before Breakfast', Daylight: 'In Broad Daylight', Evening: 'After Dinner' };
+const bookTitle = () => `${ACT[top1(S.kinds)] || 'Things We Made'} ${WHEN[S.persona.when] || ''}`.trim();
+/** The contents: each quarter with messages in it, named for the work it was mostly about. */
+const quarters = () => { const Q = ['January to March', 'April to June', 'July to September', 'October to December'], by = [{}, {}, {}, {}];
+  for (const m of S.months || []) { const q = (+m.key.slice(5, 7) - 1) / 3 | 0; for (const [k, n] of Object.entries(m.kinds || {})) by[q][k] = (by[q][k] || 0) + n; }
+  // Each part is named for the work that stood out that quarter against the whole year, so the parts differ when the year had a shape.
+  const year = Object.values(S.kinds || {}).reduce((a, b) => a + b, 0) || 1, used = new Set(), lift = (o) => { const t = Object.values(o).reduce((a, b) => a + b, 0); if (!t) return null;
+    const ranked = Object.entries(o).filter(([, n]) => n / t >= 0.08).sort((a, b) => b[1] / t / (S.kinds[b[0]] / year) - a[1] / t / (S.kinds[a[0]] / year)).map(([k]) => k), k = ranked.find((x) => !used.has(x)) || ranked[0]; used.add(k); return k; };
+  return by.map((o, n) => ({ k: lift(o), when: Q[n] })).filter((c) => c.k).map((c) => ({ title: ACT[c.k], when: c.when })); };
 /** Money and token counts, short enough for a receipt line. */
 const usd = (n) => '$' + (n < 10 ? n.toFixed(2) : fmt(n)), tok = (n) => (n >= 1e9 ? `${(n / 1e9).toFixed(n >= 1e10 ? 0 : 2)} billion` : n >= 1e6 ? `${(n / 1e6).toFixed(n >= 1e7 ? 0 : 1)} million` : fmt(n));
 const short = (n) => (n >= 1e9 ? `${(n / 1e9).toFixed(1)}B` : n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? `${Math.round(n / 1e3)}K` : fmt(n));
@@ -385,6 +396,27 @@ const CHAPTERS = [
     body: () => { const w = S.work, x = [w.commits > 4 && `saved ${s_(w.commits, 'commit')}`, w.helpers > 4 && `called in ${s_(w.helpers, 'helper')}`, w.right > 2 && `told you that you were right ${s_(w.right, 'time')}`].filter(Boolean); return [lead('While you waited, they'), one(S.tools[0][0].toLowerCase(), S.tools[0][0].toLowerCase()), tail(`${s_(S.tools[0][1], 'time')}. ${S.langs.length ? `Mostly in ${list(S.langs.slice(0, 3).map((l) => l[0]))}.` : ''}${x.length ? ` They also ${list(x)}.` : ''}`), COUNTED && small(COUNTED), h('ul', { class: 'hidden' }, S.tools.map(([k, v]) => h('li', null, `${k}: ${fmt(v)}`)))]; },
     act: { icon: 'terminal', label: 'Start the work', axis: 'x', len: 1700, ask: ['While you waited, they', 'got to work', 'Drag across to see what they did.'], step: (api, q, k) => (q.p = k) },
     card: () => ({ lead: 'While I waited, they', big: S.tools[0][0].toLowerCase(), tail: s_(S.tools[0][1], 'time'), q: { p: 1 } }),
+  },
+  {
+    id: 'book', icon: 'book', title: 'Your year as a book', bg: MINE.pale(0), mood: { root: 3, level: 1 }, when: () => !!S.persona?.when && !!top1(S.kinds) && quarters().length >= 2, q: () => ({ p: 0 }), art: A.book,
+    over(ctx, b, q, fg) {
+      const g = tome(b), k = Math.cos(clamp(q.p) * PI), [title, by] = [bookTitle(), `by ${S.name || 'me'} and my agents`];
+      ctx.save(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      if (k > 0.35) { // The jacket, readable until the cover is half open.
+        ctx.globalAlpha = (k - 0.35) / 0.65; ctx.fillStyle = rgb(C.white); const cx = g.x + (g.w * k) / 2, words = title.split(' '), lines = [], max = g.w * k * 0.8; let size = g.w * 0.13;
+        do { lines.length = 0; ctx.font = `600 ${size}px "Wrapped Serif",Georgia,serif`; let line = ''; for (const w of words) { const t = line ? line + ' ' + w : w; if (ctx.measureText(t).width > max && line) { lines.push(line); line = w; } else line = t; } lines.push(line); size *= 0.92; } while (lines.length > 4 && size > 10);
+        lines.forEach((l, n) => ctx.fillText(l, cx, g.y + g.h * 0.3 + n * size * 1.18));
+        ctx.font = `500 ${g.w * 0.05}px "Wrapped Sans",system-ui,sans-serif`; ctx.fillText(by, cx, g.y + g.h * 0.86);
+      } else if (k < -0.2) { // The contents page, once the cover has turned.
+        ctx.globalAlpha = Math.min(1, (-k - 0.2) / 0.5); ctx.fillStyle = rgb(C.ink); ctx.font = `600 ${g.w * 0.08}px "Wrapped Serif",Georgia,serif`; ctx.fillText('Contents', g.x + g.w / 2, g.y + g.h * 0.14);
+        quarters().forEach((c, n) => { const y = g.y + g.h * (0.3 + n * 0.15); ctx.textAlign = 'left'; ctx.font = `600 ${g.w * 0.062}px "Wrapped Serif",Georgia,serif`; ctx.fillText(`${['I', 'II', 'III', 'IV'][n]}. ${c.title}`, g.x + g.w * 0.1, y);
+          ctx.font = `500 ${g.w * 0.042}px "Wrapped Sans",system-ui,sans-serif`; ctx.fillText(c.when, g.x + g.w * 0.1, y + g.w * 0.07); });
+      }
+      ctx.restore();
+    },
+    body: () => [lead('If your year were a book, it would be called'), one(bookTitle(), bookTitle()), tail(`${quarters().length} parts, one for each season you worked, each named for what stood out in it. Open it to read them.`)],
+    act: { icon: 'book', label: 'Open it', axis: 'x', len: 1600, ask: ['A book of your year', 'Judge it by its cover', 'Drag across to open the cover.'], step: (api, q, k) => (q.p = k) },
+    card: () => ({ lead: 'My year as a book', big: bookTitle(), tail: `by ${S.name || 'me'} and my agents`, q: { p: 0 } }),
   },
   {
     id: 'receipt', icon: 'file', title: 'Your receipt', bg: C.kraft, mood: { root: 4, level: 1 }, when: () => S.bill && S.bill.usd >= 1, q: () => ({ p: 0 }), art: A.receipt,

@@ -78,7 +78,7 @@ export function tell(days, { from, to, name = '', label, note = '' }) {
   s.modelCount = Object.values(models).filter((m) => m.replies).length;
   s.bill = bill(models);
   s.tools = top(tools, 6); s.langs = top(langs, 4); s.work = work;
-  s.months = Object.entries(months).map(([k, m]) => ({ key: k, prompts: m.prompts, days: m.days, kind: top(m.kinds, 1)[0]?.[0] || null, model: top(m.models, 1)[0]?.[0] || null, agent: top(m.agents, 1)[0]?.[0] || null, best: m.best, words: m.prompts ? Math.round(m.words / m.prompts) : 0, hour: m.prompts ? m.hours.indexOf(Math.max(...m.hours)) : null }));
+  s.months = Object.entries(months).map(([k, m]) => ({ key: k, prompts: m.prompts, days: m.days, kind: top(m.kinds, 1)[0]?.[0] || null, kinds: m.kinds, model: top(m.models, 1)[0]?.[0] || null, agent: top(m.agents, 1)[0]?.[0] || null, best: m.best, words: m.prompts ? Math.round(m.words / m.prompts) : 0, hour: m.prompts ? m.hours.indexOf(Math.max(...m.hours)) : null }));
   // Then and now: the first and the last month with enough messages to say something.
   const full = s.months.filter((m) => m.prompts >= 15); s.then = full.length > 1 ? { from: full[0], to: full.at(-1) } : null;
   s.coverage = { workFrom, workDays, partial: workFrom !== null && s.active > 20 && workDays < s.active * 0.6 };
