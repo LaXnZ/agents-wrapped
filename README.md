@@ -58,7 +58,7 @@ Then ask in your own words: "make my Claude Wrapped", "show my year with Codex" 
 
 ### What happens
 
-1. **It looks first.** You get a table before anything is made, so you can leave an agent out, pick another year or add your name.
+1. **It looks first.** Before anything is made, you choose. Run in a terminal, it asks in arrow key questions: your first name, older history to add, the music, which part of your history (only years that have messages), which agents to include, whether Claude Code should keep sessions longer, and where to save. It draws your year in the terminal, then asks Make my wrap or Stop here. Through an agent, you get a table like this, and you tell it what to change:
 
    | Agent | Prompts in 2026 | Days | All prompts found | From | To |
    |---|---:|---:|---:|---|---|
@@ -72,7 +72,7 @@ The reading is done by a script, not by Claude, so thousands of prompts cost alm
 
 ## What you get
 
-Everything lands in `~/agents-wrapped`, readable only by you.
+Everything you look at lands in a folder on your Desktop, such as `Agents Wrapped 2026` (or wherever you choose). The diary of daily numbers stays in `~/agents-wrapped`. Every file is readable only by you.
 
 | | File | What it is for |
 |---|---|---|
@@ -108,6 +108,8 @@ Run them with `npx github:LaXnZ/agents-wrapped`, or just tell your agent what yo
 | `--duet AW1.…` | [Compare with a friend](#duet-and-team), up to 8 times for a team |
 | `--capsule "a \| b \| c"` | [Seal guesses for next year](#a-time-capsule) |
 | `--chat`, `--import`, `--also`, `--git` | [Add more history](#but-my-old-sessions-are-gone) |
+| `--keep-sessions` | Have Claude Code keep sessions for 400 days instead of 30, so next year's story has every month. Changes that one setting in your own `settings.json`, after a copy |
+| `--no-auto-diary` | Stop the plugin from filling the diary in after each Claude Code session |
 | `--no-video` | The page only, in a second |
 | `--demo` | A made up year |
 
@@ -188,7 +190,7 @@ It is built to run on your real history, the one with pasted API keys, passwords
 | **Your words stay private** | Prompts become counts and are thrown away. The page has no prompts, replies, file names, project names or paths |
 | **Names can't leak** | Models, tools and languages are rebuilt from fixed lists. A private model shows up as "Another model" |
 | **Secrets and code stay out** | It never opens your code, `.env` files or keys. A key pasted into a prompt becomes a word count. Only phrases from a fixed list can ever appear |
-| **Only you can read it** | Every file is saved readable only by you, all in `~/agents-wrapped` |
+| **Only you can read it** | Every file is saved readable only by you, on your Desktop and in `~/agents-wrapped` |
 
 There is a [test for each promise](tests/wrapped.test.mjs). It builds a pretend home folder with every agent, hides a secret word in every private place, plants fake API keys, tokens, passwords, a private key and a `.env` line, and checks that none of them comes out and no history file changes. [SECURITY.md](SECURITY.md) has the detail and how to report a problem privately.
 
