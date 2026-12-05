@@ -182,10 +182,18 @@ nav .links a:hover{text-decoration:none}nav .links a:hover::after{transform:scal
 .gh{border:0!important;background:var(--ink);color:var(--ivory)!important;padding:0 6px 0 14px!important;min-height:44px;border-radius:999px;gap:9px}
 body.dark .gh{background:var(--ivory);color:var(--ink)!important}
 .gh .i{fill:#e8b04a;stroke:#e8b04a}
-/* The star fills toward the next milestone, from the real count. */
-.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.gh .star{display:grid}.gh .star .i{grid-area:1/1;width:22px;height:22px}.gh .star .out{fill:none;stroke-width:1.3}
-.gh .star .fill{stroke:none;clip-path:inset(calc(100% - var(--fill,100%)) 0 0 0);transition:clip-path 1.4s cubic-bezier(.16,1,.3,1)}
-@media (prefers-reduced-motion:reduce){.gh .star .fill{transition:none}}
+/* The star button: a ring around the count fills toward the next milestone, and a paper card explains it on hover or focus. */
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@property --p{syntax:'<number>';inherits:false;initial-value:0}
+.gh{position:relative}.gh .count{display:grid;place-items:center;min-width:30px;height:30px;padding:0 7px!important;border-radius:999px;--p:0;transition:--p 1.4s cubic-bezier(.16,1,.3,1);box-shadow:inset 0 0 0 1.5px rgb(255 255 255/.12)}
+header .gh .count{background:radial-gradient(closest-side,color-mix(in srgb,currentColor 18%,var(--ink)) 82%,transparent 84% 100%),conic-gradient(#e8b04a calc(var(--p) * 1%),color-mix(in srgb,currentColor 16%,transparent) 0)}
+body.dark header .gh .count{background:radial-gradient(closest-side,color-mix(in srgb,currentColor 12%,var(--ivory)) 82%,transparent 84% 100%),conic-gradient(#e8b04a calc(var(--p) * 1%),color-mix(in srgb,currentColor 16%,transparent) 0)}
+.gh-tip{position:absolute;top:calc(100% + 30px);right:0;z-index:20;display:grid;gap:8px;width:max-content;max-width:320px;padding:13px 15px 14px;background:var(--ivory);color:var(--ink);border-radius:8px;box-shadow:0 0 0 1px rgb(20 20 19/.1),0 16px 40px rgb(20 20 19/.28);font:500 .875rem/1.4 var(--sans);text-align:left;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .18s,visibility 0s .18s}
+.gh-tip::before{content:"";position:absolute;top:-6px;right:22px;width:12px;height:12px;background:inherit;rotate:45deg;border-radius:2px}
+.gh-tip b{font:600 1.125rem/1.1 var(--serif);letter-spacing:-.01em}
+.gh-tip .ticks{display:flex;gap:3px}.gh-tip .ticks i{width:16px;height:7px;border-radius:2px;background:rgb(20 20 19/.14)}.gh-tip .ticks i.on{background:#e8b04a}
+.gh:hover .gh-tip,.gh:focus-visible .gh-tip{opacity:1;visibility:visible;transition:opacity .18s}
+@media (prefers-reduced-motion:reduce){.gh .count,.gh-tip{transition:none}}
 .gh .count{background:color-mix(in srgb,currentColor 18%,transparent);padding:6px 10px;font-size:.875rem}
 .gh:hover{background:var(--ink);box-shadow:0 0 0 2px currentColor inset}
 body.dark .gh:hover{background:var(--ivory)}
