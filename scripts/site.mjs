@@ -34,8 +34,10 @@ function roadmap(issues) {
   }));
   const open = items.filter((i) => !i.done).sort((a, b) => b.votes - a.votes || a.n - b.n), max = Math.max(1, ...open.map((i) => i.votes));
   const li = (i) => `<li data-kind="${i.kind}"><a class="idea" href="${esc(i.url)}" style="--v:${(0.035 + 0.965 * i.votes / max).toFixed(3)}">${i.votes ? `<span class="votes"><b>${i.votes}</b> ${i.votes === 1 ? 'vote' : 'votes'}</span>` : '<span class="votes first"><b>+1</b>Be first</span>'}<span class="what"><strong>${esc(i.title)}</strong><span>${esc(i.line)}</span></span><span class="tag">${{ screen: 'Screen', yours: 'Make it yours', thing: 'New thing' }[i.kind]}</span></a></li>`;
-  const done = items.filter((i) => i.done);
-  return `<ul class="board" id="board">${open.map(li).join('')}</ul>${done.length ? `<p class="built"><b>Built:</b> ${done.map((i) => `<a href="${esc(i.url)}">${esc(i.title)}</a>`).join(', ')}.</p>` : ''}`;
+  // Built ideas stay on the board as full strips, so it shows what got made, not only what is left.
+  const done = items.filter((i) => i.done).sort((a, b) => b.n - a.n), tick = '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  const built = (i) => `<li data-kind="${i.kind}" class="done"><a class="idea" href="${esc(i.url)}" style="--v:1"><span class="votes">${tick}Built</span><span class="what"><strong>${esc(i.title)}</strong><span>${esc(i.line)}</span></span><span class="tag">${{ screen: 'Screen', yours: 'Make it yours', thing: 'New thing' }[i.kind]}</span></a></li>`;
+  return `<ul class="board" id="board">${open.map(li).join('')}${done.map(built).join('')}</ul><p class="built">${open.length} ${open.length === 1 ? 'idea is' : 'ideas are'} open for votes, and ${done.length} are built.</p>`;
 }
 
 /** What's new: the last three releases, each with its first line of news. */

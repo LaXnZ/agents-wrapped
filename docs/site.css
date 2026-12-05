@@ -246,6 +246,10 @@ html:not(.on) [data-bg=heather]{background:#cbcadb}
 .tile .btn.play{left:50%;top:50%;bottom:auto;translate:-50% -50%;width:76px;height:76px;min-height:0;padding:0;border-radius:50%;box-shadow:0 0 0 1.5px var(--ink),0 10px 30px rgb(20 20 19/.35)}
 .tile .btn.play .i{width:30px;height:30px}
 .tile .btn.play span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+/* Built ideas: a full strip in green with a tick. */
+.board .done .idea{--meter:#cfdcc2}.board .done .idea::before{background:var(--meter)}
+.board .done .votes{gap:2px;font-size:.8125rem}.board .done .votes .i{width:22px;height:22px;stroke-width:2.4}
 /* Moving between sections. The page settles on the start of a section when you stop near one, and each
    block of a section slides up out of a slot, like paper pulled from a printer, as it comes into view.
    Both are off while a link glides the page, and under reduced motion. */
