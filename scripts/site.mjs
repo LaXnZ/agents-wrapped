@@ -14,7 +14,7 @@ const REPO = 'LaXnZ/agents-wrapped', URL_ = `https://github.com/${REPO}`;
 const at = (f) => new URL(`../skills/agents-wrapped/assets/${f}`, import.meta.url), read = (f) => readFileSync(at(f), 'utf8');
 const doc = (f) => new URL(`../docs/${f}`, import.meta.url);
 const story = tell(demoDays(2026), { from: new Date(2026, 0, 1), to: new Date(2026, 11, 31), name: 'Nilu', label: '2026', note: 'Sealed.' });
-writeFileSync(doc('story.js'), `// Made by scripts/site.mjs. Change the files in skills/agents-wrapped/assets instead.\nconst STORY=${JSON.stringify(story)};\nconst PERSONAS=${JSON.stringify(TIME.flatMap(([t]) => Object.values(ROLE).map(([r, , line]) => [`The ${t} ${r}`, line])))};\nconst ICON=${read('icons.json')};\nconst LOGO=${read('logos.json')};\n${['strips.js', 'touch.js', 'chapters.js', 'sound.js'].map(read).join('\n')}`);
+writeFileSync(doc('story.js'), `// Made by scripts/site.mjs. Change the files in skills/agents-wrapped/assets instead.\nconst STORY=${JSON.stringify(story)};\nconst PERSONAS=${JSON.stringify(TIME.flatMap(([t]) => Object.values(ROLE).map(([r, , line]) => [`The ${t} ${r}`, line])))};\nconst ICON=${read('icons.json')};\nconst LOGO=${read('logos.json')};\n${['strips.js', 'touch.js', 'chapters.js'].map(read).join('\n')}`);
 
 /** GitHub's public API, through the gh command when it is there (more requests allowed), or plain fetch. */
 async function gh(path) {

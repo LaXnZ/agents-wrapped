@@ -21,8 +21,7 @@ nav{display:flex;align-items:center;gap:clamp(14px,2.2vw,30px)}nav a{text-decora
 #track i b{border-radius:3px}
 #track i:hover{background-color:color-mix(in srgb,currentColor 45%,transparent)}
 #track i.now{padding-block:6px}#track b{display:block;height:100%;background:currentColor;transform-origin:0 0;transform:scaleX(0)}
-.where{position:absolute;left:50%;translate:-50% 0;font-size:.9375rem;font-weight:600;opacity:.75;white-space:nowrap;pointer-events:none;max-width:30vw;overflow:hidden;text-overflow:ellipsis}
-@media (max-width:1100px){.where{display:none}}
+
 h1,h2,h3,.last{font-family:var(--serif);font-weight:600;letter-spacing:-.028em;text-wrap:balance}
 h1{font-size:clamp(2.875rem,min(6.6vw,12.4vh),8.5rem);line-height:.95}
 h2,.last{font-size:clamp(2.625rem,min(5.8vw,11vh),7.25rem);line-height:.97}
@@ -201,12 +200,6 @@ html:not(.on) [data-bg=heather]{background:#cbcadb}
 .fresh h3{font-size:1.375rem;margin-top:8px}.fresh p{font-size:.9375rem;line-height:1.45}
 @media (max-width:860px){.fresh{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;margin-inline:calc(-1 * var(--pad));padding:8px var(--pad) 16px;scrollbar-width:none}.fresh li{flex:0 0 68%;scroll-snap-align:start}}
 
-/* The sound switch. */
-.tone{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:50%;border:1.5px solid;background:none;color:inherit;cursor:pointer;transition:background .2s}
-.tone:hover{background:color-mix(in srgb,currentColor 14%,transparent)}
-.tone[aria-pressed=true]{background:currentColor}.tone[aria-pressed=true] .i{stroke:var(--off,#f0eee6)}
-body.dark .tone[aria-pressed=true] .i{stroke:var(--ink)}
-.tone .on,.tone[aria-pressed=true] .off{display:none}.tone[aria-pressed=true] .on{display:block}
 .duo-card{aspect-ratio:9/16;border-radius:8px;background:var(--ink);color:var(--ivory);padding:22px;display:grid;align-content:end;gap:12px;position:relative;overflow:hidden;box-shadow:0 0 0 1px rgb(20 20 19/.15),0 12px 30px rgb(20 20 19/.18)}
 .duo-card b{font:600 2rem/1 var(--serif)}.duo-card span{font-size:.9375rem;line-height:1.45}
 .duo-card code{flex:none;font-size:.8125rem;background:rgb(240 238 230/.12);border-radius:4px;padding:6px 8px}
