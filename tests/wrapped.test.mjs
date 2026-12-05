@@ -134,12 +134,13 @@ test('a name or note can not break out of the page', () => {
 });
 
 test('the code has no way to reach the network and writes in one place', () => {
-  const ok = new Set(['node:assert', 'node:child_process', 'node:crypto', 'node:fs', 'node:os', 'node:path', 'node:sqlite', 'node:url', 'node:util', 'node:zlib']);
+  const ok = new Set(['node:assert', 'node:child_process', 'node:crypto', 'node:fs', 'node:os', 'node:path', 'node:readline', 'node:sqlite', 'node:url', 'node:util', 'node:zlib']);
   for (const f of readdirSync(join(SKILL, 'scripts'))) {
     const t = readFileSync(join(SKILL, 'scripts', f), 'utf8');
     for (const [, m] of t.matchAll(/(?:from|import\()\s*'([^']+)'/g)) assert.ok(m.startsWith('./') || ok.has(m), `${f} uses ${m}`);
     assert.ok(!/\bfetch\(|XMLHttpRequest|WebSocket|\beval\(|new Function/.test(t), f);
-    if (f !== 'wrapped.mjs') assert.ok(!/writeFile|appendFile|createWriteStream|unlink|rmSync|rename|mkdir|utimes|chmod/.test(t), `${f} should not write`);
+    // keep.mjs may write, but only Claude Code's settings.json and the copy it makes first; it is checked on its own below.
+    if (f !== 'wrapped.mjs' && f !== 'keep.mjs') assert.ok(!/writeFile|appendFile|createWriteStream|unlink|rmSync|rename|mkdir|utimes|chmod/.test(t), `${f} should not write`);
   }
   for (const f of ['app.js', 'chapters.js', 'strips.js', 'sound.js', 'touch.js', 'film.js']) assert.ok(!/\bfetch\(|XMLHttpRequest|WebSocket|innerHTML|sendBeacon|https?:\/\//.test(readFileSync(join(SKILL, 'assets', f), 'utf8')), f);
   // The scripts that read your history have no way to reach the internet either.
@@ -235,4 +236,19 @@ test('the receipt prices Claude models at list prices and never prices other mod
   assert.equal(b.tokens, 2e6 + 1e7 + 1e6 + 5e6 + 1e3);
   assert.deepEqual(b.lines.map((l) => l.name), ['Opus 5.5']);
   assert.equal(bill({}), null);
+});
+
+test('keeping sessions longer changes one setting, keeps the rest, and only when asked', async () => {
+  const { keep, retention } = await import('../skills/agents-wrapped/scripts/keep.mjs');
+  const t = readFileSync(join(SKILL, 'scripts', 'keep.mjs'), 'utf8');
+  for (const [, target] of t.matchAll(/(?:writeFileSync|copyFileSync|renameSync)\(([^,]+),/g)) assert.match(target, /^(tmp|file)$/, `keep.mjs writes to ${target}`);
+  const root = mkdtempSync(join(tmpdir(), 'keep-')); mkdirSync(join(root, 'projects', 'p'), { recursive: true }); writeFileSync(join(root, 'projects', 'p', 's.jsonl'), '{}');
+  writeFileSync(join(root, 'settings.json'), JSON.stringify({ model: 'opus', permissions: { allow: ['Bash(ls)'] } }));
+  assert.equal(retention(root).days, 30); assert.ok(retention(root).oldest);
+  const k = keep(root);
+  const now = JSON.parse(readFileSync(join(root, 'settings.json'), 'utf8'));
+  assert.equal(now.cleanupPeriodDays, 400); assert.equal(now.model, 'opus'); assert.deepEqual(now.permissions, { allow: ['Bash(ls)'] });
+  assert.equal(JSON.parse(readFileSync(k.backup, 'utf8')).cleanupPeriodDays, undefined);
+  writeFileSync(join(root, 'settings.json'), '{ broken'); assert.throws(() => keep(root), /left it alone/); assert.equal(readFileSync(join(root, 'settings.json'), 'utf8'), '{ broken');
+  rmSync(root, { recursive: true });
 });
