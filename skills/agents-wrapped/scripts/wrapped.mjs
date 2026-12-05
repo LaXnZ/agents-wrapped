@@ -104,11 +104,11 @@ if (setup) {
   let guess = o.name; if (!guess) try { guess = execFileSync('git', ['config', '--get', 'user.name'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim().split(/\s+/)[0] || ''; } catch {}
   o.name = (await text('Your first name, for the cover', guess)).slice(0, 24);
   // Older history, from places only the person can point to. Nothing is ticked unless they tick it.
-  const more = await pick('Add older history?', [{ label: 'Commits made with Claude', hint: 'from your git projects, as far back as they go', on: !!o.git }, { label: 'A claude.ai or ChatGPT export', hint: 'the zip from Settings, Privacy, Export data', on: false }, { label: 'A .claude folder from a backup or another computer', hint: 'nothing is counted twice', on: false }], { none: true });
+  const more = await pick('Add older history? (optional)', [{ label: 'Commits made with Claude', hint: 'from your git projects, as far back as they go', on: !!o.git }, { label: 'A claude.ai or ChatGPT export', hint: 'the zip from Settings, Privacy, Export data', on: false }, { label: 'A .claude folder from a backup or another computer', hint: 'nothing is counted twice', on: false }], { none: true });
   if (more[0]) o.git = true;
-  const where = async (q) => { for (;;) { const p = await text(q, ''); if (!p) return null; if (existsSync(path(p))) return p; info(`I can't find ${p}. Try again, or press Enter to skip it.`); } };
-  if (more[1]) { const p = await where('Where is the export? (a zip, a folder or conversations.json)'); if (p) o.chat.push(p); }
-  if (more[2]) { const p = await where('Where is the copied .claude folder?'); if (p) o.also.push(p); }
+  const where = async (q, example) => { for (;;) { const p = await text(q, '', { example }); if (!p) return null; if (existsSync(path(p))) return p; info(`I can't find ${p}. Try again, or press Enter to skip it.`); } };
+  if (more[1]) { const p = await where('Where is your claude.ai or ChatGPT export? (a zip, a folder or conversations.json)', '~/Downloads/data-export.zip'); if (p) o.chat.push(p); }
+  if (more[2]) { const p = await where('Where is the .claude folder from your backup or other computer?', '~/Backups/.claude'); if (p) o.also.push(p); }
   if (o.music === undefined) o.music = ['bright', 'calm', 'none'][await select('Music', [{ label: 'Bright', hint: 'the default' }, { label: 'Calm', hint: 'slower and softer' }, { label: 'None', hint: 'a quiet page and a silent video' }])];
 }
 
@@ -146,11 +146,11 @@ if (o.again) {
     try { await read({ home, days: make(name), found }); } catch (e) { notes.push(`${name}: couldn't read its history (${e.code || e.name}).`); }
     if (Object.keys(live[name].days).length) ok(`Found ${name}`);
   }
-  for (const f of o.chat) { const p = path(f); if (!existsSync(p)) stop(`I can't find ${p}.`); try { say(`Added ${readChatExport(p, make).toLocaleString('en')} chats from the export`); } catch (e) { stop(`That export couldn't be read: ${e.message}`); } }
-  for (const f of o.import) { const p = path(f); if (!existsSync(p)) stop(`I can't find ${p}.`); say(`Added ${(await readImport(p, make)).toLocaleString('en')} messages from the import`); }
+  for (const f of o.chat) { const p = path(f); if (!existsSync(p)) stop(`I can't find ${p}.`); try { ok(`Added ${readChatExport(p, make).toLocaleString('en')} chats from the export`); } catch (e) { stop(`That export couldn't be read: ${e.message}`); } }
+  for (const f of o.import) { const p = path(f); if (!existsSync(p)) stop(`I can't find ${p}.`); ok(`Added ${(await readImport(p, make)).toLocaleString('en')} messages from the import`); }
   for (const [n, d] of Object.entries(live)) if (n !== 'Claude Code') byAgent[n] = d.finish();
   if (o.git) {
-    const g = readGit(P ? [P] : found.projects); say(`Found ${g.total.toLocaleString('en')} commits with Claude in ${g.repos} projects`);
+    const g = readGit(P ? [P] : found.projects); ok(`Found ${g.total.toLocaleString('en')} commits with Claude in ${g.repos} projects`);
     const c = (byAgent['Claude Code'] ||= {});
     for (const [k, n] of Object.entries(g.days)) { const a = ((c[k] ||= {}).a ||= { replies: 0, words: 0, tokens: 0, models: {}, tools: {}, langs: {}, right: 0, helpers: 0, plans: 0, skills: 0, commits: 0, stopped: 0, slots: '0', partial: 1 }); a.commits = Math.max(a.commits, n); }
   }
@@ -237,7 +237,7 @@ if (o.look) {
 // The plugin can fill the diary in by itself after each Claude Code session. Asked only when the plugin is installed.
 if (setup && !(load('choices.json') || {}).diary) { let plugin = false; try { plugin = readFileSync(join(root, 'plugins', 'installed_plugins.json'), 'utf8').includes('"agents-wrapped@'); } catch {}
   if (plugin && (await select('Keep your diary filled in by itself?', [{ label: "No, I'll run it now and then" }, { label: 'Yes, after each Claude Code session', hint: 'numbers only, at most once a day, turn it off any time with --no-auto-diary' }])) === 1) { save('choices.json', JSON.stringify({ ...(load('choices.json') || {}), diary: 'auto' })); ok('The diary now fills itself in after your Claude Code sessions.'); } }
-if (setup && !o.out) files = path(await text('Where should your wrap go?', files.replace(home, '~'), { allowEmpty: false }));
+if (setup && !o.out) files = path(await text('Where should your wrap be saved?', files.replace(home, '~'), { allowEmpty: false, note: (v) => `Makes the folder ${join(v, SHELF)}` }));
 if (setup) {
   info(`${o.name ? `${o.name}'s ` : ''}${LABEL}, with ${chosen.join(', ')}, ${o.music || 'bright'} music. Saved in ${(o.out ? files : join(files, SHELF)).replace(home, '~')}`);
   if ((await select('Ready?', [{ label: 'Make my wrap' }, { label: 'Stop here', hint: 'nothing is made' }])) === 1) { info('Stopped. Nothing was made.'); process.exit(0); }

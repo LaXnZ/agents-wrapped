@@ -2,6 +2,13 @@
 
 Every release of Agents Wrapped. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/): a new chapter or option is a minor version, a fix is a patch.
 
+## [1.17.1] - 2026-12-05
+
+### Fixed
+- The setup's text questions always say what Enter does: keep what is filled in, or skip when the answer is empty and optional. Optional paths show a greyed example, and a skipped one says skipped.
+- The history questions are clearly about your history (where your export is, where the copied .claude folder is), and the save question shows the exact folder it will make.
+- Every option in a list shows its detail, not only the highlighted one. Found commits and added exports get a tick like the rest.
+
 ## [1.17.0] - 2026-12-05
 
 ### Added
@@ -157,6 +164,7 @@ Every release of Agents Wrapped. The format follows [Keep a Changelog](https://k
 - One run makes three things: the interactive page, a 9:16 video with music, and a picture of every chapter.
 - Installing takes one command, with nothing to clone.
 
+[1.17.1]: https://github.com/LaXnZ/agents-wrapped/compare/v1.17.0...v1.17.1
 [1.17.0]: https://github.com/LaXnZ/agents-wrapped/compare/v1.16.1...v1.17.0
 [1.16.1]: https://github.com/LaXnZ/agents-wrapped/compare/v1.16.0...v1.16.1
 [1.16.0]: https://github.com/LaXnZ/agents-wrapped/compare/v1.15.0...v1.16.0

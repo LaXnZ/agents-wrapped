@@ -54,11 +54,15 @@ function prompt(title, render, key) {
   });
 }
 
-/** Free text with the default filled in. Enter keeps it. */
-export function text(title, given = '', { allowEmpty = true } = {}) {
+/** Free text. The hint always says what Enter does: keep what is filled in, or skip when it is empty and optional.
+ *  example is shown greyed out while empty; note(v) is a live line under the answer, such as the folder that will be made. */
+export function text(title, given = '', { allowEmpty = true, example = '', note = null } = {}) {
   if (!live()) return Promise.resolve(given);
   let v = given;
-  return prompt(title, (end) => (end ? `${line} ${dim(v || 'none')}\n${line}\n` : `${line} ${v}${clay('▌')}\n${dim('└ Enter to keep it, or type over it (Ctrl+U clears it)')}\n`), (str, k) => {
+  const hint = () => (v ? `Enter keeps ${v}, or type over it` : allowEmpty ? 'Type it, or press Enter to skip' : 'Type it, then press Enter') + ' (Ctrl+U clears)';
+  return prompt(title, (end) => end
+    ? `${line} ${v ? v : dim('skipped')}\n${line}\n`
+    : `${line} ${v}${clay('▌')}${!v && example ? dim(` e.g. ${example}`) : ''}\n${note && v ? `${line} ${dim(note(v))}\n` : ''}${dim(`└ ${hint()}`)}\n`, (str, k) => {
     if ((k.name === 'return' || k.name === 'enter')) return allowEmpty || v.trim() ? v.trim() : undefined;
     if (k.name === 'backspace') v = v.slice(0, -1); else if (k.name === 'escape' || (k.ctrl && k.name === 'u')) v = ''; else if (str && !k.ctrl && !k.meta && str >= ' ') v += str;
   });
@@ -68,7 +72,7 @@ export function text(title, given = '', { allowEmpty = true } = {}) {
 export function select(title, options, start = 0) {
   if (!live()) return Promise.resolve(start);
   let at = start;
-  return prompt(title, (end, r) => (end ? `${line} ${dim(options[r].label)}\n${line}\n` : options.map((o, n) => `${line} ${n === at ? clay('●') : dim('○')} ${n === at ? o.label : dim(o.label)}${o.hint && n === at ? dim(`  ${o.hint}`) : ''}`).join('\n') + `\n${dim('└ ↑ ↓ to move, Enter to choose')}\n`), (str, k) => {
+  return prompt(title, (end, r) => (end ? `${line} ${dim(options[r].label)}\n${line}\n` : options.map((o, n) => `${line} ${n === at ? clay('●') : dim('○')} ${n === at ? bold(o.label) : o.label}${o.hint ? dim(`  ${o.hint}`) : ''}`).join('\n') + `\n${dim('└ ↑ ↓ to move, Enter to choose')}\n`), (str, k) => {
     if (k.name === 'up') at = (at + options.length - 1) % options.length; else if (k.name === 'down') at = (at + 1) % options.length; else if ((k.name === 'return' || k.name === 'enter')) return at;
   });
 }
@@ -78,7 +82,7 @@ export function pick(title, options, { none = false } = {}) {
   const on = options.map((o) => o.on !== false);
   if (!live()) return Promise.resolve(on);
   let at = 0;
-  return prompt(title, (end) => (end ? `${line} ${dim(options.filter((_, n) => on[n]).map((o) => o.label).join(', ') || 'none')}\n${line}\n` : options.map((o, n) => `${line} ${n === at ? clay('›') : ' '} ${on[n] ? olive('■') : dim('□')} ${on[n] ? o.label : dim(o.label)}${o.hint ? dim(`  ${o.hint}`) : ''}`).join('\n') + `\n${dim('└ space to tick, a for all, Enter when done')}\n`), (str, k) => {
+  return prompt(title, (end) => (end ? `${line} ${dim(options.filter((_, n) => on[n]).map((o) => o.label).join(', ') || 'none, skipped')}\n${line}\n` : options.map((o, n) => `${line} ${n === at ? clay('›') : ' '} ${on[n] ? olive('■') : dim('□')} ${on[n] ? o.label : dim(o.label)}${o.hint ? dim(`  ${o.hint}`) : ''}`).join('\n') + `\n${dim(`└ space to tick, a for all, Enter ${none ? 'to go on (none is fine)' : 'when done'}`)}\n`), (str, k) => {
     if (k.name === 'up') at = (at + options.length - 1) % options.length; else if (k.name === 'down') at = (at + 1) % options.length;
     else if (k.name === 'space') { on[at] = !on[at]; if (!none && !on.some(Boolean)) on[at] = true; } else if (str === 'a') on.fill(true); else if ((k.name === 'return' || k.name === 'enter')) return [...on];
   });
