@@ -91,6 +91,18 @@ const api = {
   next: (a) => todo(CHAPTERS[at].id) && button(a),
   start() { started = true; Sound.start(); document.body.classList.add('going'); go(1); },
   save: (canvas, name) => canvas.toBlob((blob) => hand_(blob, `${name}.png`), 'image/png'),
+  /** The poster: your spark big on cream paper, to print. Drawn at 1240 by 1754 and scaled to the canvas. */
+  poster(cv) {
+    const x = cv.getContext('2d'), k = cv.width / 1240, M = 96; x.setTransform(k, 0, 0, k, 0, 0); x.fillStyle = rgb(C.ivory); x.fillRect(0, 0, 1240, 1754);
+    const b = fill({ fit: true, art: (i, u) => A.spark(i, u, 0, { still: true }) }, { x: M, y: 170, w: 1240 - M * 2, h: 1080, W: 1240, H: 1754 }, {}); paint(x, (i) => A.spark(i, b, 0, { still: true }), 2);
+    const write = (t, px, py, sz, f = 'Serif', w = 600, o = 1, al = 'left') => { x.globalAlpha = o; x.font = `${w} ${sz}px "Wrapped ${f}",Georgia,serif`; x.textAlign = al; x.fillStyle = rgb(C.ink); x.fillText(t, px, py); x.globalAlpha = 1; };
+    write(S.name ? `${S.name}’s ${PERIOD}` : `My ${PERIOD}`, M, 118, 44); write('Agents Wrapped', 1240 - M, 118, 30, 'Sans', 500, 0.7, 'right');
+    let z = 108; do { x.font = `600 ${z}px "Wrapped Serif"`; z -= 4; } while (x.measureText(S.persona.name).width > 1240 - M * 2 && z > 50); write(S.persona.name, M, 1380, z + 4);
+    let y = 30; do { x.font = `500 ${y}px "Wrapped Sans"`; y -= 1; } while (x.measureText(S.persona.line).width > 1240 - M * 2 && y > 18); write(S.persona.line, M, 1440, y + 1, 'Sans', 500, 0.8);
+    [[fmt(S.prompts), 'messages'], [fmt(S.active), 'days together'], [fmt(S.hours), 'hours, at least'], [fmt(S.words), 'words written']].forEach(([v, l], i) => { const px = M + i * 262; write(v, px, 1580, 58); write(l, px, 1618, 24, 'Sans', 500, 0.75); });
+    write('One strip of paper for every day. github.com/LaXnZ/agents-wrapped', M, 1700, 22, 'Sans', 500, 0.6);
+    x.setTransform(1, 0, 0, 1, 0, 0);
+  },
   finalCard(cv, [, bg, ink]) {
     const x = cv.getContext('2d'), M = 84, dark = ink === C.ivory; x.fillStyle = rgb(bg); x.fillRect(0, 0, 1080, 1920);
     const b = fill({ fit: true, art: (i, u) => A.spark(i, u, 0, { still: true }) }, { x: M, y: 170, w: 1080 - M * 2, h: 900, W: 1080, H: 1920 }, {}); paint(x, (i) => A.spark(i, b, 0, { still: true, colour: BOLD.includes(bg) ? (i % 7 < 2 ? C.ivory : C.ink) : undefined }), 2);

@@ -102,6 +102,10 @@ npx github:LaXnZ/agents-wrapped --again --hide note,typos # leave chapters out b
 npx github:LaXnZ/agents-wrapped --help                  # everything else
 ```
 
+### A poster to print
+
+The pictures folder also has `01-poster.png`: your spark big on cream paper, with your personality and four numbers, at 2480 by 3508 pixels. That is A4 at print quality, and it scales up cleanly to A3 or A2.
+
 ### A card for your GitHub profile
 
 Every run also saves `agents-wrapped-card-2026.svg`: your spark, your personality and three numbers. Put it in your profile repository (the one named after you) and add `![My year](agents-wrapped-card-2026.svg)` to its README. It is plain SVG with no script and no links, and it loads nothing.
