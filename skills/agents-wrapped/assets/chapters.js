@@ -234,16 +234,16 @@ const CHAPTERS = [
     card: () => ({ lead: 'My messages were', big: pct(S.questions / S.prompts) + ' questions', tail: 'and the rest instructions', q: { p: 1 } }),
   },
   {
-    id: 'echo', icon: 'chat', title: 'Word for word', bg: C.ivory, mood: { root: 0, level: 2 }, when: () => S.wordsBoth && S.wordsBoth.you >= 200 && S.wordsBoth.them > S.wordsBoth.you, q: () => ({ p: 0, r: Math.min(25, S.wordsBoth.them / S.wordsBoth.you) }), art: A.scroll,
-    over: (ctx, b, q, fg) => { label(ctx, 'you', b.x + b.w * 0.2, b.y - 4 * b.k, 13 * b.k, fg); label(ctx, 'your agents', b.x + b.w * 0.73, b.y - 4 * b.k, 13 * b.k, fg); },
+    id: 'echo', icon: 'chat', title: 'Word for word', bg: C.ivory, mood: { root: 0, level: 2 }, when: () => S.wordsBoth && S.wordsBoth.you >= 200 && S.wordsBoth.them > S.wordsBoth.you, q: () => ({ p: 0, r: Math.min(25, S.wordsBoth.them / S.wordsBoth.you) }), art: A.seesaw,
+    over: (ctx, b, q, fg) => { const g = saw(b, q), [x0, y0] = g.at(-0.66 * g.L, -g.T * 2.2), [x1, y1] = g.at(0.58 * g.L, -g.T * 2.2); label(ctx, 'you', x0, y0 + 14 * b.k, 13 * b.k, fg); label(ctx, 'your agents', x1, y1 + 14 * b.k, 13 * b.k, fg); },
     body: () => { const r = S.wordsBoth.them / S.wordsBoth.you; return [lead('For every word you wrote'), one(`they wrote ${fmt(r)}`, `they wrote ${fmt(r)}`), tail(`${s_(S.wordsBoth.you, 'word')} from you, ${s_(S.wordsBoth.them, 'word')} back. Short questions, long answers. ${COUNTED}`)]; },
-    act: { icon: 'chat', label: 'Unroll it', axis: 'y', len: 2000, ask: ['A few words in', 'Unroll the reply', 'Drag down to unroll what came back.'], step: (api, q, k) => (q.p = k) },
+    act: { icon: 'chat', label: 'Let them answer', axis: 'y', len: 2000, ask: ['A few words in', 'Let them answer', 'Drag down and watch their words tip the scale.'], step: (api, q, k) => (q.p = k) },
     card: () => ({ lead: 'For every word I wrote', big: `they wrote ${fmt(S.wordsBoth.them / S.wordsBoth.you)}`, tail: 'short questions, long answers', q: { p: 1 } }),
   },
   {
     id: 'longest', icon: 'write', title: 'Your longest message', bg: MINE.pale(1), mood: { root: 5, level: 1 }, when: () => S.longest >= 60, q: () => ({ p: 0, n: S.longest }), art: A.long,
     body: () => { const pages = S.longest / 250; return [lead('Your longest message was'), one(s_(S.longest, 'word'), s_(S.longest, 'word')), tail(pages >= 1 ? `About ${pages >= 1.5 ? fmt(pages) + ' pages' : 'a page'} of a book, in one go. Someone had a lot to explain.` : 'A proper paragraph, in one go. Someone had something to explain.')]; },
-    act: { icon: 'write', label: 'Unroll it', axis: 'y', len: 2000, ask: ['One message', 'How long was it?', 'Drag down to unroll your longest message.'], step: (api, q, k) => (q.p = k) },
+    act: { icon: 'write', label: 'Wind it up', axis: 'y', len: 2000, ask: ['One message', 'How long was it?', 'Drag down to wind out your longest message, word by word.'], step: (api, q, k) => (q.p = k) },
     card: () => ({ lead: 'My longest message', big: s_(S.longest, 'word'), tail: 'in one go', q: { p: 1 } }),
   },
   {

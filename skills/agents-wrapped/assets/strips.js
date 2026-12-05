@@ -28,6 +28,12 @@ function layWords(q, b, count, per = 7) {
   return (q.lay = { w: b.w, h: b.h, n: count, lh, at });
 }
 
+/** The see-saw's geometry, shared with its labels: a beam on a foot, tipped by how much has landed. */
+const saw = (b, q) => {
+  const N = STRIPS - 60, mine = Math.max(5, Math.round(N / (1 + q.r))), theirs = N - mine, rows = Math.ceil(theirs / 8), cx = b.cx, y0 = b.y + b.h * 0.98, ph = b.h * 0.2, L = b.w * 0.4, T = b.h * 0.014, cw = (L * 0.5) / 8, lh = Math.min(b.h * 0.02, (b.h * 0.62) / rows);
+  const a = 0.2 * clamp((q.p * theirs - mine) / theirs, -0.25, 1), py = y0 - ph, sin = Math.sin(a), cos = Math.cos(a);
+  return { mine, theirs, rows, cx, y0, ph, pw: b.w * 0.16, L, T, cw, lh, at: (s, h) => [cx + s * cos + h * sin, py + s * sin - h * cos] };
+};
 const A = {
   /** Your languages: one thread per strip, coloured by file type. Loose and wavy until you pull them tight. */
   weave(i, b, t, q) {
@@ -47,19 +53,25 @@ const A = {
     const k = ease(clamp(q.p)), cx = lerp(b.x + b.w * (mine ? 0.25 : 0.75), b.cx, k), a = -PI / 2 + ((j + 0.5) / half) * TAU, v = clock[h] / most;
     return ray(cx, b.cy, a, R * 0.26, R * (0.3 + 0.7 * v), 2.6 * b.k, 1.4 * b.k, mine ? C.clay : C.sky, mine ? 1 : 0.85);
   },
-  /** Word for word: your short note beside your agents' long scroll, which unrolls as you drag. */
-  scroll(i, b, t, q) {
-    const lines = 60, lh = b.h / lines, mine = Math.max(2, Math.round(lines / (1 + q.r))), per = Math.floor(STRIPS / 2), side = i < per ? 0 : 1, j = side ? i - per : i, row = (j / 3) | 0, col = j % 3;
-    if (row >= lines || (side === 0 && row >= mine)) return gone(b.cx, b.y);
-    const show = side === 0 ? 1 : clamp(q.p * lines - row), x0 = b.x + b.w * (side ? 0.5 : 0.04) + col * b.w * (side ? 0.16 : 0.12), w = b.w * (side ? 0.14 : 0.1) * (0.6 + 0.4 * noise(i));
-    return [x0, b.y + (row + 0.5) * lh, x0 + w, b.y + (row + 0.5) * lh, lh * 0.5, lh * 0.5, side ? C.navy : C.clay, show > 0.02 ? 1 : 0];
+  /** Word for word: a see-saw. Your few words on one side; theirs land on the other as you drag, and tip it down. */
+  seesaw(i, b, t, q) {
+    const g = saw(b, q), beam = 30, foot = 30;
+    if (i < beam) { const s0 = -g.L + (2 * g.L * i) / beam, s1 = s0 + (2 * g.L) / beam, [x0, y0] = g.at(s0, 0), [x1, y1] = g.at(s1, 0); return [x0, y0, x1, y1, g.T, g.T, C.ink, 1]; }
+    if (i < beam + foot) { const k = i - beam, w = g.pw * (1 - k / foot), y = g.y0 - (k + 0.5) * (g.ph / foot); return [g.cx - w / 2, y, g.cx + w / 2, y, (g.ph / foot) * 1.15, (g.ph / foot) * 1.15, C.kraft, 1]; }
+    const j = i - beam - foot, right = j >= g.mine, n = right ? j - g.mine : j, cols = right ? 8 : 5, row = (n / cols) | 0, col = n % cols;
+    if (right && n >= g.theirs) return gone(g.cx, b.y);
+    const shown = right ? clamp(q.p * g.rows - row) : 1, s0 = (right ? 0.58 : -0.66) * g.L + (col - (cols - 1) / 2) * g.cw, h = g.T / 2 + (row + 0.5) * g.lh;
+    const [x0, y0] = g.at(s0 - g.cw * 0.42, h), [x1, y1] = g.at(s0 + g.cw * 0.42, h);
+    return [x0, y0, x1, y1, g.lh * 0.7, g.lh * 0.7, right ? C.navy : C.clay, shown > 0.02 ? 1 : 0];
   },
-  /** Your longest message: one tall column of words that unrolls downwards. */
+  /** Your longest message: one long line of words wound into a coil that grows as you drag. */
   long(i, b, t, q) {
-    const per = 4, lines = Math.ceil(STRIPS / per), shown = Math.min(lines, Math.max(4, Math.round(q.n / 8))), row = (i / per) | 0, lh = b.h / Math.max(shown, 24);
-    if (row >= shown) return gone(b.cx, b.y);
-    const x = b.cx - b.w * 0.22 + (i % per) * b.w * 0.115, w = b.w * 0.1 * (0.6 + 0.4 * noise(i)), k = clamp(q.p * shown - row);
-    return [x, b.y + (row + 0.5) * lh, x + w, b.y + (row + 0.5) * lh, lh * 0.55, lh * 0.55, C.ink, k > 0.02 ? 0.85 : 0];
+    const shown = Math.min(STRIPS, Math.max(60, Math.round(q.n / 2))); if (i >= shown) return gone(b.cx, b.cy);
+    const R = Math.min(b.w, b.h) * 0.48, r0 = R * 0.12, th = 6 * TAU, u = (i + 0.5) / shown;
+    if (u > Math.max(0.08, q.p)) return gone(b.cx, b.cy);
+    // Each word runs along the curve, from just after the last word to just before the next, so the turns never cross.
+    const at = (v) => { const a = Math.sqrt(clamp(v)) * th, r = r0 + ((R - r0) * a) / th; return [b.cx + Math.cos(a) * r, b.cy + Math.sin(a) * r]; }, [x0, y0] = at(u - 0.32 / shown), [x1, y1] = at(u + 0.32 / shown);
+    return [x0, y0, x1, y1, R * 0.024, R * 0.024, i % 13 === 5 ? C.clay : C.ink, 0.9];
   },
   /** Show, don't tell: every picture you sent, as a small photo dropped on the table. */
   photos(i, b, t, q) {
