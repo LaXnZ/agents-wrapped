@@ -8,11 +8,10 @@ export const bold = paint('1'), dim = paint('2'), clay = paint('38;2;217;119;87'
 const err = (s) => process.stderr.write(s);
 const SEASON = [[106, 155, 204], [203, 202, 219], [188, 209, 202], [120, 140, 93], [212, 162, 127], [217, 119, 87], [196, 102, 134], [235, 206, 206], [217, 119, 87], [212, 162, 127], [227, 218, 204], [106, 155, 204]];
 
-/** The year as a row of little bars, coloured by the season. Plain text when there is no terminal. */
-export function banner(daily = []) {
+/** A strip of the four seasons' colours under the name. Even on purpose: the real year is drawn later, once it has been read. */
+export function banner() {
   if (!tty) return;
-  const n = 36, most = Math.max(1, ...daily), step = Math.max(1, daily.length / n), ramp = ' ▁▂▃▄▅▆▇';
-  const bars = Array.from({ length: n }, (_, i) => { const v = daily.length ? daily.slice(i * step, (i + 1) * step).reduce((a, b) => a + b, 0) / step / most : 0.25 + 0.6 * Math.abs(Math.sin(i * 1.7)), [r, g, b] = SEASON[Math.floor((i / n) * 12)]; return `\x1b[38;2;${r};${g};${b}m${ramp[Math.max(1, Math.round(Math.sqrt(v) * 7))]}`; }).join('');
+  const n = 36, bars = Array.from({ length: n }, (_, i) => { const [r, g, b] = SEASON[Math.floor((i / n) * 12)]; return `\x1b[38;2;${r};${g};${b}m▄`; }).join('');
   err(`\n  ${bars}\x1b[0m\n  ${bold('Agents Wrapped')}  ${dim('your year with coding agents, made on this computer')}\n\n`);
 }
 
