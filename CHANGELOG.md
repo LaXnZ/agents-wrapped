@@ -2,6 +2,13 @@
 
 Every release of Agents Wrapped. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/): a new chapter or option is a minor version, a fix is a patch.
 
+## [1.12.0] - 2026-12-05
+
+### Added
+- **Your year as a track**: `agents-wrapped-2026-track.wav`, about a minute where every day is a note. Busy days ring higher and louder, days off are rests.
+- **Time capsule**: `--capsule` seals up to three guesses. Next year's story opens them, beside what really happened.
+- **Your music**: `--music calm`, `bright` or `none`.
+
 ## [1.11.0] - 2026-12-05
 
 ### Added
@@ -68,6 +75,7 @@ Every release of Agents Wrapped. The format follows [Keep a Changelog](https://k
 - One run makes three things: the interactive page, a 9:16 video with music, and a picture of every chapter.
 - Installing takes one command, with nothing to clone.
 
+[1.12.0]: https://github.com/LaXnZ/agents-wrapped/compare/v1.11.0...v1.12.0
 [1.11.0]: https://github.com/LaXnZ/agents-wrapped/compare/v1.10.0...v1.11.0
 [1.10.0]: https://github.com/LaXnZ/agents-wrapped/compare/v1.9.0...v1.10.0
 [1.9.0]: https://github.com/LaXnZ/agents-wrapped/compare/v1.8.0...v1.9.0

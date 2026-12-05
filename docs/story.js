@@ -886,6 +886,17 @@ const CHAPTERS = [
     card: () => ({ lead: `${S.name || 'Me'} and ${S.duet.name || 'my friend'}`, big: `${fmt(S.prompts + S.duet.prompts)} messages`, tail: 'together this year', q: { p: 1 } }),
   },
   {
+    id: 'capsule', icon: 'letter', title: 'Time capsule', bg: MINE.pale(0), mood: { root: 2, level: 0 }, when: () => !!S.capsule, q: () => ({ p: 0 }), art: A.envelope,
+    over(ctx, b, q) { const e = post(b, q.p); ctx.globalAlpha *= 1 - clamp(q.p * 2); ctx.font = `600 ${e.w * 0.07}px "Wrapped Serif",Georgia,serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = rgb(C.ink); ctx.fillText(`Sealed in ${S.capsule.year}`, b.cx, e.y + e.h * 0.83); ctx.globalAlpha = 1; },
+    body(api, q) {
+      q.sheet = h('div', { class: 'mail' }, h('div', { class: 'from' }, h('p', null, `Your guesses from ${S.capsule.year}`)), h('div', { class: 'note' }, S.capsule.guesses.map((g) => h('p', null, `\u201c${g}\u201d`))), h('p', { class: 'sign' }, `You, in ${S.capsule.year}`));
+      return [lead('A year ago you wrote'), one('Your time capsule', 'Your time capsule'), tail(`This year: ${s_(S.prompts, 'message')} on ${s_(S.active, 'day')}, mostly with ${S.agents[0]?.name || 'your agents'}. Were you right? Drag up to open it.`), q.sheet];
+    },
+    laid(q) { const e = q.sheet; let z = Math.min(34, W * 0.062); do e.style.setProperty('--z', (z -= 0.5) + 'px'); while (z > 15 && e.scrollHeight > e.clientHeight); },
+    act: { icon: 'letter', label: 'Open it', axis: 'y', len: 1300, step: (api, q, k) => (q.p = k), end: (api, q) => { q.sheet.classList.add('open'); q.sheet.parentNode.classList.add('read'); } },
+    card: () => null,
+  },
+  {
     id: 'note', icon: 'letter', title: 'A note from Claude', bg: MINE.bold(0), mood: { root: 0, level: 0 }, when: () => S.note, q: () => ({ p: 0 }), art: A.envelope,
     over(ctx, b, q, fg) { const e = post(b, q.p); ctx.globalAlpha *= 1 - clamp(q.p * 2); ctx.font = `600 ${e.w * 0.07}px "Wrapped Serif",Georgia,serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = rgb(C.ink); ctx.fillText(S.name ? `For ${S.name}` : 'For you', b.cx, e.y + e.h * 0.83); ctx.globalAlpha = 1; },
     body(api, q) {
@@ -926,7 +937,7 @@ const CHAPTERS = [
 // The music is made in the browser while you watch. There are no audio files.
 const Sound = (() => {
   let ac, bus, echo, timer, next = 0, step = 0, on = true, mood = { root: 0, level: 1 };
-  const CHORDS = [[0, 4, 7, 11], [-3, 0, 4, 7], [-7, -3, 0, 4], [-5, -1, 2, 5]], hz = (n) => 220 * 2 ** (n / 12), BEAT = 60 / 92;
+  const CHORDS = [[0, 4, 7, 11], [-3, 0, 4, 7], [-7, -3, 0, 4], [-5, -1, 2, 5]], hz = (n) => 220 * 2 ** (n / 12); let BEAT = 60 / 92, calm = false;
   const voice = (f, at, len, { type = 'sine', gain = 0.1, attack = 0.01, cut = 2400, wet = 0.25 } = {}) => {
     const o = ac.createOscillator(), g = ac.createGain(), lp = ac.createBiquadFilter(); o.type = type; o.frequency.value = f; lp.type = 'lowpass'; lp.frequency.value = cut;
     g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(gain, at + attack); g.gain.exponentialRampToValueAtTime(0.0001, at + len);
@@ -937,7 +948,7 @@ const Sound = (() => {
     const f = ac.createBiquadFilter(), g = ac.createGain(); f.type = 'bandpass'; f.Q.value = 0.8; f.frequency.setValueAtTime(from, at); f.frequency.exponentialRampToValueAtTime(to, at + len); g.gain.setValueAtTime(0.0001, at); g.gain.linearRampToValueAtTime(gain, at + len * 0.35); g.gain.exponentialRampToValueAtTime(0.0001, at + len); n.connect(f).connect(g).connect(bus); n.start(at);
   };
   const tick = (at) => {
-    const bar = Math.floor(step / 16) % 4, s = step % 16, ch = CHORDS[bar], r = mood.root, L = mood.level;
+    const bar = Math.floor(step / 16) % 4, s = step % 16, ch = CHORDS[bar], r = mood.root, L = calm ? Math.min(1, mood.level) : mood.level;
     if (s === 0) { for (const n of ch) voice(hz(n + r), at, BEAT * 4.4, { type: 'triangle', gain: 0.034, attack: 0.5, cut: 900 + L * 260 }); voice(hz(ch[0] + r - 24), at, BEAT * 1.9, { gain: 0.15, cut: 400, wet: 0 }); }
     if (L > 1 && s === 8) voice(hz(ch[0] + r - 24), at, BEAT * 1.6, { gain: 0.12, cut: 400, wet: 0 });
     if ([0, 3, 6, 10, 12, 14].includes(s) && (L > 0 || s % 6 === 0)) voice(hz(ch[(step * 5 + bar) % 4] + r + 12 + (s === 10 ? 12 : 0)), at, 0.55, { gain: 0.045, cut: 3200, wet: 0.5 });
@@ -948,6 +959,13 @@ const Sound = (() => {
   const wire = (end) => { const lim = ac.createDynamicsCompressor(), fb = ac.createGain(); bus = ac.createGain(); echo = ac.createDelay(1); echo.delayTime.value = BEAT * 0.75; fb.gain.value = 0.33; echo.connect(fb).connect(echo); echo.connect(bus); bus.connect(lim).connect(end); };
   const land = (at) => [0, 4, 7, 12].forEach((n, i) => voice(hz(n + 12 + mood.root), at + i * 0.06, 0.9, { gain: 0.06, wet: 0.6 }));
   return {
+    /** Your year as a track: every day is one note. Busy days are higher, louder and brighter, days off are rests. */
+    track(daily, rate) {
+      const live = [ac, bus, echo], per = 0.16, seconds = daily.length * per + 3, off = new window.OfflineAudioContext(2, Math.ceil(seconds * rate), rate); ac = off;
+      const end = ac.createGain(); end.connect(ac.destination); wire(end); bus.gain.value = 0.8; const most = Math.max(1, ...daily), SCALE = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24];
+      daily.forEach((n, i) => { const at = 0.4 + i * per; if (i % 7 === 0) voice(hz(CHORDS[((i / 28) | 0) % 4][0] - 12), at, per * 6.5, { gain: 0.07, cut: 500, wet: 0 }); if (!n) return; const k = Math.sqrt(n / most); voice(hz(SCALE[Math.round(k * 10)] + CHORDS[((i / 28) | 0) % 4][0]), at, 0.4 + k * 0.7, { type: 'triangle', gain: 0.03 + 0.09 * k, wet: 0.35, cut: 1200 + 2600 * k }); });
+      [ac, bus, echo] = live; return off.startRendering();
+    },
     /** The same music for the video, made all at once instead of while you watch. */
     film(scenes, seconds, rate) {
       const live = [ac, bus, echo, step, mood], O = window.OfflineAudioContext, off = new O(2, Math.ceil(seconds * rate), rate); ac = off; step = 0; mood = { root: 0, level: 1 }; const end = ac.createGain(); end.connect(ac.destination); wire(end); bus.gain.value = 0.8; end.gain.setValueAtTime(1, seconds - 1.8); end.gain.linearRampToValueAtTime(0, seconds - 0.05);
@@ -963,6 +981,8 @@ const Sound = (() => {
       ac = new AC(); wire(ac.destination); bus.gain.value = on ? 0.8 : 0; next = ac.currentTime + 0.08;
       timer = setInterval(() => { if (document.hidden) { next = ac.currentTime + 0.1; return; } while (next < ac.currentTime + 0.25) { tick(next); next += BEAT / 4; } }, 60);
     },
+    /** Your music: calm is slower and softer, none starts quiet. Bright is the default. */
+    style(name) { if (name === 'calm') { BEAT = 60 / 74; calm = true; } if (name === 'none') on = false; },
     toggle() { on = !on; if (ac) bus.gain.setTargetAtTime(on ? 0.8 : 0, ac.currentTime, 0.05); return on; },
     mood(m) { mood = { ...mood, ...m }; },
     turn() { if (ac && on) hush(ac.currentTime, 0.5, 0.09, 500, 3600); },
