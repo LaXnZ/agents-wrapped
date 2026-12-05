@@ -550,6 +550,7 @@ const CHAPTERS = [
   },
   {
     id: 'then', icon: 'again', title: 'Then and now', bg: MINE.pale(2), mood: { root: 2, level: 2 }, when: () => !!TN && Math.abs(TN.f.words - TN.t.words) >= 3, q: () => ({ p: 0, a: TN.f.words, b: TN.t.words }), art: A.words,
+    over(ctx, b, q, fg) { const T = twoMessages(b, q); label(ctx, `${TN.F}, ${s_(TN.f.words, 'word')}`, b.x, T.ya - T.lh * 0.9, 13 * b.k, fg, 'left'); if (q.p > 0.02) label(ctx, `${TN.T}, ${s_(TN.t.words, 'word')}`, b.x, T.yb - T.lh * 0.9, 13 * b.k, fg, 'left'); },
     body: () => {
       const less = TN.t.words < TN.f.words, moved = TN.f.hour !== null && TN.t.hour !== null && Math.abs(TN.f.hour - TN.t.hour) >= 3 ? ` You also moved from ${hourName(TN.f.hour)} to ${hourName(TN.t.hour)}.` : '', who = TN.f.agent && TN.t.agent && TN.f.agent !== TN.t.agent ? ` And from ${TN.f.agent} to ${TN.t.agent}.` : '';
       return [lead(`From ${TN.F} to ${TN.T}, your messages went from`), one(`${fmt(TN.f.words)} to ${fmt(TN.t.words)} words`, `${fmt(TN.f.words)} to ${fmt(TN.t.words)} words`), tail(`${less ? 'You learned to say more with less.' : 'You learned to give it more to go on.'}${moved}${who}`)];

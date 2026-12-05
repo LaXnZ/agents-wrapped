@@ -48,6 +48,11 @@ const juggle = (b, q, t) => { const sh = (q.shares || []).length ? q.shares : [1
   const hl = b.x + b.w * 0.2, hr = b.x + b.w * 0.8, base = b.y + b.h * 0.86, H = b.h * 0.72 * (0.12 + 0.88 * k);
   return { hl, hr, base, balls: Array.from({ length: n }, (_, i) => { const s = sh[i] ?? sh.at(-1) * 0.6, r = R * (0.025 + 0.05 * Math.sqrt(s / top)), u = (t * 0.35 + i / n) % 1, back = u >= 0.5, v = back ? (u - 0.5) * 2 : u * 2;
     const x = back ? lerp(hr, hl, v) : lerp(hl, hr, v), y = base - H * (back ? 0.82 : 1) * 4 * v * (1 - v) - (i % 2) * R * 0.01; return { x, y, r, s }; }) }; };
+/** Where every word of the two messages sits, so the month labels can line up with them. */
+const twoMessages = (b, q) => { const per = Math.max(1, Math.ceil((q.a + q.b) / 340)), na = Math.ceil(q.a / per), nb = Math.ceil(q.b / per), lh = Math.min(b.h * 0.05, b.w * 0.06), gap = lh * 0.35, at = [];
+  const lay = (n, y0, top, off) => { let x = b.x, y = y0; for (let j = 0; j < n; j++) { const len = b.w * (0.05 + 0.08 * noise(j + off)); if (x + len > b.x + b.w) { x = b.x; y += lh; } at.push({ x, y, len, top, j }); x += len + gap; } return y; };
+  let ya = b.y + lh, endA = lay(na, ya, true, 3), yb = endA + lh * 3; const endB = lay(nb, yb, false, 101), shift = Math.max(0, (b.y + b.h - endB - lh) / 2 - lh * 0.5);
+  for (const w of at) w.y += shift; ya += shift; yb += shift; return { at, lh, ya, yb, nb }; };
 const A = {
   /** Your languages: one thread per strip, coloured by file type. Loose and wavy until you pull them tight. */
   weave(i, b, t, q) {
@@ -162,10 +167,10 @@ const A = {
   },
   /** Then and now: one message as lines of words. It shrinks or grows from the first month's length to the last. */
   words(i, b, t, q) {
-    const most = Math.max(q.a, q.b), per = Math.max(1, Math.ceil(most / 300)), L = layWords(q, b, Math.ceil(most / per)), s = L.at[i];
-    if (!s) return gone(b.cx, b.cy);
-    const n = lerp(q.a, q.b, ease(clamp(q.p))) / per, keep = i < Math.min(q.a, q.b) / per;
-    return [s[0], s[1], s[2], s[1], L.lh * 0.4, L.lh * 0.4, keep ? C.ink : C.clay, clamp(n - i)];
+    // Two messages, one above the other: the first month's (always there) and the last month's, which types itself in as you drag. One strip for each word.
+    const T = twoMessages(b, q), w = T.at[i]; if (!w) return gone(b.cx, b.cy);
+    const show = w.top ? 1 : clamp(ease(clamp(q.p)) * T.nb - w.j);
+    return [w.x, w.y, w.x + w.len, w.y, T.lh * 0.42, T.lh * 0.42, w.top ? C.ink : C.clay, show > 0.02 ? (w.top ? 0.85 : 1) : 0];
   },
   /** Streak and rest: the year as rows of months. The longest streak lights up, or the longest break opens. */
   chain(i, b, t, q) {
