@@ -220,6 +220,24 @@ html:not(.on) [data-bg=heather]{background:#cbcadb}
 @media (max-width:420px){#top .big code{font-size:.74rem}#top .facts{flex-wrap:wrap}#top .facts li:nth-child(1){font-size:0;gap:0}#top .facts li:nth-child(1)::after{content:"Stays on your computer";font-size:.8125rem;margin-left:6px}}
 @media (prefers-reduced-motion:no-preference){html.on .spill img{animation:spill .9s cubic-bezier(.16,1,.3,1) both}.spill img:nth-child(2){animation-delay:.08s}.spill img:nth-child(3){animation-delay:.16s}}
 @keyframes spill{from{translate:0 40%;opacity:0}}
+
+/* Sections fit one screen: pictures are capped to the height that is there. */
+@media (min-width:861px){
+.wide{padding-top:clamp(104px,13vh,140px);padding-bottom:clamp(56px,9vh,110px)}
+.three .tile{height:min(52vh,600px);width:auto;max-width:100%}
+.three li{justify-items:start}
+.fresh img,.fresh .duo-card,.fresh .pc{max-height:46vh;width:auto;max-width:100%}
+.fresh li{justify-items:start}
+.ours .fan{width:auto;height:min(40vh,400px);aspect-ratio:5/4}
+.receipt{font-size:clamp(.75rem,.9vw,.875rem);padding:22px 22px 28px;line-height:1.6}
+.plus{font-size:1.0625rem;gap:10px 48px;margin-top:clamp(12px,2.5vh,28px)}
+.plus li:last-child{grid-column:auto}
+.wall{max-width:min(100%,62vh);grid-template-columns:repeat(3,minmax(0,1fr))}.wall li:nth-child(n+4){display:none}
+.together{grid-template-columns:minmax(0,5fr) minmax(0,4fr) minmax(0,4fr);grid-template-areas:'wall news help' 'wall news ticket';gap:24px clamp(28px,4vw,56px)}
+.wall-box{grid-area:wall}.news-box{grid-area:news}.help-box{grid-area:help}.ticket{grid-area:ticket;align-self:end}
+.ticket .btn{min-height:42px;padding:0 13px;font-size:.9375rem}.ticket h3{font-size:1.25rem!important}
+.versus{margin-top:0}
+}
 /* Moving between sections. The page settles on the start of a section when you stop near one, and each
    block of a section slides up out of a slot, like paper pulled from a printer, as it comes into view.
    Both are off while a link glides the page, and under reduced motion. */

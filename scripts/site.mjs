@@ -41,7 +41,7 @@ function roadmap(issues) {
 /** What's new: the last three releases, each with its first line of news. */
 function releases(list) {
   return `<ol class="news">${list.slice(0, 3).map((r) => {
-    const first = (r.body || '').split('\n').find((l) => /^\s*-\s/.test(l))?.replace(/^\s*-\s*/, '').replace(/\*\*/g, '').trim() || '';
+    const first = (r.body || '').split('\n').find((l) => /^\s*-\s/.test(l))?.replace(/^\s*-\s*/, '').replace(/\*\*|`/g, '').trim() || '';
     return `<li><a href="${esc(r.html_url)}"><span class="v">${esc(r.tag_name.replace(/^v/, '').replace(/\.0$/, ''))}</span><span class="when">${day(r.published_at)}</span><span class="what">${esc(first)}</span></a></li>`;
   }).join('')}</ol>`;
 }
