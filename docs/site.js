@@ -101,9 +101,10 @@ const who = $('.who'), shuffle = $('#shuffle'); let pi = PERSONAS.findIndex(([n]
 shuffle.onclick = () => { pi = (pi + 1 + Math.floor(Math.random() * (PERSONAS.length - 1))) % PERSONAS.length; const [n, line] = PERSONAS[pi]; who.querySelector('b').textContent = n; who.querySelector('span').textContent = line; };
 // The star button: a ring around the count fills toward the next milestone, and the count ticks up once. A paper card explains it.
 const gh = $('.gh'), cnt = gh.querySelector('.count'), stars = Number(cnt.textContent.replace(/,/g, '')) || 0, STEPS = [10, 25, 50, 100, 250, 500, 1000, 2500, 5000, 10000];
-const goal = STEPS.find((x) => x > stars) || stars + 1, from = [0, ...STEPS].filter((x) => x <= stars).pop() || 0, part = (stars - from) / (goal - from), on = Math.round(part * 10);
+const goal = STEPS.find((x) => x > stars) || stars + 1, from = [0, ...STEPS].filter((x) => x <= stars).pop() || 0, part = (stars - from) / (goal - from);
 gh.append(h('span', { class: 'vh' }, ` stars. Star Agents Wrapped on GitHub. ${goal - stars} more to reach ${goal.toLocaleString('en')}.`),
-  h('span', { class: 'gh-tip', 'aria-hidden': 'true' }, h('b', null, `${s_(stars, 'star')} on GitHub`), h('span', { class: 'ticks' }, ...Array.from({ length: 10 }, (_, i) => h('i', { class: i < on ? 'on' : '' }))), h('span', null, `${s_(goal - stars, 'more star', 'more stars')} to reach ${goal.toLocaleString('en')}. Thank you!`)));
+  h('span', { class: 'gh-tip', 'aria-hidden': 'true' }, h('span', { class: 'top' }, gh.querySelector('svg').cloneNode(true), h('b', null, stars.toLocaleString('en')), h('span', null, `${stars === 1 ? 'star' : 'stars'} on GitHub`)),
+    h('span', { class: 'meter' }, h('span', { class: 'bar' }, h('i', { style: `--w:${Math.max(4, Math.round(part * 100))}%` })), `${stars.toLocaleString('en')} of ${goal.toLocaleString('en')}`), h('span', { class: 'note' }, 'Each star helps someone find it. Thank you!')));
 requestAnimationFrame(() => requestAnimationFrame(() => cnt.style.setProperty('--p', String(Math.max(4, Math.round(part * 100))))));
 if (!calm.matches && stars > 1) { const t0 = performance.now(), tick = (ms) => { const k = Math.min(1, (ms - t0) / 900); cnt.textContent = Math.round(stars * (1 - (1 - k) ** 3)).toLocaleString('en'); if (k < 1) requestAnimationFrame(tick); }; requestAnimationFrame(tick); }
 // On phones the links fold into a menu.
