@@ -1,15 +1,25 @@
-<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><title>Share image</title><!-- The share image, docs/social.png. Open at 1280 by 640 and screenshot it. --><style>
+<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><title>Share image</title><!-- The share image, docs/social.png. Open at 1280 by 640 and screenshot it. It matches the website's first screen: the words on top, the made up year as a waveform below. --><style>
 @font-face{font-family:S;src:url(fonts/serif.woff2)}@font-face{font-family:A;src:url(fonts/sans.woff2)}
 *{margin:0;box-sizing:border-box}body{width:1280px;height:640px;background:#6a9bcc;color:#141413;font-family:A;overflow:hidden;position:relative}
-.l{position:absolute;left:72px;top:0;bottom:0;width:600px;display:flex;flex-direction:column;justify-content:center;gap:26px}
-.m{display:flex;align-items:center;gap:16px;font:600 30px S;letter-spacing:-.02em}.m img{width:52px;height:52px;border-radius:11px}
-h1{font:600 92px/0.95 S;letter-spacing:-.035em}
-p{font:500 27px/1.35 A;max-width:520px}
-ul{list-style:none;padding:0;display:flex;gap:10px;flex-wrap:wrap}li{font:600 19px A;background:#f0eee6;border-radius:999px;padding:9px 16px}
-.c{position:absolute;width:250px;border-radius:12px;box-shadow:0 0 0 1px rgb(20 20 19/.2),0 22px 50px rgb(20 20 19/.32)}
+.t{position:absolute;left:64px;right:64px;top:48px;display:grid;grid-template-columns:1fr auto;row-gap:18px;align-items:end}
+.m{grid-column:1/-1;display:flex;align-items:center;gap:14px;font:600 28px S;letter-spacing:-.02em}.m img{width:46px;height:46px;border-radius:10px}
+h1{grid-column:1/-1;font:600 86px/0.98 S;letter-spacing:-.035em}
+p{font:500 26px/1.35 A;max-width:760px}
+ul{list-style:none;padding:0;display:flex;gap:10px}li{font:600 19px A;background:rgb(240 238 230/.7);border-radius:999px;padding:9px 16px;white-space:nowrap}
+canvas{position:absolute;left:64px;bottom:36px;width:1152px;height:196px}
 </style>
-<div class="l"><div class="m"><img src="icon.svg">Agents Wrapped</div><h1>Your year with coding agents, wrapped</h1><p>Claude Code, Codex, Cursor and more, as a story you play, a video and pictures.</p><ul><li>Free</li><li>Nothing leaves your computer</li><li>15 agents</li></ul></div>
-<img class="c" src="picture-then.webp" style="left:700px;top:150px;rotate:-9deg">
-<img class="c" src="picture-weather.webp" style="left:830px;top:70px;rotate:-2deg;z-index:2">
-<img class="c" src="picture-you.webp" style="left:975px;top:120px;rotate:6deg;z-index:3">
-<img class="c" src="picture-card.webp" style="left:1090px;top:230px;rotate:12deg;z-index:1">
+<div class="t"><div class="m"><img src="icon.svg" alt="">Agents Wrapped</div><h1>Your year with coding agents, wrapped</h1><p>Claude Code, Codex, Cursor and more, as a story you play.</p><ul><li>Free</li><li>Nothing leaves your computer</li></ul></div>
+<canvas id="w" width="2304" height="392"></canvas>
+<script src="story.js"></script>
+<script>
+// One upright strip a day, tall on busy days, in the same deep season colours as the website's first screen.
+{
+const HUE = [C.navy, C.plum, C.pine, C.olive, C.kraft, C.clay, C.rust, C.fig, C.clay, C.kraft, C.pine, C.navy];
+const x = document.getElementById('w').getContext('2d'), w = 2304, h = 392, bw = Math.max(2, (w / DAYS) * 0.6);
+x.lineCap = 'round';
+for (let i = 0; i < DAYS; i++) {
+  const n = STORY.daily[i], k = n ? 0.1 + 0.9 * Math.sqrt(Math.min(1, n / BUSY)) : 0.035, cx = ((i + 0.5) / DAYS) * w, len = h * k;
+  x.strokeStyle = rgb(HUE[dateOf(i).getMonth()]); x.lineWidth = bw; x.beginPath(); x.moveTo(cx, h / 2 - len / 2); x.lineTo(cx, h / 2 + len / 2); x.stroke();
+}
+}
+</script>

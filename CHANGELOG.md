@@ -2,6 +2,15 @@
 
 Every release of Agents Wrapped. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/): a new chapter or option is a minor version, a fix is a patch.
 
+## [1.16.1] - 2026-12-05
+
+### Fixed
+- Your coding age: picking a guess no longer skips counting the rings.
+
+### Changed
+- README: a new moving preview with the receipt, the book, the coding age and the see-saw in it.
+- The share image matches the website's first screen: the headline over the made up year as a waveform.
+
 ## [1.16.0] - 2026-12-05
 
 ### Added
@@ -130,6 +139,7 @@ Every release of Agents Wrapped. The format follows [Keep a Changelog](https://k
 - One run makes three things: the interactive page, a 9:16 video with music, and a picture of every chapter.
 - Installing takes one command, with nothing to clone.
 
+[1.16.1]: https://github.com/LaXnZ/agents-wrapped/compare/v1.16.0...v1.16.1
 [1.16.0]: https://github.com/LaXnZ/agents-wrapped/compare/v1.15.0...v1.16.0
 [1.15.0]: https://github.com/LaXnZ/agents-wrapped/compare/v1.14.0...v1.15.0
 [1.14.0]: https://github.com/LaXnZ/agents-wrapped/compare/v1.13.0...v1.14.0

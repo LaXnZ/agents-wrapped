@@ -20,7 +20,7 @@ Free, it runs on your computer, and nothing is sent anywhere.
 npx github:LaXnZ/agents-wrapped --name Nilu
 ```
 
-[![The story playing: someone pulls the bow, drags the sun up, shakes the messages loose, colours in the year and tears open a pack of model cards](docs/story.webp)](https://laxnz.github.io/agents-wrapped/)
+[![The story playing: the parcel opens, the sun comes up, the messages shake loose, the year is coloured in, their words tip a see-saw, a receipt prints, a book opens to its contents, the rings of a log are counted, a pack of model cards turns, and the personality appears](docs/story.webp)](https://laxnz.github.io/agents-wrapped/)
 
 ## Every day is a strip of paper
 

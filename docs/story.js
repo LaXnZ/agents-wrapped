@@ -1039,7 +1039,7 @@ const CHAPTERS = [
       q.say = big('How long have you been doing this?'); q.tail = tail('Count the rings: how you work with agents, from habits that come with time. Pick a guess first.');
       q.reveal = () => { if (q.done) return; q.done = true; const st = STAGE[ageStage()];
         api.run(2200, (k) => (q.p = k), 2200).then((done) => { if (!done) return; api.head(q.say, st[0]); q.pick.remove(); q.tail.textContent = `${q.guess === ageStage() ? 'You guessed it. ' : q.guess >= 0 ? `You said ${STAGE[q.guess][0].toLowerCase()}. ` : ''}${st[1]} ${habits()}`; api.did(); }); };
-      q.pick = h('div', { class: 'act' }, choices('Your guess', STAGE.map((x) => x[0]), -1, (i) => (q.guess = i))); return [q.say, q.tail, q.pick];
+      q.pick = h('div', { class: 'act' }, choices('Your guess', STAGE.map((x) => x[0]), -1, (i) => (q.guess = i), true)); return [q.say, q.tail, q.pick];
     },
     act: { icon: 'person', label: 'Count the rings', run: (api, q) => q.reveal() },
     card: () => ({ lead: 'My coding age', big: STAGE[ageStage()][0], tail: `${s_(ageRings(), 'ring')} out of 10`, q: { p: 1, n: ageRings(), max: 10 } }),
