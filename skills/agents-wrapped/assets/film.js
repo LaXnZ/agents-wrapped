@@ -102,6 +102,6 @@ const Film = (() => {
       on(1); return { file: mp4([{ video: true, samples, scale: FPS * 1000, each: 1000, entry }, ...(music ? [music] : [])], seconds), music: !!music, seconds };
     },
     /** Every chapter as a picture, and the card. */
-    pictures() { const card = h('canvas', { width: FW, height: FH }); api.finalCard(card, [0, C.ink, C.ivory]); const poster = h('canvas', { width: 2480, height: 3508 }); api.poster(poster); return [['card', card], ['poster', poster], ...CHAPTERS.filter((c) => c.card && !c.last).flatMap((c) => { const q = c.q ? c.q() : {}; return c.card(q) ? [[c.id, picture(c, q, ...tone(c, q))]] : []; })]; },
+    pictures() { const card = h('canvas', { width: FW, height: FH }); api.finalCard(card, [0, C.ink, C.ivory]); const poster = h('canvas', { width: 2480, height: 3508 }); api.poster(poster); return [['card', card], ['poster', poster], ...CHAPTERS.filter((c) => c.card && !c.last).flatMap((c) => { const q = c.q ? c.q() : {}; return c.card(q) ? [[c.id, picture(c, q, ...tone(c, q))], ...(S.shapes ? ['square', 'wide'].map((k) => [`${c.id}-${k}`, picture(c, q, ...tone(c, q), k)]) : [])] : []; })]; },
   };
 })();

@@ -133,11 +133,15 @@ function setWords(x, c, M, end, wide) {
 /** The space above those words, for the artwork. */
 const above = (lines, M, top) => { const h_ = lines[0].y - 100 - top, w = 1080 - M * 2; return { x: M, y: top, w, h: h_, cx: 540, cy: top + h_ / 2, r: Math.min(w, h_) / 2, k: 2.3, W: 1080, H: 1920 }; };
 /** One chapter as a picture to share. */
-function picture(ch, q, bg, dark) {
-  const c = ch.card(q), cv = h('canvas', { width: 1080, height: 1920 }), x = cv.getContext('2d'), ink = rgb(dark ? C.ivory : C.ink), M = 84, lines = setWords(x, c, M, 1735, 912), st = { ...q, ...('p' in q && { p: 1 }), ...c.q }, b = fill(ch, above(lines, M, 110), st);
-  x.fillStyle = rgb(bg); x.fillRect(0, 0, 1080, 1920); paint(x, (i) => ch.art(i, b, 4, st), 2); ch.over?.(x, b, st, ink); ch.poster?.(x, b, 1);
+/** A chapter as a picture: tall for stories (1080 by 1920), square for feeds, or wide for slides and X. */
+function picture(ch, q, bg, dark, shape = 'tall') {
+  const [CW, CH] = { tall: [1080, 1920], square: [1080, 1080], wide: [1920, 1080] }[shape], c = ch.card(q), cv = h('canvas', { width: CW, height: CH }), x = cv.getContext('2d'), ink = rgb(dark ? C.ivory : C.ink), M = 84, st = { ...q, ...('p' in q && { p: 1 }), ...c.q };
+  let lines, b;
+  if (shape === 'wide') { lines = setWords(x, c, 1000, 840, 836); const w = 830, hh = 900; b = fill(ch, { x: M, y: 90, w, h: hh, cx: M + w / 2, cy: 90 + hh / 2, r: Math.min(w, hh) / 2, k: 2.1, W: CW, H: CH }, st); }
+  else { lines = setWords(x, c, M, CH - 185, 912); const top = shape === 'square' ? 70 : 110, hh = Math.max(200, lines[0].y - 100 - top), w = 1080 - M * 2; b = fill(ch, { x: M, y: top, w, h: hh, cx: 540, cy: top + hh / 2, r: Math.min(w, hh) / 2, k: shape === 'square' ? 1.7 : 2.3, W: CW, H: CH }, st); }
+  x.fillStyle = rgb(bg); x.fillRect(0, 0, CW, CH); paint(x, (i) => ch.art(i, b, 4, st), 2); ch.over?.(x, b, st, ink); ch.poster?.(x, b, 1);
   x.fillStyle = ink; x.textAlign = 'left'; x.textBaseline = 'alphabetic'; for (const l of lines) { x.font = l.font; x.fillText(l.text, l.x, l.y); }
-  x.globalAlpha = 0.75; x.font = '500 28px "Wrapped Sans",sans-serif'; x.fillText(S.name ? `${S.name}’s ${PERIOD}` : `My ${PERIOD}`, M, 1850); x.textAlign = 'right'; x.fillText('Agents Wrapped', 1080 - M, 1850); return cv;
+  x.globalAlpha = 0.75; x.font = '500 28px "Wrapped Sans",sans-serif'; x.fillText(S.name ? `${S.name}\u2019s ${PERIOD}` : `My ${PERIOD}`, shape === 'wide' ? 1000 : M, CH - 70); x.textAlign = 'right'; x.fillText('Agents Wrapped', CW - M, CH - 70); return cv;
 }
 const saveChapter = () => { const ch = CHAPTERS[at]; api.save(picture(ch, q, bgTo, document.body.classList.contains('dark')), `agents-wrapped-${FILE}-${ch.id}`); };
 let filming = false;
