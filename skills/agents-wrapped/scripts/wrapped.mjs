@@ -69,9 +69,9 @@ const home = homedir(), root = path(process.env.CLAUDE_CONFIG_DIR || join(home, 
 
 // The output must never land inside a folder an agent keeps its history in.
 const real = (p) => { let q = p; const tail = []; while (!existsSync(q)) { tail.unshift(q.split(/[\\/]/).pop()); q = resolve(q, '..'); } return join(realpathSync(q), ...tail); };
-// The making of a project: one folder only. The diary and the daily totals cover every project, so they are left out.
+// The making of a project: one folder only, even one that has since been moved or deleted. The diary and the daily totals cover every project, so they are left out.
 const P = o.project ? real(path(o.project)) : null;
-if (P && !existsSync(P)) stop(`I can't find ${P}.`); if (P && (o.again || o.demo)) stop('--project reads your history again, so leave out --again and --demo.');
+if (P && (o.again || o.demo)) stop('--project reads your history again, so leave out --again and --demo.');
 const inside = (child, parent) => { const r = relative(real(parent), real(child)); return !r || (!r.startsWith('..') && !isAbsolute(r)); };
 for (const d of [root, ...o.also.map(path), ...['.claude', '.codex', '.gemini', '.cursor', '.qwen', '.factory', '.copilot', '.pi', '.local/share/opencode'].map((x) => join(home, x))]) if (existsSync(d) && inside(out, d)) stop(`The output folder is inside ${d}. Choose another one with --out, so your history stays untouched.`);
 mkdirSync(out, { recursive: true });
@@ -155,10 +155,10 @@ if (o.look) {
   const nice = (k) => new Date(k + 'T12:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }), num = (n) => n.toLocaleString('en');
   const rows = Object.entries(byAgent).map(([n, d]) => { const ks = Object.keys(d).filter((k) => d[k].p?.n).sort(), yr = ks.filter(inRange); return { n, all: ks.reduce((t, k) => t + d[k].p.n, 0), yr: yr.reduce((t, k) => t + d[k].p.n, 0), days: yr.length, first: ks[0], last: ks.at(-1) }; }).filter((r) => r.all).sort((x, y) => y.yr - x.yr || y.all - x.all);
   if (!rows.length) stop('I found no history on this computer. Use --chat to add a claude.ai or ChatGPT export, or --import for another agent.');
-  console.log(`| Agent | Prompts in ${LABEL} | Days | All prompts found | From | To |\n|---|---:|---:|---:|---|---|`);
+  console.log(`| Agent | Prompts in ${P ? 'this project' : LABEL} | Days | All prompts found | From | To |\n|---|---:|---:|---:|---|---|`);
   for (const r of rows) console.log(`| ${r.n} | ${num(r.yr)} | ${r.days} | ${num(r.all)} | ${nice(r.first)} | ${nice(r.last)} |`);
   const s = tell(joinAgents(byAgent), { from: FROM, to: TO, label: LABEL }), gap = s.coverage;
-  console.log(`\nTogether in ${LABEL}: ${num(s.prompts)} prompts, ${s.active} days, about ${num(s.hours)} hours.`);
+  console.log(`\nTogether in ${P ? 'this project' : LABEL}: ${num(s.prompts)} prompts, ${s.active} days, about ${num(s.hours)} hours.`);
   const years = [...new Set(Object.values(byAgent).flatMap((d) => Object.keys(d).filter((k) => d[k].p).map((k) => k.slice(0, 4))))].sort();
   if (years.length > 1) console.log(`Years with history: ${years.join(', ')}.`);
   console.log(`Models, tools and replies are known for ${gap.workDays} of those ${s.active} days${gap.partial ? '. Older session files have been deleted, so those chapters cover less of the year.' : '.'}`);
