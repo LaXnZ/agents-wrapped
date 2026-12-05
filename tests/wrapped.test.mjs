@@ -183,8 +183,10 @@ test('different people get different stories, and the same person always gets th
   if (process.env.SHOW) console.log(who, pair, only, Object.keys(whole).length);
 });
 
-test('it makes a video with music, a track and a picture of every chapter', { skip: !browsers().length && 'no browser here' }, () => {
-  const h = mkdtempSync(join(tmpdir(), 'film-')), r = spawnSync(process.execPath, [CLI, '--no-open', '--demo', '--year', '2025', '--name', 'Nilu'], { env: { ...process.env, ...env(h), CHROME_PATH: browsers()[0] }, encoding: 'utf8' }); assert.equal(r.status, 0, r.stderr);
+// GitHub's Windows machines have no graphics card, so drawing the video there takes longer than the run allows.
+// Every other test runs on Windows; the video is checked on macOS and Linux.
+test('it makes a video with music, a track and a picture of every chapter', { skip: (!browsers().length && 'no browser here') || (process.platform === 'win32' && process.env.CI && 'video is checked on macOS and Linux in CI') }, () => {
+  const h = mkdtempSync(join(tmpdir(), 'film-')), r = spawnSync(process.execPath, [CLI, '--no-open', '--demo', '--year', '2025', '--name', 'Nilu'], { env: { ...process.env, ...env(h), CHROME_PATH: browsers()[0] }, encoding: 'utf8', timeout: 8 * 60000 }); assert.equal(r.status, 0, r.stderr);
   const o = join(h, 'agents-wrapped'), v = readFileSync(join(o, 'agents-wrapped-2025-demo.mp4')), pics = readdirSync(join(o, 'agents-wrapped-2025-demo-pictures'));
   assert.equal(v.toString('latin1', 4, 8), 'ftyp'); for (const t of ['avcC', 'stss', 'mdat']) assert.ok(v.includes(t), t); assert.ok(v.length > 2e6);
   const w = readFileSync(join(o, 'agents-wrapped-2025-demo-track.wav')); assert.equal(w.toString('latin1', 0, 4) + w.toString('latin1', 8, 12), 'RIFFWAVE'); assert.ok(w.length > 1e6, 'the track has a year of notes');
