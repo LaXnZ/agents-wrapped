@@ -179,10 +179,11 @@ test('different people get different stories, and the same person always gets th
   if (process.env.SHOW) console.log(who, pair, only, Object.keys(whole).length);
 });
 
-test('it makes a video with music and a picture of every chapter', { skip: !browsers().length && 'no browser here' }, () => {
+test('it makes a video with music, a track and a picture of every chapter', { skip: !browsers().length && 'no browser here' }, () => {
   const h = mkdtempSync(join(tmpdir(), 'film-')), r = spawnSync(process.execPath, [CLI, '--no-open', '--demo', '--year', '2025', '--name', 'Nilu'], { env: { ...process.env, ...env(h), CHROME_PATH: browsers()[0] }, encoding: 'utf8' }); assert.equal(r.status, 0, r.stderr);
   const o = join(h, 'agents-wrapped'), v = readFileSync(join(o, 'agents-wrapped-2025-demo.mp4')), pics = readdirSync(join(o, 'agents-wrapped-2025-demo-pictures'));
   assert.equal(v.toString('latin1', 4, 8), 'ftyp'); for (const t of ['avcC', 'stss', 'mdat']) assert.ok(v.includes(t), t); assert.ok(v.length > 2e6);
+  const w = readFileSync(join(o, 'agents-wrapped-2025-demo-track.wav')); assert.equal(w.toString('latin1', 0, 4) + w.toString('latin1', 8, 12), 'RIFFWAVE'); assert.ok(w.length > 1e6, 'the track has a year of notes');
   assert.ok(pics.length > 10, pics.join()); for (const p of pics) { const b = readFileSync(join(o, 'agents-wrapped-2025-demo-pictures', p)); assert.deepEqual([b.readUInt32BE(16), b.readUInt32BE(20)], /poster/.test(p) ? [2480, 3508] : [1080, 1920], p); }
   if (process.platform !== 'win32') for (const f of files(o)) assert.equal(statSync(f).mode & 0o077, 0, f);
   rmSync(h, { recursive: true });

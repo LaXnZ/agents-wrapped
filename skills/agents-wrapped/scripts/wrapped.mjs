@@ -194,6 +194,7 @@ if (!o['no-video']) {
   if (done) {
     const d = join(out, dir); if (existsSync(d) && lstatSync(d).isSymbolicLink()) stop(`${d} is a link to somewhere else, so I left it alone.`);
     mkdirSync(d, { recursive: true, mode: 0o700 }); for (const f of readdirSync(d)) if (/^\d\d-[a-z0-9]+\.png$/.test(f)) rmSync(join(d, f)); // an older set may have other chapters
+    if (done.track) console.log(save(`agents-wrapped-${id}-track.wav`, done.track));
     if (done.video) { console.log(save(`agents-wrapped-${id}.mp4`, done.video)); if (!done.music) say('This browser could not add the music. Chrome and Edge can.'); } else say('This browser could not make the video. Open the page in Chrome or Edge, go to the last chapter and press Save video.');
     done.pictures.forEach(([n, png], i) => save(join(dir, `${String(i).padStart(2, '0')}-${n}.png`), png)); console.log(d);
   } else say(`The video and pictures were not made, because ${why}. The page can do it: go to the last chapter and press Save video.`);

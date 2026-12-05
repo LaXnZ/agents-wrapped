@@ -107,6 +107,10 @@ npx github:LaXnZ/agents-wrapped --help                  # everything else
 
 The pictures folder also has `01-poster.png`: your spark big on cream paper, with your personality and four numbers, at 2480 by 3508 pixels. That is A4 at print quality, and it scales up cleanly to A3 or A2.
 
+### Your year as a track
+
+Next to the video there is `agents-wrapped-2026-track.wav`: about a minute of music where every day is one note. Busy days ring higher and louder, days off are rests, and a soft bass marks each week. Your year, as something to listen to.
+
 ### A card for your GitHub profile
 
 Every run also saves `agents-wrapped-card-2026.svg`: your spark, your personality and three numbers. Put it in your profile repository (the one named after you) and add `![My year](agents-wrapped-card-2026.svg)` to its README. It is plain SVG with no script and no links, and it loads nothing.

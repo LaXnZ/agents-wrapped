@@ -20,7 +20,7 @@ export function browsers(env = process.env, system = process.platform) {
   return [...new Set(list.filter((p) => p && existsSync(p)))];
 }
 
-/** Opens the page with one browser and returns { video, music, seconds, pictures: [[name, file]] }. `scratch` is an empty folder it may fill. */
+/** Opens the page with one browser and returns { video, music, seconds, track, pictures: [[name, file]] }. `scratch` is an empty folder it may fill. */
 export function film(browser, file, scratch, on = () => {}) {
   const b = spawn(browser, ['--headless=new', '--remote-debugging-pipe', `--user-data-dir=${scratch}`, '--no-first-run', '--no-default-browser-check', '--disable-extensions', '--disable-sync', '--disable-background-networking', '--disable-component-update', '--disable-default-apps', '--password-store=basic', '--use-mock-keychain', '--mute-audio', '--host-resolver-rules=MAP * ~NOTFOUND', '--window-size=540,960', 'about:blank'], { stdio: ['ignore', 'ignore', 'ignore', 'pipe', 'pipe'] });
   const waiting = new Map(); let id = 0, session, parts = [], fail; const over = new Promise((_, no) => (fail = no)); over.catch(() => {});
@@ -37,9 +37,10 @@ export function film(browser, file, scratch, on = () => {}) {
     for (let i = 0; !(await run("return document.readyState==='complete'&&typeof Film==='object'")); i++) { if (i > 100) throw new Error('the page did not open'); await new Promise((r) => setTimeout(r, 100)); }
     const names = await run('await Film.ready();globalThis.shots=Film.pictures();return shots.map((s)=>s[0])'), pictures = [];
     for (const [i, n] of names.entries()) { await run(`globalThis.made=await new Promise((y)=>shots[${i}][1].toBlob(y,'image/png'))`); pictures.push([n, await take()]); }
-    if (!(await run('return Film.able()'))) return { pictures };
+    let track = null; try { await run('globalThis.made=await Film.track()'); track = await take(); } catch {}
+    if (!(await run('return Film.able()'))) return { pictures, track };
     const tick = setInterval(() => run('return globalThis.far||0').then(on, () => {}), 1000);
-    try { const v = await run('const f=await Film.make((k)=>{globalThis.far=k});globalThis.made=f.file;return{music:f.music,seconds:f.seconds}'); return { pictures, ...v, video: await take() }; } finally { clearInterval(tick); }
+    try { const v = await run('const f=await Film.make((k)=>{globalThis.far=k});globalThis.made=f.file;return{music:f.music,seconds:f.seconds}'); return { pictures, track, ...v, video: await take() }; } finally { clearInterval(tick); }
   };
   const late = setTimeout(() => stop('it took too long'), 6 * 60000);
   return Promise.race([work(), over]).finally(async () => { clearTimeout(late); if (b.exitCode === null) b.kill(); await Promise.race([closed, new Promise((r) => setTimeout(r, 4000))]); });

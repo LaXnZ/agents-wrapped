@@ -78,6 +78,14 @@ const Film = (() => {
 
   return {
     board, draw,
+    /** Your year as a track, as a WAV file: 16 bit stereo, one note for every day. */
+    async track() {
+      const b = await Sound.track(STORY.daily.slice(0, DAYS), RATE), n = b.length, out = new DataView(new ArrayBuffer(44 + n * 4)), str = (o, t) => [...t].forEach((c, i) => out.setUint8(o + i, c.charCodeAt(0)));
+      const loud = 0.9 / Math.max(0.05, ...[0, 1].map((c) => b.getChannelData(c).reduce((m, v) => Math.max(m, Math.abs(v)), 0)));
+      str(0, 'RIFF'); out.setUint32(4, 36 + n * 4, true); str(8, 'WAVEfmt '); out.setUint32(16, 16, true); out.setUint16(20, 1, true); out.setUint16(22, 2, true); out.setUint32(24, RATE, true); out.setUint32(28, RATE * 4, true); out.setUint16(32, 4, true); out.setUint16(34, 16, true); str(36, 'data'); out.setUint32(40, n * 4, true);
+      const L = b.getChannelData(0), R = b.getChannelData(1); for (let i = 0; i < n; i++) { out.setInt16(44 + i * 4, Math.max(-1, Math.min(1, L[i] * loud)) * 32767, true); out.setInt16(46 + i * 4, Math.max(-1, Math.min(1, R[i] * loud)) * 32767, true); }
+      return new Blob([out.buffer], { type: 'audio/wav' });
+    },
     async able() { try { return !!window.VideoEncoder && (await VideoEncoder.isConfigSupported(this.how)).supported; } catch { return false; } },
     how: { codec: 'avc1.640028', width: FW, height: FH, bitrate: 6e6, framerate: FPS, avc: { format: 'avc' } },
     ready: () => Promise.all(['600 90px "Wrapped Serif"', '500 40px "Wrapped Sans"', '600 40px "Wrapped Sans"'].map((f) => document.fonts.load(f))),

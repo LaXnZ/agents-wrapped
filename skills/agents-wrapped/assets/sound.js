@@ -23,6 +23,13 @@ const Sound = (() => {
   const wire = (end) => { const lim = ac.createDynamicsCompressor(), fb = ac.createGain(); bus = ac.createGain(); echo = ac.createDelay(1); echo.delayTime.value = BEAT * 0.75; fb.gain.value = 0.33; echo.connect(fb).connect(echo); echo.connect(bus); bus.connect(lim).connect(end); };
   const land = (at) => [0, 4, 7, 12].forEach((n, i) => voice(hz(n + 12 + mood.root), at + i * 0.06, 0.9, { gain: 0.06, wet: 0.6 }));
   return {
+    /** Your year as a track: every day is one note. Busy days are higher, louder and brighter, days off are rests. */
+    track(daily, rate) {
+      const live = [ac, bus, echo], per = 0.16, seconds = daily.length * per + 3, off = new window.OfflineAudioContext(2, Math.ceil(seconds * rate), rate); ac = off;
+      const end = ac.createGain(); end.connect(ac.destination); wire(end); bus.gain.value = 0.8; const most = Math.max(1, ...daily), SCALE = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24];
+      daily.forEach((n, i) => { const at = 0.4 + i * per; if (i % 7 === 0) voice(hz(CHORDS[((i / 28) | 0) % 4][0] - 12), at, per * 6.5, { gain: 0.07, cut: 500, wet: 0 }); if (!n) return; const k = Math.sqrt(n / most); voice(hz(SCALE[Math.round(k * 10)] + CHORDS[((i / 28) | 0) % 4][0]), at, 0.4 + k * 0.7, { type: 'triangle', gain: 0.03 + 0.09 * k, wet: 0.35, cut: 1200 + 2600 * k }); });
+      [ac, bus, echo] = live; return off.startRendering();
+    },
     /** The same music for the video, made all at once instead of while you watch. */
     film(scenes, seconds, rate) {
       const live = [ac, bus, echo, step, mood], O = window.OfflineAudioContext, off = new O(2, Math.ceil(seconds * rate), rate); ac = off; step = 0; mood = { root: 0, level: 1 }; const end = ac.createGain(); end.connect(ac.destination); wire(end); bus.gain.value = 0.8; end.gain.setValueAtTime(1, seconds - 1.8); end.gain.linearRampToValueAtTime(0, seconds - 0.05);
