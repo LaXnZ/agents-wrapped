@@ -238,6 +238,14 @@ html:not(.on) [data-bg=heather]{background:#cbcadb}
 .ticket .btn{min-height:42px;padding:0 13px;font-size:.9375rem}.ticket h3{font-size:1.25rem!important}
 .versus{margin-top:0}
 }
+
+/* Fixes from the second blind review. */
+.ticket{--off:var(--ink)}
+.filter button[aria-pressed=true]:hover{box-shadow:inset 0 0 0 2px var(--off)}
+#get h2{text-shadow:0 2px 24px rgb(20 20 19/.55)}
+.tile .btn.play{left:50%;top:50%;bottom:auto;translate:-50% -50%;width:76px;height:76px;min-height:0;padding:0;border-radius:50%;box-shadow:0 0 0 1.5px var(--ink),0 10px 30px rgb(20 20 19/.35)}
+.tile .btn.play .i{width:30px;height:30px}
+.tile .btn.play span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 /* Moving between sections. The page settles on the start of a section when you stop near one, and each
    block of a section slides up out of a slot, like paper pulled from a printer, as it comes into view.
    Both are off while a link glides the page, and under reduced motion. */
