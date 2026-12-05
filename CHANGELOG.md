@@ -2,6 +2,15 @@
 
 Every release of Agents Wrapped. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/): a new chapter or option is a minor version, a fix is a patch.
 
+## [1.13.0] - 2026-12-05
+
+### Added
+- **The making of a project**: `--project <folder>` tells the story of one project, even one you have since moved or deleted. Its name never appears.
+- **Square and wide pictures**: `--shapes` also makes every chapter at 1080 by 1080 and 1920 by 1080, for feeds, slides and X.
+
+### Changed
+- Website: a new hero where real story cards spill out of the parcel, sections that fit the screen, new chapters right after what you get, and no more sound or overlapping label in the header.
+
 ## [1.12.0] - 2026-12-05
 
 ### Added
@@ -75,6 +84,7 @@ Every release of Agents Wrapped. The format follows [Keep a Changelog](https://k
 - One run makes three things: the interactive page, a 9:16 video with music, and a picture of every chapter.
 - Installing takes one command, with nothing to clone.
 
+[1.13.0]: https://github.com/LaXnZ/agents-wrapped/compare/v1.12.0...v1.13.0
 [1.12.0]: https://github.com/LaXnZ/agents-wrapped/compare/v1.11.0...v1.12.0
 [1.11.0]: https://github.com/LaXnZ/agents-wrapped/compare/v1.10.0...v1.11.0
 [1.10.0]: https://github.com/LaXnZ/agents-wrapped/compare/v1.9.0...v1.10.0

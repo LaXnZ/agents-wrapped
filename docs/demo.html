@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-59THfYz/ipwcZDsw85lWM4ZqT+7PfNnulJGyqbvKn5A='; style-src 'sha256-qatQi7nxq6fP7C4nG4s9PVBhDweDeQZ9fkrS7vzQxmQ='; font-src data:; img-src data: blob:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-PC/P5//bwKAF97s3M4BVgT2I9fG470vIdmunfe7jtIs='; style-src 'sha256-qatQi7nxq6fP7C4nG4s9PVBhDweDeQZ9fkrS7vzQxmQ='; font-src data:; img-src data: blob:; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex">
@@ -696,7 +696,7 @@ const another = (g) => { const all = [...g.children], x = all[(all.findIndex((o)
 const share = (arr, max) => { const t = arr.reduce((a, x) => a + x.v, 0) || 1; let left = max; return arr.map((x, i) => { const n = i === arr.length - 1 ? left : Math.max(6, Math.round((x.v / t) * max)); left -= n; return { ...x, n: Math.max(4, n) }; }); };
 const label = (ctx, text, x, y, size, colour, align = 'center', weight = 600) => { ctx.font = `${weight} ${size}px "Wrapped Sans",system-ui,sans-serif`; ctx.textAlign = align; ctx.textBaseline = 'middle'; ctx.fillStyle = colour; ctx.fillText(text, x, y); };
 
-const YEAR = /^\d{4}$/.test(S.label), PERIOD = YEAR ? S.label : S.label.replace(/^Last\b/, 'last'), FILE = PERIOD.replace(/\s+/g, '-');
+const YEAR = /^\d{4}$/.test(S.label), PERIOD = YEAR ? S.label : S.label.replace(/^(Last|Project)\b/, (m) => m.toLowerCase()), FILE = PERIOD.replace(/\s+/g, '-');
 const COUNTED = S.coverage.workFrom === null ? '' : S.coverage.partial ? `Counted on the ${S.coverage.workDays} days whose sessions are still on this computer.` : '';
 const perDay = Math.max(1, Math.round(S.prompts / Math.max(1, S.active)));
 
@@ -783,7 +783,7 @@ const CHAPTERS = [
     tick(q, b, m, dt) { if (!q.from) q.pull *= Math.exp(-dt * 10); q.lean += (m.on * clamp((m.x - b.cx) / b.r, -1, 1) - q.lean) * (1 - Math.exp(-dt * 7)); },
     body: (api) => [
       lead('Agents Wrapped'),
-      h('h1', { class: 'big' }, S.name ? `${S.name}, this was your ${PERIOD}` : YEAR || /^[A-Z][a-z]+ \d{4}$/.test(S.label) ? `This was your ${PERIOD}` : `These were your ${PERIOD}`),
+      h('h1', { class: 'big' }, S.name ? `${S.name}, this was your ${PERIOD}` : YEAR || /^([A-Z][a-z]+ \d{4}|Project)$/.test(S.label) ? `This was your ${PERIOD}` : `These were your ${PERIOD}`),
       tail(S.agents.length > 1 ? `You and ${s_(S.agents.length, 'agent')}. Every day together is one strip of paper. Pull the bow to open it.` : 'Every day you and Claude worked together is one strip of paper.'),
       h('div', { class: 'act' }, h('button', { class: 'main', type: 'button', onclick: api.start }, icon('gift'), 'Unwrap it'), h('p', { class: 'small safe' }, icon('lock'), 'With music. It all stays on this computer.')),
     ],
@@ -1263,7 +1263,7 @@ const Film = (() => {
       on(1); return { file: mp4([{ video: true, samples, scale: FPS * 1000, each: 1000, entry }, ...(music ? [music] : [])], seconds), music: !!music, seconds };
     },
     /** Every chapter as a picture, and the card. */
-    pictures() { const card = h('canvas', { width: FW, height: FH }); api.finalCard(card, [0, C.ink, C.ivory]); const poster = h('canvas', { width: 2480, height: 3508 }); api.poster(poster); return [['card', card], ['poster', poster], ...CHAPTERS.filter((c) => c.card && !c.last).flatMap((c) => { const q = c.q ? c.q() : {}; return c.card(q) ? [[c.id, picture(c, q, ...tone(c, q))]] : []; })]; },
+    pictures() { const card = h('canvas', { width: FW, height: FH }); api.finalCard(card, [0, C.ink, C.ivory]); const poster = h('canvas', { width: 2480, height: 3508 }); api.poster(poster); return [['card', card], ['poster', poster], ...CHAPTERS.filter((c) => c.card && !c.last).flatMap((c) => { const q = c.q ? c.q() : {}; return c.card(q) ? [[c.id, picture(c, q, ...tone(c, q))], ...(S.shapes ? ['square', 'wide'].map((k) => [`${c.id}-${k}`, picture(c, q, ...tone(c, q), k)]) : [])] : []; })]; },
   };
 })();
 
@@ -1402,11 +1402,15 @@ function setWords(x, c, M, end, wide) {
 /** The space above those words, for the artwork. */
 const above = (lines, M, top) => { const h_ = lines[0].y - 100 - top, w = 1080 - M * 2; return { x: M, y: top, w, h: h_, cx: 540, cy: top + h_ / 2, r: Math.min(w, h_) / 2, k: 2.3, W: 1080, H: 1920 }; };
 /** One chapter as a picture to share. */
-function picture(ch, q, bg, dark) {
-  const c = ch.card(q), cv = h('canvas', { width: 1080, height: 1920 }), x = cv.getContext('2d'), ink = rgb(dark ? C.ivory : C.ink), M = 84, lines = setWords(x, c, M, 1735, 912), st = { ...q, ...('p' in q && { p: 1 }), ...c.q }, b = fill(ch, above(lines, M, 110), st);
-  x.fillStyle = rgb(bg); x.fillRect(0, 0, 1080, 1920); paint(x, (i) => ch.art(i, b, 4, st), 2); ch.over?.(x, b, st, ink); ch.poster?.(x, b, 1);
+/** A chapter as a picture: tall for stories (1080 by 1920), square for feeds, or wide for slides and X. */
+function picture(ch, q, bg, dark, shape = 'tall') {
+  const [CW, CH] = { tall: [1080, 1920], square: [1080, 1080], wide: [1920, 1080] }[shape], c = ch.card(q), cv = h('canvas', { width: CW, height: CH }), x = cv.getContext('2d'), ink = rgb(dark ? C.ivory : C.ink), M = 84, st = { ...q, ...('p' in q && { p: 1 }), ...c.q };
+  let lines, b;
+  if (shape === 'wide') { lines = setWords(x, c, 1000, 840, 836); const w = 830, hh = 900; b = fill(ch, { x: M, y: 90, w, h: hh, cx: M + w / 2, cy: 90 + hh / 2, r: Math.min(w, hh) / 2, k: 2.1, W: CW, H: CH }, st); }
+  else { lines = setWords(x, c, M, CH - 185, 912); const top = shape === 'square' ? 70 : 110, hh = Math.max(200, lines[0].y - 100 - top), w = 1080 - M * 2; b = fill(ch, { x: M, y: top, w, h: hh, cx: 540, cy: top + hh / 2, r: Math.min(w, hh) / 2, k: shape === 'square' ? 1.7 : 2.3, W: CW, H: CH }, st); }
+  x.fillStyle = rgb(bg); x.fillRect(0, 0, CW, CH); paint(x, (i) => ch.art(i, b, 4, st), 2); ch.over?.(x, b, st, ink); ch.poster?.(x, b, 1);
   x.fillStyle = ink; x.textAlign = 'left'; x.textBaseline = 'alphabetic'; for (const l of lines) { x.font = l.font; x.fillText(l.text, l.x, l.y); }
-  x.globalAlpha = 0.75; x.font = '500 28px "Wrapped Sans",sans-serif'; x.fillText(S.name ? `${S.name}’s ${PERIOD}` : `My ${PERIOD}`, M, 1850); x.textAlign = 'right'; x.fillText('Agents Wrapped', 1080 - M, 1850); return cv;
+  x.globalAlpha = 0.75; x.font = '500 28px "Wrapped Sans",sans-serif'; x.fillText(S.name ? `${S.name}\u2019s ${PERIOD}` : `My ${PERIOD}`, shape === 'wide' ? 1000 : M, CH - 70); x.textAlign = 'right'; x.fillText('Agents Wrapped', CW - M, CH - 70); return cv;
 }
 const saveChapter = () => { const ch = CHAPTERS[at]; api.save(picture(ch, q, bgTo, document.body.classList.contains('dark')), `agents-wrapped-${FILE}-${ch.id}`); };
 let filming = false;
