@@ -39,12 +39,19 @@ const tome = (b, q) => { const e = ease(clamp(q?.p || 0)), h0 = Math.min(b.h * 0
 /** The receipt: till paper fed out of a slot at the top, as many rows long as its lines plus a barcode. The words are drawn over it. */
 const till = (b, q) => { const rows = q.rows || 24, slot = b.h * 0.035, lh = Math.min((b.h * 0.96 - slot) / rows, b.w * 0.052), w = Math.min(b.w * 0.88, lh * 21);
   return { rows, lh, w, x: b.cx - w / 2, top: b.y + slot, slot, len: lh * Math.max(6, Math.round(clamp(q.p) * rows)) }; };
+/** The loom for Your languages: where each language's bundle of threads sits, shared with the labels drawn over it. */
+const WARP = 300;
+const loom = (b, q) => { const gap = b.w * 0.035, x0 = b.x + b.w * 0.02, x1 = b.x + b.w * 0.98, room = x1 - x0 - gap * (q.parts.length - 1); let x = x0;
+  const groups = q.parts.map((p) => { const w = (room * p.n) / WARP, g = { x, w, th: Math.min((w / p.n) * 0.62, 3.2 * b.k) }; x += w + gap; return g; }); return { x0, x1, top: b.y + b.h * 0.15, groups }; };
 const A = {
   /** Your languages: one thread per strip, coloured by file type. Loose and wavy until you pull them tight. */
   weave(i, b, t, q) {
+    // 300 upright threads in one bundle per language, with a gap between bundles; the other 66 strips are the cross threads that weave in as you pull.
+    const e = ease(clamp(q.p)), L = loom(b, q);
+    if (i >= WARP) { const j = i - WARP, y = b.y + b.h * (0.5 + (j / (STRIPS - WARP)) * 0.44), on = clamp((e - (j / (STRIPS - WARP)) * 0.3) * 1.7); return [L.x0, y, L.x0 + (L.x1 - L.x0) * on, y, 1.1 * b.k, 1.1 * b.k, C.ink, on > 0.01 ? 0.13 : 0]; }
     let c = 0, at = 0; while (c < q.parts.length - 1 && i >= at + q.parts[c].n) at += q.parts[c++].n;
-    const part = q.parts[c], x = b.x + ((i + 0.5) / STRIPS) * b.w, loose = (1 - ease(clamp(q.p))) * b.w * 0.05, ph = i * 0.7 + t * 0.6, dim = q.on !== null && q.on !== c ? 0.2 : 1;
-    return [x + Math.sin(ph) * loose, b.y + b.h * 0.08, x + Math.sin(ph + 2) * loose, b.y + b.h * 0.92, 1.6 * b.k, 1.6 * b.k, part.c, dim];
+    const g = L.groups[c], x = g.x + ((i - at + 0.5) / q.parts[c].n) * g.w, loose = (1 - e) * b.w * 0.035, ph = i * 0.7 + t * 0.6, dim = q.on !== null && q.on !== c ? 0.18 : 1;
+    return [x + Math.sin(ph) * loose, L.top, x + Math.sin(ph + 2) * loose, b.y + b.h * 0.96, g.th, g.th, q.parts[c].c, dim];
   },
   /** Team: everyone's clock of the day as a ring, you in the middle and each friend further out. */
   team(i, b, t, q) {

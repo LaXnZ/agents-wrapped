@@ -452,7 +452,9 @@ const CHAPTERS = [
   },
   {
     id: 'langs', icon: 'write', title: 'Your languages', bg: C.oat, mood: { root: 2, level: 2 }, when: () => S.langs.length >= 2 && S.langs.reduce((n, l) => n + l[1], 0) >= 20,
-    q: () => ({ p: 0, on: null, parts: (() => { let left = STRIPS; const t = S.langs.reduce((n, l) => n + l[1], 0); return S.langs.map(([name, v], i) => { const n = i === S.langs.length - 1 ? left : Math.max(8, Math.round((v / t) * STRIPS)); left -= n; return { name, n, c: [C.navy, C.clay, C.olive, C.fig][i] }; }); })() }), art: A.weave,
+    q: () => ({ p: 0, on: null, parts: (() => { let left = WARP; const t = S.langs.reduce((n, l) => n + l[1], 0); return S.langs.map(([name, v], i) => { const n = i === S.langs.length - 1 ? left : Math.max(14, Math.round((v / t) * WARP)); left -= n; return { name, n, c: [C.navy, C.clay, C.olive, C.fig][i] }; }); })() }), art: A.weave,
+    over(ctx, b, q, fg) { const L = loom(b, q), t = S.langs.reduce((n, l) => n + l[1], 0);
+      L.groups.forEach((g, n) => { const cx = g.x + g.w / 2, name = S.langs[n][0], z = Math.min(14 * b.k, (g.w * 1.6) / Math.max(4, name.length)); ctx.globalAlpha = q.on !== null && q.on !== n ? 0.35 : 1; label(ctx, name, cx, b.y + b.h * 0.05, z, fg); label(ctx, pct(S.langs[n][1] / t), cx, b.y + b.h * 0.05 + z * 1.35, z * 0.9, fg, 'center', 500); }); ctx.globalAlpha = 1; },
     body(api, q) {
       const t = S.langs.reduce((n, l) => n + l[1], 0), about = (i) => `${S.langs[i][0]}: ${pct(S.langs[i][1] / t)} of the files your agents edited.`, first = `Then ${list(S.langs.slice(1).map((l) => l[0]))}. Only the kind of file is counted, never its name. ${COUNTED}`;
       q.tail = room(tail(first), [first, ...S.langs.map((_, i) => about(i))]);
