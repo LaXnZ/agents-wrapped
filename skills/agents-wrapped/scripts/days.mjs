@@ -22,7 +22,9 @@ const newA = () => ({ replies: 0, words: 0, tokens: 0, models: {}, tools: {}, la
 export class Days {
   /** `only` keeps one project: messages and replies from inside that folder. Nothing without a folder is guessed in. */
   constructor(salt = randomBytes(8).toString('hex'), only = null) {
-    this.only = only;
+    // Folders are compared the same way on both sides; Windows ignores the case of letters in paths.
+    const norm = (p) => (process.platform === 'win32' ? resolve(p).toLowerCase() : resolve(p));
+    this.norm = norm; this.only = only ? norm(only) : null;
     this.salt = salt; this.days = {}; this.slots = new Map(); this.seen = new Set(); this.sessions = new Set();
   }
   half(ts, side) {
@@ -36,7 +38,7 @@ export class Days {
   }
   once(id) { if (this.seen.has(id)) return false; this.seen.add(id); return true; }
 
-  inside(p) { if (!this.only) return true; if (!p || typeof p !== 'string') return false; const r = resolve(p); return r === this.only || r.startsWith(this.only + sep); }
+  inside(p) { if (!this.only) return true; if (!p || typeof p !== 'string') return false; const r = this.norm(p); return r === this.only || r.startsWith(this.only + sep); }
 
   prompt({ ts, text, session, project, images = 0 }) {
     if (!this.inside(project)) return;
