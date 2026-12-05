@@ -2,6 +2,25 @@
 
 Every release of Agents Wrapped. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/): a new chapter or option is a minor version, a fix is a patch.
 
+## [1.16.0] - 2026-12-05
+
+### Added
+- **Your receipt**: a till receipt that prints as you drag. Each Claude model and what it would cost at Anthropic's list prices, then input, output, cache reads, cache writes and the total. Other companies' models are counted, never priced.
+- **Your year as a book**: a title from what you did most and when ("Finding Out After Dinner") on a cloth cover in your colours. Open it to a contents page with one part for each quarter, named for what stood out.
+- **Your coding age**: guess first, then count the rings of a log. The stage comes from habits that come with practice.
+- Your track opens with a rising chord, and the day of your first message rings out.
+
+### Changed
+- **Word for word** is a see-saw that their words tip, and **Your longest message** is a coil of words.
+- The spark shows your busiest week, since Streak and rest already shows the longest run.
+- Your weather leads with sun and doubt; Year over year leads with the change.
+- Website: a new hero with the made up year as a waveform you can point at, which bends into the spark as you scroll. The progress line under the header is the same year in miniature.
+- README grid: no share card, and see-through gaps for GitHub's dark mode.
+
+### Fixed
+- No repeated facts: the manners and "worked all over the place" chapters are never picked when another chapter already tells them.
+- Older diary days join cleanly with the new per model token counts.
+
 ## [1.15.0] - 2026-12-05
 
 ### Added
@@ -111,6 +130,7 @@ Every release of Agents Wrapped. The format follows [Keep a Changelog](https://k
 - One run makes three things: the interactive page, a 9:16 video with music, and a picture of every chapter.
 - Installing takes one command, with nothing to clone.
 
+[1.16.0]: https://github.com/LaXnZ/agents-wrapped/compare/v1.15.0...v1.16.0
 [1.15.0]: https://github.com/LaXnZ/agents-wrapped/compare/v1.14.0...v1.15.0
 [1.14.0]: https://github.com/LaXnZ/agents-wrapped/compare/v1.13.0...v1.14.0
 [1.13.0]: https://github.com/LaXnZ/agents-wrapped/compare/v1.12.0...v1.13.0

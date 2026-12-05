@@ -46,8 +46,9 @@ const HELP = `Agents Wrapped: your year with your coding agents, as an interacti
   --colours 7          Pick your story's colours, 0 to 29. The default comes from who you are.
   --hide note,typos    Leave chapters out of the page, video and pictures before you share.
                        Names: first count guess year words typos talk curious echo longest pictures oops
-                       weather clock squares rest kinds crew models hands langs helpers stop plan juggler
-                       cowrote peak travel seasons workplay yoy then bond you duet team capsule note next
+                       weather clock squares rest kinds crew models hands book receipt langs helpers stop
+                       plan juggler cowrote peak travel seasons workplay yoy then age bond you duet team
+                       capsule note next
   --out <folder>       Where to save. The default is ~/agents-wrapped.
   --no-diary           Don't keep the diary of daily numbers.
   --no-video           Make the page only, without the video and the pictures.
