@@ -121,6 +121,14 @@ npx github:LaXnZ/agents-wrapped --again --capsule "More than 5,000 messages | Fe
 
 They are kept in `capsule.json` next to your page, on your computer only. Next year's story opens with an envelope from your past self, beside what really happened.
 
+### The making of a project
+
+```bash
+npx github:LaXnZ/agents-wrapped --project ~/code/my-app --name Nilu
+```
+
+A story of one project: only the messages and replies from inside that folder, its days, hours, streak, kinds of work, models and, with `--git`, its commits. The folder's name never appears; the page calls it your project. Your diary is left alone. Messages from agents that don't record a folder are left out rather than guessed.
+
 ### A card for your GitHub profile
 
 Every run also saves `agents-wrapped-card-2026.svg`: your spark, your personality and three numbers. Put it in your profile repository (the one named after you) and add `![My year](agents-wrapped-card-2026.svg)` to its README. It is plain SVG with no script and no links, and it loads nothing.

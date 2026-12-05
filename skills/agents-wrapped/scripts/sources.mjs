@@ -50,11 +50,11 @@ export async function readSessions(root, days, found, progress = () => {}) {
       const r = parse(b); if (!r?.timestamp) continue;
       if (r.type === 'assistant' && r.message) {
         if (r.message.model === '<synthetic>') continue;
-        days.reply({ ts: r.timestamp, id: r.message.id || r.uuid, model: r.message.model, blocks: Array.isArray(r.message.content) ? r.message.content : [], usage: r.message.usage });
+        days.reply({ ts: r.timestamp, id: r.message.id || r.uuid, model: r.message.model, blocks: Array.isArray(r.message.content) ? r.message.content : [], usage: r.message.usage, cwd: r.cwd });
       } else if (r.type === 'user' && !r.isMeta && !r.isSidechain) {
         const c = r.message?.content, parts = Array.isArray(c) ? c : [{ type: 'text', text: String(c ?? '') }];
         const text = parts.filter((x) => x.type === 'text').map((x) => x.text).join('\n');
-        if (text.startsWith('[Request interrupted')) { days.stopped(r.timestamp, r.uuid); continue; }
+        if (text.startsWith('[Request interrupted')) { days.stopped(r.timestamp, r.uuid, r.cwd); continue; }
         if (found.sessions.has(r.sessionId) || r.isCompactSummary || (r.origin?.kind && r.origin.kind !== 'human') || /^\s*<(command|local-command|task-|bash-|system)/.test(text)) continue;
         if (r.cwd) found.projects.add(r.cwd);
         days.prompt({ ts: r.timestamp, text, session: r.sessionId, project: r.cwd, images: parts.filter((x) => x.type === 'image').length });

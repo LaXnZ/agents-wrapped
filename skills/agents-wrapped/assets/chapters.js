@@ -44,7 +44,7 @@ const another = (g) => { const all = [...g.children], x = all[(all.findIndex((o)
 const share = (arr, max) => { const t = arr.reduce((a, x) => a + x.v, 0) || 1; let left = max; return arr.map((x, i) => { const n = i === arr.length - 1 ? left : Math.max(6, Math.round((x.v / t) * max)); left -= n; return { ...x, n: Math.max(4, n) }; }); };
 const label = (ctx, text, x, y, size, colour, align = 'center', weight = 600) => { ctx.font = `${weight} ${size}px "Wrapped Sans",system-ui,sans-serif`; ctx.textAlign = align; ctx.textBaseline = 'middle'; ctx.fillStyle = colour; ctx.fillText(text, x, y); };
 
-const YEAR = /^\d{4}$/.test(S.label), PERIOD = YEAR ? S.label : S.label.replace(/^Last\b/, 'last'), FILE = PERIOD.replace(/\s+/g, '-');
+const YEAR = /^\d{4}$/.test(S.label), PERIOD = YEAR ? S.label : S.label.replace(/^(Last|Project)\b/, (m) => m.toLowerCase()), FILE = PERIOD.replace(/\s+/g, '-');
 const COUNTED = S.coverage.workFrom === null ? '' : S.coverage.partial ? `Counted on the ${S.coverage.workDays} days whose sessions are still on this computer.` : '';
 const perDay = Math.max(1, Math.round(S.prompts / Math.max(1, S.active)));
 
@@ -131,7 +131,7 @@ const CHAPTERS = [
     tick(q, b, m, dt) { if (!q.from) q.pull *= Math.exp(-dt * 10); q.lean += (m.on * clamp((m.x - b.cx) / b.r, -1, 1) - q.lean) * (1 - Math.exp(-dt * 7)); },
     body: (api) => [
       lead('Agents Wrapped'),
-      h('h1', { class: 'big' }, S.name ? `${S.name}, this was your ${PERIOD}` : YEAR || /^[A-Z][a-z]+ \d{4}$/.test(S.label) ? `This was your ${PERIOD}` : `These were your ${PERIOD}`),
+      h('h1', { class: 'big' }, S.name ? `${S.name}, this was your ${PERIOD}` : YEAR || /^([A-Z][a-z]+ \d{4}|Project)$/.test(S.label) ? `This was your ${PERIOD}` : `These were your ${PERIOD}`),
       tail(S.agents.length > 1 ? `You and ${s_(S.agents.length, 'agent')}. Every day together is one strip of paper. Pull the bow to open it.` : 'Every day you and Claude worked together is one strip of paper.'),
       h('div', { class: 'act' }, h('button', { class: 'main', type: 'button', onclick: api.start }, icon('gift'), 'Unwrap it'), h('p', { class: 'small safe' }, icon('lock'), 'With music. It all stays on this computer.')),
     ],

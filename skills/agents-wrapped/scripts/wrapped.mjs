@@ -6,7 +6,7 @@ import { chmodSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync,
 import { homedir, tmpdir } from 'node:os';
 import { isAbsolute, join, relative, resolve } from 'node:path';
 import { spawn } from 'node:child_process';
-import { randomBytes } from 'node:crypto';
+import { createHash, randomBytes } from 'node:crypto';
 import { parseArgs } from 'node:util';
 import { Days, joinAgents, mergeDays } from './days.mjs';
 import { readChatExport, readGit, readHistory, readSessions, readStatsCache } from './sources.mjs';
@@ -39,6 +39,8 @@ const HELP = `Agents Wrapped: your year with your coding agents, as an interacti
   --duet <code>        Compare your year with a friend's. Swap the duet code saved next to your page.
                        Give it up to 8 times for a team: everyone's clocks in one picture.
   --capsule "a | b"    Seal up to three guesses for next year. Next year's story opens them.
+  --project <folder>   The making of one project: only messages and replies from inside that folder.
+                       Its name is never shown; the page says "project".
   --shapes             Also make square and wide pictures of every chapter, for feeds and slides.
   --music calm         Your music: bright (the default), calm, or none.
   --colours 7          Pick your story's colours, 0 to 29. The default comes from who you are.
@@ -56,7 +58,7 @@ const HELP = `Agents Wrapped: your year with your coding agents, as an interacti
 const list = { type: 'string', multiple: true, default: [] };
 let o;
 try {
-  o = parseArgs({ options: { year: { type: 'string' }, days: { type: 'string' }, from: { type: 'string' }, to: { type: 'string' }, month: { type: 'string' }, hide: { type: 'string' }, duet: list, colours: { type: 'string' }, music: { type: 'string' }, capsule: { type: 'string' }, shapes: { type: 'boolean' }, name: { type: 'string', default: '' }, only: { type: 'string' }, skip: { type: 'string' }, chat: list, import: list, also: list, git: { type: 'boolean' }, note: { type: 'string' }, again: { type: 'boolean' }, look: { type: 'boolean' }, out: { type: 'string' }, 'no-diary': { type: 'boolean' }, 'no-open': { type: 'boolean' }, 'no-video': { type: 'boolean' }, demo: { type: 'boolean' }, help: { type: 'boolean', short: 'h' } } }).values;
+  o = parseArgs({ options: { year: { type: 'string' }, days: { type: 'string' }, from: { type: 'string' }, to: { type: 'string' }, month: { type: 'string' }, hide: { type: 'string' }, duet: list, colours: { type: 'string' }, music: { type: 'string' }, capsule: { type: 'string' }, shapes: { type: 'boolean' }, project: { type: 'string' }, name: { type: 'string', default: '' }, only: { type: 'string' }, skip: { type: 'string' }, chat: list, import: list, also: list, git: { type: 'boolean' }, note: { type: 'string' }, again: { type: 'boolean' }, look: { type: 'boolean' }, out: { type: 'string' }, 'no-diary': { type: 'boolean' }, 'no-open': { type: 'boolean' }, 'no-video': { type: 'boolean' }, demo: { type: 'boolean' }, help: { type: 'boolean', short: 'h' } } }).values;
 } catch (e) { stop(`${e.message}\n\n${HELP}`); }
 if (o.help) { console.log(HELP); process.exit(0); }
 
@@ -67,6 +69,9 @@ const home = homedir(), root = path(process.env.CLAUDE_CONFIG_DIR || join(home, 
 
 // The output must never land inside a folder an agent keeps its history in.
 const real = (p) => { let q = p; const tail = []; while (!existsSync(q)) { tail.unshift(q.split(/[\\/]/).pop()); q = resolve(q, '..'); } return join(realpathSync(q), ...tail); };
+// The making of a project: one folder only. The diary and the daily totals cover every project, so they are left out.
+const P = o.project ? real(path(o.project)) : null;
+if (P && !existsSync(P)) stop(`I can't find ${P}.`); if (P && (o.again || o.demo)) stop('--project reads your history again, so leave out --again and --demo.');
 const inside = (child, parent) => { const r = relative(real(parent), real(child)); return !r || (!r.startsWith('..') && !isAbsolute(r)); };
 for (const d of [root, ...o.also.map(path), ...['.claude', '.codex', '.gemini', '.cursor', '.qwen', '.factory', '.copilot', '.pi', '.local/share/opencode'].map((x) => join(home, x))]) if (existsSync(d) && inside(out, d)) stop(`The output folder is inside ${d}. Choose another one with --out, so your history stays untouched.`);
 mkdirSync(out, { recursive: true });
@@ -94,13 +99,13 @@ const mo = o.month && /^(\d{4})-(\d{2})$/.exec(o.month); if (o.month && (!mo || 
 const range = mo ? [new Date(+mo[1], mo[2] - 1, 1), new Date(Math.min(+today, +new Date(+mo[1], +mo[2], 0)))] : o.from || o.to ? [day(o.from || o.to, `--from`), day(o.to || dayKeyOf(today), `--to`)] : null;
 function dayKeyOf(d) { return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
 if (range) { const n = Math.round((range[1] - range[0]) / 864e5) + 1; if (range[0].getFullYear() < 2023 || range[1] > today) stop('--from and --to should be between 2023 and today.'); if (n < 7 || n > 366) stop('--from and --to should be 7 to 366 days apart.'); }
-const FROM = range ? range[0] : from, TO = range ? range[1] : to, LABEL = mo ? `${range[0].toLocaleString('en-GB', { month: 'long' })} ${mo[1]}` : range ? `${Math.round((range[1] - range[0]) / 864e5) + 1} days` : label;
+const FROM = range ? range[0] : from, TO = range ? range[1] : to, LABEL = P ? 'Project' : mo ? `${range[0].toLocaleString('en-GB', { month: 'long' })} ${mo[1]}` : range ? `${Math.round((range[1] - range[0]) / 864e5) + 1} days` : label;
 // Chapters to leave out. The opening and the share card always stay.
 const hide = [...new Set((o.hide || '').split(',').map((x) => x.trim().toLowerCase()).filter((x) => x && x !== 'open'))];
 
 const names = (x) => new Set((x || '').split(',').map((n) => n.trim().toLowerCase()).filter(Boolean));
 const only = names(o.only), skip = names(o.skip), use = (n) => (!only.size || only.has(n.toLowerCase())) && !skip.has(n.toLowerCase());
-const diary = o.demo ? null : load('diary.json'), was = diary?.agents || {};
+const diary = o.demo ? null : load('diary.json'), was = P ? {} : diary?.agents || {};
 for (const n of [...only, ...skip]) if (![...Object.keys(AGENTS), ...Object.keys(was), 'Claude Code', 'Claude app', 'ChatGPT'].some((x) => x.toLowerCase() === n)) stop(`I don't know an agent called "${n}". I know: ${['Claude Code', ...Object.keys(AGENTS)].join(', ')}. For others, see --import.`);
 
 let byAgent = {}; const notes = [];
@@ -108,7 +113,7 @@ if (o.again) {
   if (!diary) stop('There is nothing to build from yet. Run it once with --look first.');
   byAgent = Object.fromEntries(Object.entries(was).filter(([n]) => use(n)));
 } else if (!o.demo) {
-  const salt = diary?.salt || randomBytes(8).toString('hex'), live = {}, make = (name) => (live[name] ||= new Days(salt));
+  const salt = diary?.salt || randomBytes(8).toString('hex'), live = {}, make = (name) => (live[name] ||= new Days(salt, P));
   const found = { sessions: new Set(), projects: new Set() };
 
   if (use('Claude Code')) {
@@ -120,7 +125,7 @@ if (o.again) {
     }
     for (const r of [root, ...o.also.map(path)]) {
       let last = 0;
-      if (existsSync(r)) { await readSessions(r, days, found, (p) => { if (p - last > 0.25) { last = p; say(`  ${Math.round(p * 100)}%`); } }); cache = mergeDays(cache, readStatsCache(r)); }
+      if (existsSync(r)) { await readSessions(r, days, found, (p) => { if (p - last > 0.25) { last = p; say(`  ${Math.round(p * 100)}%`); } }); if (!P) cache = mergeDays(cache, readStatsCache(r)); }
     }
     byAgent['Claude Code'] = mergeDays(cache, days.finish());
     for (const [k, d] of Object.entries(days.days)) if (d.a) byAgent['Claude Code'][k].a = d.a; // real sessions beat the daily totals
@@ -134,14 +139,14 @@ if (o.again) {
   for (const f of o.import) { const p = path(f); if (!existsSync(p)) stop(`I can't find ${p}.`); say(`Added ${(await readImport(p, make)).toLocaleString('en')} messages from the import`); }
   for (const [n, d] of Object.entries(live)) if (n !== 'Claude Code') byAgent[n] = d.finish();
   if (o.git) {
-    const g = readGit(found.projects); say(`Found ${g.total.toLocaleString('en')} commits with Claude in ${g.repos} projects`);
+    const g = readGit(P ? [P] : found.projects); say(`Found ${g.total.toLocaleString('en')} commits with Claude in ${g.repos} projects`);
     const c = (byAgent['Claude Code'] ||= {});
     for (const [k, n] of Object.entries(g.days)) { const a = ((c[k] ||= {}).a ||= { replies: 0, words: 0, tokens: 0, models: {}, tools: {}, langs: {}, right: 0, helpers: 0, plans: 0, skills: 0, commits: 0, stopped: 0, slots: '0', partial: 1 }); a.commits = Math.max(a.commits, n); }
   }
   // The diary remembers days whose sessions have been deleted since the last run. It holds numbers only.
   for (const n of Object.keys(was)) if (use(n)) byAgent[n] = mergeDays(was[n], byAgent[n] || {});
   for (const n of Object.keys(byAgent)) if (!Object.keys(byAgent[n]).length) delete byAgent[n];
-  if (!o['no-diary'] && Object.keys(byAgent).length) save('diary.json', JSON.stringify({ about: 'Numbers per day, kept by Agents Wrapped. No prompts, names or paths. Delete it any time.', v: 1, salt, agents: { ...was, ...byAgent } }));
+  if (!P && !o['no-diary'] && Object.keys(byAgent).length) save('diary.json', JSON.stringify({ about: 'Numbers per day, kept by Agents Wrapped. No prompts, names or paths. Delete it any time.', v: 1, salt, agents: { ...was, ...byAgent } }));
 }
 
 // The look: what was found, in a table short enough to read at a glance.
@@ -179,7 +184,7 @@ if (o.duet.length) { const codes = o.duet.slice(0, 8).map((d) => { const t = exi
 if (!back && !range) s.before = o.demo ? [{ year: year - 1, prompts: 1204, days: 88, agent: 'Cursor', kind: 'fix' }] : yearsBefore(days, year);
 if (s.prompts < 5) stop(`I only found ${s.prompts} messages for ${LABEL}, which isn't enough for a story. Try another --year, or add a claude.ai export with --chat.`);
 
-const id = mo ? o.month : range ? `${dayKeyOf(FROM)}-to-${dayKeyOf(TO)}` : back ? `last-${back}-days` : o.demo ? `${year}-demo` : year;
+const id = P ? `project-${createHash('sha256').update(P).digest('hex').slice(0, 6)}` : mo ? o.month : range ? `${dayKeyOf(FROM)}-to-${dayKeyOf(TO)}` : back ? `last-${back}-days` : o.demo ? `${year}-demo` : year;
 save(`stats-${id}.json`, JSON.stringify(s, null, 1));
 const file = save(`agents-wrapped-${id}.html`, page(s));
 save(`agents-wrapped-card-${id}.svg`, card(s)); say(`A card for your GitHub profile is in agents-wrapped-card-${id}.svg. Put it in your profile repository and add ![My year](agents-wrapped-card-${id}.svg) to its README.`);

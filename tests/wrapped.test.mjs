@@ -8,7 +8,7 @@ import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { Script } from 'node:vm';
 import { modelName, readPrompt, toolName } from '../skills/agents-wrapped/scripts/text.mjs';
-import { joinAgents, mergeDays, slotCount } from '../skills/agents-wrapped/scripts/days.mjs';
+import { Days, joinAgents, mergeDays, slotCount } from '../skills/agents-wrapped/scripts/days.mjs';
 import { hasSqlite, makeHome, SECRETS } from './home.mjs';
 import { demoDays } from '../skills/agents-wrapped/scripts/demo.mjs';
 import { browsers } from '../skills/agents-wrapped/scripts/export.mjs';
@@ -191,6 +191,13 @@ test('it makes a video with music, a track and a picture of every chapter', { sk
   assert.ok(pics.length > 10, pics.join()); for (const p of pics) { const b = readFileSync(join(o, 'agents-wrapped-2025-demo-pictures', p)); assert.deepEqual([b.readUInt32BE(16), b.readUInt32BE(20)], /poster/.test(p) ? [2480, 3508] : [1080, 1920], p); }
   if (process.platform !== 'win32') for (const f of files(o)) assert.equal(statSync(f).mode & 0o077, 0, f);
   rmSync(h, { recursive: true });
+});
+
+test('one project keeps only what happened inside its folder', () => {
+  const d = new Days('salt', '/work/app'), at = '2026-03-02T10:00:00Z';
+  d.prompt({ ts: at, text: 'inside', session: 'a', project: '/work/app/web' }); d.prompt({ ts: at, text: 'sibling', session: 'b', project: '/work/apples' }); d.prompt({ ts: at, text: 'no folder', session: 'c' });
+  d.reply({ ts: at, id: 'r1', cwd: '/work/app' }); d.reply({ ts: at, id: 'r2', cwd: '/elsewhere' }); d.reply({ ts: at, id: 'r3' });
+  const day = Object.values(d.finish())[0]; assert.equal(day.p.n, 1); assert.equal(day.a.replies, 1);
 });
 
 test('joining days', () => {

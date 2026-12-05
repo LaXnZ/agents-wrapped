@@ -3,6 +3,7 @@
 // The halves are kept apart because the prompt history lasts far longer than the session files.
 // No text is ever stored here: prompts and replies arrive, become numbers in text.mjs, and are dropped.
 import { createHash, randomBytes } from 'node:crypto';
+import { resolve, sep } from 'node:path';
 import { readPrompt, wordCount, modelName, toolName, langOf } from './text.mjs';
 
 export const dayKey = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -19,7 +20,9 @@ const newA = () => ({ replies: 0, words: 0, tokens: 0, models: {}, tools: {}, la
 
 /** One agent's days. */
 export class Days {
-  constructor(salt = randomBytes(8).toString('hex')) {
+  /** `only` keeps one project: messages and replies from inside that folder. Nothing without a folder is guessed in. */
+  constructor(salt = randomBytes(8).toString('hex'), only = null) {
+    this.only = only;
     this.salt = salt; this.days = {}; this.slots = new Map(); this.seen = new Set(); this.sessions = new Set();
   }
   half(ts, side) {
@@ -33,7 +36,10 @@ export class Days {
   }
   once(id) { if (this.seen.has(id)) return false; this.seen.add(id); return true; }
 
+  inside(p) { if (!this.only) return true; if (!p || typeof p !== 'string') return false; const r = resolve(p); return r === this.only || r.startsWith(this.only + sep); }
+
   prompt({ ts, text, session, project, images = 0 }) {
+    if (!this.inside(project)) return;
     if (!this.once(`p${session}${ts}`)) return;
     const r = readPrompt(text);
     if (!r.words && !r.images && !images) return;
@@ -50,7 +56,8 @@ export class Days {
   }
 
   /** One content block of a reply. Claude Code writes a line per block and repeats the usage on each. */
-  reply({ ts, id, model, blocks = [], usage }) {
+  reply({ ts, id, model, blocks = [], usage, cwd }) {
+    if (!this.inside(cwd)) return;
     const got = this.half(ts, 'a'); if (!got) return;
     const [a] = got, name = modelName(model);
     if (this.once(`m${id}`)) {
@@ -74,7 +81,7 @@ export class Days {
       }
     }
   }
-  stopped(ts, id) { if (this.once(`s${id}`)) { const got = this.half(ts, 'a'); if (got) got[0].stopped++; } }
+  stopped(ts, id, cwd) { if (this.inside(cwd) && this.once(`s${id}`)) { const got = this.half(ts, 'a'); if (got) got[0].stopped++; } }
 
   finish() {
     for (const [key, set] of this.slots) {
