@@ -2,6 +2,11 @@
 
 Every release of Agents Wrapped. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/): a new chapter or option is a minor version, a fix is a patch.
 
+## [1.17.3] - 2026-12-05
+
+### Fixed
+- Website on phones: the swipe rows in One run makes three things and New lately show a whole card and its title on one screen, inset from the edge, and the video card's sound button fits its card.
+
 ## [1.17.2] - 2026-12-05
 
 ### Changed
@@ -173,6 +178,7 @@ Every release of Agents Wrapped. The format follows [Keep a Changelog](https://k
 - One run makes three things: the interactive page, a 9:16 video with music, and a picture of every chapter.
 - Installing takes one command, with nothing to clone.
 
+[1.17.3]: https://github.com/LaXnZ/agents-wrapped/compare/v1.17.2...v1.17.3
 [1.17.2]: https://github.com/LaXnZ/agents-wrapped/compare/v1.17.1...v1.17.2
 [1.17.1]: https://github.com/LaXnZ/agents-wrapped/compare/v1.17.0...v1.17.1
 [1.17.0]: https://github.com/LaXnZ/agents-wrapped/compare/v1.16.1...v1.17.0

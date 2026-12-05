@@ -1,6 +1,6 @@
 {
   "name": "agents-wrapped",
-  "version": "1.17.2",
+  "version": "1.17.3",
   "private": true,
   "description": "Your year with Claude and every other coding agent, as a private interactive story, a video and pictures.",
   "type": "module",

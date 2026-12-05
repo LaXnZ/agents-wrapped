@@ -338,3 +338,12 @@ h1{font-size:clamp(2.5rem,min(11.6vw,7.4svh),4.5rem)}section:not(.flow) h2{font-
   .cmd code::-webkit-scrollbar{display:none}
   .term{font-size:.6875rem;padding:16px 12px}.term span:nth-child(n+7):not(.h){display:none}
 }
+/* Phones: swipe rows show a whole card and its title on one screen, inset from the edge like the text. */
+@media (max-width:860px){
+  .three,.fresh{padding-inline:20px;scroll-padding-inline:20px;margin-inline:-20px;gap:14px}
+  .three li,.fresh li{flex:0 0 auto;width:calc(min(46svh,560px) * 9 / 16 + 2px);min-width:180px}
+  .three .tile,.fresh img,.fresh .term{width:100%;height:auto;aspect-ratio:9/16;max-height:min(46svh,560px)}
+  .fresh img{rotate:none!important}.fresh .term{rotate:none;align-content:center;padding:14px 10px;font-size:.625rem}
+  .three .tile .btn:not(.play){left:10px;top:10px;min-height:36px;padding:0 11px;font-size:.8125rem;gap:6px;max-width:calc(100% - 20px)}.three .tile .btn:not(.play) .i{width:16px;height:16px}
+  .three h3,.fresh h3{font-size:1.25rem;margin-top:4px}.three p,.fresh p{font-size:.9375rem}
+}
