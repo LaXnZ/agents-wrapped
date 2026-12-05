@@ -124,6 +124,14 @@ const WX = [{ k: 'sunny', name: 'Sunny', says: '"perfect" or laughed', c: C.kraf
 const week = () => { let n = 0, best = { from: 0, n: 0 }; for (let i = 0; i < DAYS; i++) { n += S.daily[i] || 0; if (i >= 7) n -= S.daily[i - 7] || 0; if (i >= 6 && n > best.n) best = { from: i - 6, n }; } return best; };
 /** This year against the last, in a few words. The message count has its own chapter, so this leads with the change. */
 const growth = () => { const L = (S.before || []).at(-1), x = S.prompts / L.prompts; return x >= 1.5 ? `${x >= 10 ? fmt(x) : x.toFixed(1).replace(/\.0$/, '')} times ${L.year}` : x <= 0.67 ? 'A quieter year' : 'About the same'; };
+/** Money and token counts, short enough for a receipt line. */
+const usd = (n) => '$' + (n < 10 ? n.toFixed(2) : fmt(n)), tok = (n) => (n >= 1e9 ? `${(n / 1e9).toFixed(n >= 1e10 ? 0 : 2)} billion` : n >= 1e6 ? `${(n / 1e6).toFixed(n >= 1e7 ? 0 : 1)} million` : fmt(n));
+const short = (n) => (n >= 1e9 ? `${(n / 1e9).toFixed(1)}B` : n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? `${Math.round(n / 1e3)}K` : fmt(n));
+/** The receipt's lines: [left, right] or [centred text, '', true]. Every number is from the year; prices are list prices. */
+const receipt = () => { const B = S.bill, rule = ['- - - - - - - - - - - - - - - - - -', '', true];
+  return [['Agents Wrapped', '', true], [S.name ? `${S.name}’s ${S.label}` : `My ${S.label}`, '', true], rule, ...B.lines.map((l) => [l.name, usd(l.usd)]), rule,
+    ['Input', short(B.in)], ['Output', short(B.out)], ['Cache reads', short(B.cr)], ['Cache writes', short(B.cw)], ...(B.other ? [['Other models', short(B.other)]] : []), rule,
+    ['Total', usd(B.usd)], rule, ['At Anthropic list prices', '', true], ['Thanks for building', '', true]]; };
 /** The one headline for the weather, shared by the chapter and its picture. */
 const sky = () => { const v = (k) => S.weather[k] || 0, sum = WX.reduce((n, w) => n + v(w.k), 0) || 1, sun = (v('sunny') + v('warm')) / sum, storm = v('stormy') / sum, top = [...WX].sort((a, b) => v(b.k) - v(a.k))[0];
   return storm > 0.4 && sun > 0.2 ? 'Stormy, with sunny spells' : sun > 0.6 ? 'Mostly sunny' : storm > 0.5 ? 'A stormy year' : `Mostly ${top.name.toLowerCase()}`; };
@@ -377,6 +385,18 @@ const CHAPTERS = [
     body: () => { const w = S.work, x = [w.commits > 4 && `saved ${s_(w.commits, 'commit')}`, w.helpers > 4 && `called in ${s_(w.helpers, 'helper')}`, w.right > 2 && `told you that you were right ${s_(w.right, 'time')}`].filter(Boolean); return [lead('While you waited, they'), one(S.tools[0][0].toLowerCase(), S.tools[0][0].toLowerCase()), tail(`${s_(S.tools[0][1], 'time')}. ${S.langs.length ? `Mostly in ${list(S.langs.slice(0, 3).map((l) => l[0]))}.` : ''}${x.length ? ` They also ${list(x)}.` : ''}`), COUNTED && small(COUNTED), h('ul', { class: 'hidden' }, S.tools.map(([k, v]) => h('li', null, `${k}: ${fmt(v)}`)))]; },
     act: { icon: 'terminal', label: 'Start the work', axis: 'x', len: 1700, ask: ['While you waited, they', 'got to work', 'Drag across to see what they did.'], step: (api, q, k) => (q.p = k) },
     card: () => ({ lead: 'While I waited, they', big: S.tools[0][0].toLowerCase(), tail: s_(S.tools[0][1], 'time'), q: { p: 1 } }),
+  },
+  {
+    id: 'receipt', icon: 'file', title: 'Your receipt', bg: C.kraft, mood: { root: 4, level: 1 }, when: () => S.bill && S.bill.usd >= 1, q: () => ({ p: 0 }), art: A.receipt,
+    over(ctx, b, q, fg) {
+      const g = till(b, q), L = receipt(), sz = g.lh * 0.6, ink = rgb(C.ink), pad = g.w * 0.07;
+      ctx.save(); ctx.font = `600 ${sz}px ui-monospace,"SF Mono",Menlo,monospace`; ctx.textBaseline = 'middle'; ctx.fillStyle = ink;
+      L.forEach(([a, z, c], r) => { if (r + 1 >= g.shown) return; const y = b.y + (r + 1.5) * g.lh; if (c) { ctx.textAlign = 'center'; ctx.fillText(a, b.cx, y); } else { ctx.textAlign = 'left'; ctx.fillText(a, g.x + pad, y); ctx.textAlign = 'right'; ctx.fillText(z, g.x + g.w - pad, y); } });
+      ctx.restore();
+    },
+    body: () => [lead('At list prices, your year would have cost'), one(usd(S.bill.usd), usd(S.bill.usd)), tail(`${tok(S.bill.tokens)} tokens, ${Math.round((S.bill.cr / S.bill.tokens) * 100)}% of them context read back from the cache. Claude models only, at Anthropic’s published prices.${S.bill.other ? ' Other models are counted, not priced.' : ''} What you really paid depends on your plan.`)],
+    act: { icon: 'file', label: 'Print it', axis: 'y', len: 1800, ask: ['Itemised', 'Your receipt', 'Drag down to print your year, line by line.'], step: (api, q, k) => (q.p = k) },
+    card: () => ({ lead: 'My year at list prices', big: usd(S.bill.usd), tail: `${tok(S.bill.tokens)} tokens with my agents`, q: { p: 1 } }),
   },
   {
     id: 'langs', icon: 'write', title: 'Your languages', bg: C.oat, mood: { root: 2, level: 2 }, when: () => S.langs.length >= 2 && S.langs.reduce((n, l) => n + l[1], 0) >= 20,

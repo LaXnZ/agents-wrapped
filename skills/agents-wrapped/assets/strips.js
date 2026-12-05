@@ -34,6 +34,8 @@ const saw = (b, q) => {
   const a = 0.2 * clamp((q.p * theirs - mine) / theirs, -0.25, 1), py = y0 - ph, sin = Math.sin(a), cos = Math.cos(a);
   return { mine, theirs, rows, cx, y0, ph, pw: b.w * 0.16, L, T, cw, lh, at: (s, h) => [cx + s * cos + h * sin, py + s * sin - h * cos] };
 };
+/** The receipt's paper: 24 rows down the middle, of which the drag has printed some. Shared with the words drawn on it. */
+const till = (b, q) => { const rows = 24, lh = b.h / rows, w = Math.min(b.w * 0.86, b.h * 0.62); return { rows, lh, w, x: b.cx - w / 2, shown: Math.max(9, Math.round(clamp(q.p) * rows)) }; };
 const A = {
   /** Your languages: one thread per strip, coloured by file type. Loose and wavy until you pull them tight. */
   weave(i, b, t, q) {
@@ -72,6 +74,12 @@ const A = {
     // Each word runs along the curve, from just after the last word to just before the next, so the turns never cross.
     const at = (v) => { const a = Math.sqrt(clamp(v)) * th, r = r0 + ((R - r0) * a) / th; return [b.cx + Math.cos(a) * r, b.cy + Math.sin(a) * r]; }, [x0, y0] = at(u - 0.32 / shown), [x1, y1] = at(u + 0.32 / shown);
     return [x0, y0, x1, y1, R * 0.024, R * 0.024, i % 13 === 5 ? C.clay : C.ink, 0.9];
+  },
+  /** Your receipt: a strip of till paper that prints downwards as you drag. The words are drawn over it. */
+  receipt(i, b, t, q) {
+    const g = till(b, q); if (i >= g.rows) return gone(b.cx, b.y);
+    const y = b.y + (i + 0.5) * g.lh, torn = i === g.shown - 1 ? 0.92 + 0.08 * noise(i) : 1;
+    return [g.x, y, g.x + g.w * torn, y, g.lh * 1.08, g.lh * 1.08, C.white, i < g.shown ? 1 : 0];
   },
   /** Show, don't tell: every picture you sent, as a small photo dropped on the table. */
   photos(i, b, t, q) {

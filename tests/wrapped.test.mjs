@@ -225,3 +225,14 @@ test('joining days', () => {
   const j = joinAgents({ A: day(3, 'f'), B: day(2, '1e') }).d; assert.equal(j.p.n, 5); assert.equal(slotCount(j.p.slots), 5); assert.equal(j.p.longest, 3); assert.equal(j.p.first, 2); assert.deepEqual(j.agents, { A: 3, B: 2 });
   assert.equal(mergeDays(day(3, 'f'), day(2, '1')).d.p.n, 3);
 });
+
+test('the receipt prices Claude models at list prices and never prices other models', async () => {
+  const { bill } = await import('../skills/agents-wrapped/scripts/story.mjs');
+  // Opus 5.5: 1M input ($4), 1M output ($20), 10M cache reads ($0.20 each), 1M cache writes ($5). Total $31.
+  const b = bill({ 'Opus 5.5': { tokens: 2e6, out: 1e6, cr: 1e7, cw: 1e6 }, 'GPT 5.3 Codex': { tokens: 5e6, out: 1e6, cr: 0, cw: 0 }, 'Another model': { tokens: 1e3, out: 0, cr: 0, cw: 0 } });
+  assert.equal(Math.round(b.usd * 100) / 100, 31);
+  assert.equal(b.other, 5e6 + 1e3);
+  assert.equal(b.tokens, 2e6 + 1e7 + 1e6 + 5e6 + 1e3);
+  assert.deepEqual(b.lines.map((l) => l.name), ['Opus 5.5']);
+  assert.equal(bill({}), null);
+});

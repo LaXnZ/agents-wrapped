@@ -56,9 +56,9 @@ export function tell(days, { from, to, name = '', label, note = '' }) {
       if ((d.a.stopped || 0) > stops[1]) stops = [i, d.a.stopped]; if ((d.a.helpers || 0) > helpers[1]) helpers = [i, d.a.helpers];
       add(tools, d.a.tools); add(langs, d.a.langs);
       if (!d.a.partial) { workFrom ??= i; workDays++; if (d.p) { both[0] += d.p.words || 0; both[1] += d.a.words || 0; } }
-      for (const [m, [r, tok]] of Object.entries(d.a.models || {})) {
-        const x = (models[m] ||= { replies: 0, tokens: 0, days: 0, first: i, by: {} });
-        x.replies += r; x.tokens += tok; x.days++; x.by[mk] = (x.by[mk] || 0) + r; mo.models[m] = (mo.models[m] || 0) + r;
+      for (const [m, [r, tok, o = 0, cr = 0, cw = 0]] of Object.entries(d.a.models || {})) {
+        const x = (models[m] ||= { replies: 0, tokens: 0, out: 0, cr: 0, cw: 0, days: 0, first: i, by: {} });
+        x.replies += r; x.tokens += tok; x.out += o; x.cr += cr; x.cw += cw; x.days++; x.by[mk] = (x.by[mk] || 0) + r; mo.models[m] = (mo.models[m] || 0) + r;
       }
     }
   }
@@ -76,6 +76,7 @@ export function tell(days, { from, to, name = '', label, note = '' }) {
   const replies = Object.values(models).reduce((n, m) => n + m.replies, 0) || 1;
   s.models = Object.entries(models).filter(([, m]) => m.replies).sort((a, b) => b[1].replies - a[1].replies).slice(0, 5).map(([n, m]) => ({ name: n, replies: m.replies, share: m.replies / replies, days: m.days, first: m.first, month: top(m.by, 1)[0]?.[0] }));
   s.modelCount = Object.values(models).filter((m) => m.replies).length;
+  s.bill = bill(models);
   s.tools = top(tools, 6); s.langs = top(langs, 4); s.work = work;
   s.months = Object.entries(months).map(([k, m]) => ({ key: k, prompts: m.prompts, days: m.days, kind: top(m.kinds, 1)[0]?.[0] || null, model: top(m.models, 1)[0]?.[0] || null, agent: top(m.agents, 1)[0]?.[0] || null, best: m.best, words: m.prompts ? Math.round(m.words / m.prompts) : 0, hour: m.prompts ? m.hours.indexOf(Math.max(...m.hours)) : null }));
   // Then and now: the first and the last month with enough messages to say something.
@@ -95,4 +96,24 @@ export function yearsBefore(days, year) {
     x.prompts += d.p.n; x.days++; add(x.agents, d.agents); add(x.kinds, d.p.kinds);
   }
   return Object.values(y).filter((x) => x.prompts > 20).map((x) => ({ year: x.year, prompts: x.prompts, days: x.days, agent: top(x.agents, 1)[0]?.[0], kind: top(x.kinds, 1)[0]?.[0] }));
+}
+
+// Anthropic's published API list prices in dollars per million tokens: input, output, cache reads, 5 minute cache writes.
+// From platform.claude.com/docs/en/about-claude/pricing (December 2026). Other companies' models are counted, never priced.
+const PRICE = { 'Fable 5.2': [8, 40, 0.2, 10], 'Fable 5.1': [10, 50, 0.25, 12.5], 'Fable 5': [10, 50, 1, 12.5], 'Mythos 5.2': [8, 40, 0.2, 10], 'Mythos 5.1': [10, 50, 0.25, 12.5], 'Mythos 5': [10, 50, 1, 12.5],
+  'Opus 5.5': [4, 20, 0.2, 5], 'Opus 5': [5, 25, 0.5, 6.25], 'Opus 4.8': [5, 25, 0.5, 6.25], 'Opus 4.7': [5, 25, 0.5, 6.25], 'Opus 4.6': [5, 25, 0.5, 6.25], 'Opus 4.5': [5, 25, 0.5, 6.25], 'Opus 4.1': [15, 75, 1.5, 18.75], 'Opus 4': [15, 75, 1.5, 18.75],
+  'Sonnet 5.5': [2, 10, 0.1, 2.5], 'Sonnet 5': [2, 10, 0.2, 2.5], 'Sonnet 4.6': [3, 15, 0.3, 3.75], 'Sonnet 4.5': [3, 15, 0.3, 3.75], 'Sonnet 4': [3, 15, 0.3, 3.75], 'Haiku 5.5': [0.1, 0.5, 0.01, 0.125], 'Haiku 4.5': [1, 5, 0.1, 1.25] };
+
+/** The receipt: every token, and what the Claude ones would cost at list prices. Days that only have Claude Code's own
+ *  totals don't split input from output, so those are priced as input and the bill reads "at least". */
+export function bill(models) {
+  const lines = [], all = { in: 0, out: 0, cr: 0, cw: 0 }; let usd = 0, other = 0;
+  for (const [name, m] of Object.entries(models)) {
+    const t = { in: Math.max(0, m.tokens - m.out), out: m.out, cr: m.cr, cw: m.cw }, n = t.in + t.out + t.cr + t.cw; if (!n) continue;
+    for (const k in all) all[k] += t[k];
+    const p = PRICE[name]; if (!p) { other += n; continue; }
+    const cost = (t.in * p[0] + t.out * p[1] + t.cr * p[2] + t.cw * p[3]) / 1e6; usd += cost; lines.push({ name, tokens: n, usd: cost });
+  }
+  const tokens = all.in + all.out + all.cr + all.cw;
+  return tokens ? { usd, tokens, ...all, other, lines: lines.sort((a, b) => b.usd - a.usd).slice(0, 5) } : null;
 }

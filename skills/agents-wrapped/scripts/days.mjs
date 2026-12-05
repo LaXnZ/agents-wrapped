@@ -66,7 +66,8 @@ export class Days {
       a.replies++;
       const tokens = (usage?.input_tokens || 0) + (usage?.output_tokens || 0);
       a.tokens += tokens;
-      if (name) { const m = (a.models[name] ||= [0, 0]); m[0]++; m[1] += tokens; }
+      // Per model: [replies, input + output, output, cache reads, cache writes]. The last three price the receipt.
+      if (name) { const m = (a.models[name] ||= [0, 0, 0, 0, 0]); m[0]++; m[1] += tokens; m[2] = (m[2] || 0) + (usage?.output_tokens || 0); m[3] = (m[3] || 0) + (usage?.cache_read_input_tokens || 0); m[4] = (m[4] || 0) + (usage?.cache_creation_input_tokens || 0); }
     }
     for (const b of blocks) {
       if (b?.type === 'text' && b.text && this.once(`t${id}${b.text.length}${b.text.slice(0, 40)}`)) {
@@ -116,7 +117,7 @@ export function joinAgents(byAgent) {
     if (k === 'longest') return Math.max(x, y);
     if (k === 'first') return Math.min(x, y);
     if (typeof x === 'number') return x + y;
-    if (Array.isArray(x)) return x.map((v, i) => v + (y[i] || 0));
+    if (Array.isArray(x)) return Array.from({ length: Math.max(x.length, y.length) }, (_, i) => (x[i] || 0) + (y[i] || 0));
     const o = { ...x }; for (const j in y) o[j] = sum(x[j], y[j], j); return o;
   };
   const out = {};
