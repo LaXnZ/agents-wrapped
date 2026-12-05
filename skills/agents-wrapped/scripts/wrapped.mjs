@@ -16,6 +16,7 @@ import { demoDays } from './demo.mjs';
 import { page } from './page.mjs';
 import { browsers, film } from './export.mjs';
 import { makeCode, readCode } from './duet.mjs';
+import { card } from './card.mjs';
 
 const HELP = `Agents Wrapped: your year with your coding agents, as an interactive page, a video and pictures.
 
@@ -166,6 +167,7 @@ if (s.prompts < 5) stop(`I only found ${s.prompts} messages for ${LABEL}, which 
 const id = range ? `${dayKeyOf(FROM)}-to-${dayKeyOf(TO)}` : back ? `last-${back}-days` : o.demo ? `${year}-demo` : year;
 save(`stats-${id}.json`, JSON.stringify(s, null, 1));
 const file = save(`agents-wrapped-${id}.html`, page(s));
+save(`agents-wrapped-card-${id}.svg`, card(s)); say(`A card for your GitHub profile is in agents-wrapped-card-${id}.svg. Put it in your profile repository and add ![My year](agents-wrapped-card-${id}.svg) to its README.`);
 const duet = makeCode(s); save(`duet-code-${id}.txt`, duet + '\n'); say(`Your duet code is in duet-code-${id}.txt. Send it to a friend, and add theirs with --duet. It holds only counts.`);
 for (const n of notes) say('Note: ' + n);
 console.log(file);

@@ -102,6 +102,12 @@ npx github:LaXnZ/agents-wrapped --again --hide note,typos # leave chapters out b
 npx github:LaXnZ/agents-wrapped --help                  # everything else
 ```
 
+### A card for your GitHub profile
+
+Every run also saves `agents-wrapped-card-2026.svg`: your spark, your personality and three numbers. Put it in your profile repository (the one named after you) and add `![My year](agents-wrapped-card-2026.svg)` to its README. It is plain SVG with no script and no links, and it loads nothing.
+
+![A profile card: Nilu's 2026, The Evening Explorer, 6,500 messages, 259 days together, 1,047 hours](docs/profile-card.svg)
+
 ### Duet: compare with a friend
 
 Every run saves a small duet code next to your page, in `duet-code-2026.txt`. It holds only counts: messages, days, hours, your 24 hour clock, your top kind of work, your streak and your personality name, plus your first name if you gave one. Never words, projects or paths. Swap codes with a friend, then:

@@ -14,6 +14,7 @@ import { demoDays } from '../skills/agents-wrapped/scripts/demo.mjs';
 import { browsers } from '../skills/agents-wrapped/scripts/export.mjs';
 import { tell } from '../skills/agents-wrapped/scripts/story.mjs';
 import { makeCode, readCode } from '../skills/agents-wrapped/scripts/duet.mjs';
+import { card } from '../skills/agents-wrapped/scripts/card.mjs';
 
 const SKILL = fileURLToPath(new URL('../skills/agents-wrapped/', import.meta.url)), CLI = join(SKILL, 'scripts/wrapped.mjs');
 const env = (home) => ({ PATH: process.env.PATH, HOME: home, USERPROFILE: home });
@@ -35,7 +36,7 @@ test('no prompt, name or path reaches any file it writes or anything it prints',
   const look = run(home, '--look', '--year', '2025', ...all), r = run(home, '--again', '--year', '2025', '--name', 'Nilu');
   assert.equal(r.status, 0, r.stderr);
   for (const text of [look.stdout, look.stderr, r.stdout, r.stderr, ...files(out).map((f) => readFileSync(f, 'utf8'))]) assert.ok(!/zebra/i.test(text), 'something private got out');
-  assert.equal(files(out).length, 4); // page, stats, diary and the duet code
+  assert.equal(files(out).length, 5); // page, stats, diary, the duet code and the profile card
   if (process.platform !== 'win32') for (const f of files(out)) assert.equal(statSync(f).mode & 0o077, 0, 'only the owner should be able to read it');
 });
 
@@ -77,6 +78,12 @@ test('a duet code holds only counts, and a changed one cannot put anything on th
   rmSync(dir, { recursive: true, force: true });
 });
 
+test('the profile card is plain SVG that loads nothing', () => {
+  const s = tell(demoDays(2026), { from: new Date(2026, 0, 1), to: new Date(2026, 11, 31), name: '<script>x</script>', label: '2026' }), svg = card(s);
+  assert.ok(!/<script|href=|url\(|@import|https?:\/\/(?!www\.w3\.org\/2000\/svg)/i.test(svg), 'the card must not load or run anything');
+  assert.ok(!svg.includes('<script>x'), 'a name is escaped'); assert.match(svg, /6,500/); assert.equal((svg.match(/<path /g) || []).length, 365);
+});
+
 test('the story adds up', () => {
   const s = JSON.parse(readFileSync(join(out, 'stats-2025.json'), 'utf8'));
   assert.equal(s.prompts, s.daily.reduce((a, b) => a + b)); assert.equal(s.prompts, s.agents.reduce((a, b) => a + b.prompts, 0)); assert.equal(s.prompts, s.clock.reduce((a, b) => a + b));
@@ -109,7 +116,7 @@ test('the code has no way to reach the network and writes in one place', () => {
   }
   for (const f of ['app.js', 'chapters.js', 'strips.js', 'sound.js', 'touch.js', 'film.js']) assert.ok(!/\bfetch\(|XMLHttpRequest|WebSocket|innerHTML|sendBeacon|https?:\/\//.test(readFileSync(join(SKILL, 'assets', f), 'utf8')), f);
   // The scripts that read your history have no way to reach the internet either.
-  for (const f of readdirSync(join(SKILL, 'scripts'))) assert.ok(!/\bfetch\(|XMLHttpRequest|WebSocket|sendBeacon|node:https?\b|node:net\b|node:dgram\b|node:tls\b|https?:\/\//.test(readFileSync(join(SKILL, 'scripts', f), 'utf8')), `scripts/${f} must not reach the network`);
+  for (const f of readdirSync(join(SKILL, 'scripts'))) assert.ok(!/\bfetch\(|XMLHttpRequest|WebSocket|sendBeacon|node:https?\b|node:net\b|node:dgram\b|node:tls\b|https?:\/\/(?!www\.w3\.org\/2000\/svg\b)/.test(readFileSync(join(SKILL, 'scripts', f), 'utf8')), `scripts/${f} must not reach the network`); // the SVG namespace is a name, not a request
 });
 
 test('it will not save inside an agent folder, even through a link', () => {

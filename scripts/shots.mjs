@@ -8,9 +8,10 @@ import { join } from 'node:path';
 const out = mkdtempSync(join(tmpdir(), 'wrapped-shots-')), docs = new URL('../docs/', import.meta.url).pathname;
 const pic = (n) => join(out, 'agents-wrapped-2026-demo-pictures', n), ff = (...a) => execFileSync('ffmpeg', ['-loglevel', 'error', '-y', ...a]);
 try {
-  execFileSync(process.execPath, [new URL('../skills/agents-wrapped/scripts/wrapped.mjs', import.meta.url).pathname, '--demo', '--out', out, '--no-open'], { stdio: 'inherit' });
+  execFileSync(process.execPath, [new URL('../skills/agents-wrapped/scripts/wrapped.mjs', import.meta.url).pathname, '--demo', '--name', 'Nilu', '--out', out, '--no-open'], { stdio: 'inherit' });
   copyFileSync(join(out, 'agents-wrapped-2026-demo.html'), join(docs, 'demo.html'));
   copyFileSync(join(out, 'agents-wrapped-2026-demo.mp4'), join(docs, 'demo.mp4'));
+  copyFileSync(join(out, 'agents-wrapped-card-2026-demo.svg'), join(docs, 'profile-card.svg'));
   // The site's pictures: one per chapter it shows, 540 by 960.
   const files = readdirSync(join(out, 'agents-wrapped-2026-demo-pictures')), by = (id) => files.find((f) => f.endsWith(`-${id}.png`));
   for (const id of ['card', 'squares', 'you', 'weather', 'then', 'rest', 'helpers', 'stop', 'curious', 'plan', 'juggler', 'cowrote']) ff('-i', pic(by(id)), '-vf', 'scale=540:960', '-quality', '82', join(docs, `picture-${id}.webp`));
