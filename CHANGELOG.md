@@ -2,6 +2,22 @@
 
 Every release of Agents Wrapped. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/): a new chapter or option is a minor version, a fix is a patch.
 
+## [1.15.0] - 2026-12-05
+
+### Added
+- **Seasons**: your year in four quarters, opening on the loudest one.
+- **Word for word**: for every word you wrote, how many your agents wrote back. Unroll their scroll beside your short note.
+- **Your longest message**: one tall column of words, measured in pages of a book.
+- **Show, don't tell**: every picture and screenshot you sent, dropped on the table like prints.
+
+### Changed
+- README: a centred front page with one grid of every chapter, one table of what a run makes and one table of options.
+- Website: the hero plays the real made up year in a phone. Scrolling over it still scrolls the page until you press play.
+- `--help` lists every chapter name for `--hide`.
+
+### Fixed
+- Saying "not working" is no longer also picked as one of your own chapters, since Things went wrong tells it.
+
 ## [1.14.0] - 2026-12-05
 
 ### Added
@@ -95,6 +111,7 @@ Every release of Agents Wrapped. The format follows [Keep a Changelog](https://k
 - One run makes three things: the interactive page, a 9:16 video with music, and a picture of every chapter.
 - Installing takes one command, with nothing to clone.
 
+[1.15.0]: https://github.com/LaXnZ/agents-wrapped/compare/v1.14.0...v1.15.0
 [1.14.0]: https://github.com/LaXnZ/agents-wrapped/compare/v1.13.0...v1.14.0
 [1.13.0]: https://github.com/LaXnZ/agents-wrapped/compare/v1.12.0...v1.13.0
 [1.12.0]: https://github.com/LaXnZ/agents-wrapped/compare/v1.11.0...v1.12.0
