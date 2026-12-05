@@ -1,7 +1,7 @@
 // The music is made in the browser while you watch. There are no audio files.
 const Sound = (() => {
   let ac, bus, echo, timer, next = 0, step = 0, on = true, mood = { root: 0, level: 1 };
-  const CHORDS = [[0, 4, 7, 11], [-3, 0, 4, 7], [-7, -3, 0, 4], [-5, -1, 2, 5]], hz = (n) => 220 * 2 ** (n / 12), BEAT = 60 / 92;
+  const CHORDS = [[0, 4, 7, 11], [-3, 0, 4, 7], [-7, -3, 0, 4], [-5, -1, 2, 5]], hz = (n) => 220 * 2 ** (n / 12); let BEAT = 60 / 92, calm = false;
   const voice = (f, at, len, { type = 'sine', gain = 0.1, attack = 0.01, cut = 2400, wet = 0.25 } = {}) => {
     const o = ac.createOscillator(), g = ac.createGain(), lp = ac.createBiquadFilter(); o.type = type; o.frequency.value = f; lp.type = 'lowpass'; lp.frequency.value = cut;
     g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(gain, at + attack); g.gain.exponentialRampToValueAtTime(0.0001, at + len);
@@ -12,7 +12,7 @@ const Sound = (() => {
     const f = ac.createBiquadFilter(), g = ac.createGain(); f.type = 'bandpass'; f.Q.value = 0.8; f.frequency.setValueAtTime(from, at); f.frequency.exponentialRampToValueAtTime(to, at + len); g.gain.setValueAtTime(0.0001, at); g.gain.linearRampToValueAtTime(gain, at + len * 0.35); g.gain.exponentialRampToValueAtTime(0.0001, at + len); n.connect(f).connect(g).connect(bus); n.start(at);
   };
   const tick = (at) => {
-    const bar = Math.floor(step / 16) % 4, s = step % 16, ch = CHORDS[bar], r = mood.root, L = mood.level;
+    const bar = Math.floor(step / 16) % 4, s = step % 16, ch = CHORDS[bar], r = mood.root, L = calm ? Math.min(1, mood.level) : mood.level;
     if (s === 0) { for (const n of ch) voice(hz(n + r), at, BEAT * 4.4, { type: 'triangle', gain: 0.034, attack: 0.5, cut: 900 + L * 260 }); voice(hz(ch[0] + r - 24), at, BEAT * 1.9, { gain: 0.15, cut: 400, wet: 0 }); }
     if (L > 1 && s === 8) voice(hz(ch[0] + r - 24), at, BEAT * 1.6, { gain: 0.12, cut: 400, wet: 0 });
     if ([0, 3, 6, 10, 12, 14].includes(s) && (L > 0 || s % 6 === 0)) voice(hz(ch[(step * 5 + bar) % 4] + r + 12 + (s === 10 ? 12 : 0)), at, 0.55, { gain: 0.045, cut: 3200, wet: 0.5 });
@@ -45,6 +45,8 @@ const Sound = (() => {
       ac = new AC(); wire(ac.destination); bus.gain.value = on ? 0.8 : 0; next = ac.currentTime + 0.08;
       timer = setInterval(() => { if (document.hidden) { next = ac.currentTime + 0.1; return; } while (next < ac.currentTime + 0.25) { tick(next); next += BEAT / 4; } }, 60);
     },
+    /** Your music: calm is slower and softer, none starts quiet. Bright is the default. */
+    style(name) { if (name === 'calm') { BEAT = 60 / 74; calm = true; } if (name === 'none') on = false; },
     toggle() { on = !on; if (ac) bus.gain.setTargetAtTime(on ? 0.8 : 0, ac.currentTime, 0.05); return on; },
     mood(m) { mood = { ...mood, ...m }; },
     turn() { if (ac && on) hush(ac.currentTime, 0.5, 0.09, 500, 3600); },

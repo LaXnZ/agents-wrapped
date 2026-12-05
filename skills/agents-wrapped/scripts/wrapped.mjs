@@ -38,6 +38,7 @@ const HELP = `Agents Wrapped: your year with your coding agents, as an interacti
   --note <file>        A short note to show near the end (plain text).
   --duet <code>        Compare your year with a friend's. Swap the duet code saved next to your page.
                        Give it up to 8 times for a team: everyone's clocks in one picture.
+  --music calm         Your music: bright (the default), calm, or none.
   --colours 7          Pick your story's colours, 0 to 29. The default comes from who you are.
   --hide note,typos    Leave chapters out of the page, video and pictures before you share.
                        Names: first count guess year words typos talk weather curious clock squares rest
@@ -53,7 +54,7 @@ const HELP = `Agents Wrapped: your year with your coding agents, as an interacti
 const list = { type: 'string', multiple: true, default: [] };
 let o;
 try {
-  o = parseArgs({ options: { year: { type: 'string' }, days: { type: 'string' }, from: { type: 'string' }, to: { type: 'string' }, month: { type: 'string' }, hide: { type: 'string' }, duet: list, colours: { type: 'string' }, name: { type: 'string', default: '' }, only: { type: 'string' }, skip: { type: 'string' }, chat: list, import: list, also: list, git: { type: 'boolean' }, note: { type: 'string' }, again: { type: 'boolean' }, look: { type: 'boolean' }, out: { type: 'string' }, 'no-diary': { type: 'boolean' }, 'no-open': { type: 'boolean' }, 'no-video': { type: 'boolean' }, demo: { type: 'boolean' }, help: { type: 'boolean', short: 'h' } } }).values;
+  o = parseArgs({ options: { year: { type: 'string' }, days: { type: 'string' }, from: { type: 'string' }, to: { type: 'string' }, month: { type: 'string' }, hide: { type: 'string' }, duet: list, colours: { type: 'string' }, music: { type: 'string' }, name: { type: 'string', default: '' }, only: { type: 'string' }, skip: { type: 'string' }, chat: list, import: list, also: list, git: { type: 'boolean' }, note: { type: 'string' }, again: { type: 'boolean' }, look: { type: 'boolean' }, out: { type: 'string' }, 'no-diary': { type: 'boolean' }, 'no-open': { type: 'boolean' }, 'no-video': { type: 'boolean' }, demo: { type: 'boolean' }, help: { type: 'boolean', short: 'h' } } }).values;
 } catch (e) { stop(`${e.message}\n\n${HELP}`); }
 if (o.help) { console.log(HELP); process.exit(0); }
 
@@ -163,6 +164,7 @@ if (o.look) {
 const days = o.demo ? demoDays(year) : joinAgents(byAgent);
 const note = o.note ? readFileSync(path(o.note), 'utf8').trim().slice(0, 900) : '';
 const s = tell(days, { from: FROM, to: TO, name: o.name.trim().slice(0, 24), label: LABEL, note }); s.hide = hide;
+if (o.music !== undefined) { if (!['bright', 'calm', 'none'].includes(o.music)) stop('--music should be bright, calm or none.'); s.music = o.music; }
 if (o.colours !== undefined) { const c = Number(o.colours); if (!Number.isInteger(c) || c < 0 || c > 29) stop('--colours should be a number from 0 to 29.'); s.colours = c; }
 // Duet: a friend's code, read as plain counts. Your own code is saved next to the page for them.
 if (o.duet.length) { const codes = o.duet.slice(0, 8).map((d) => { const t = existsSync(path(d)) && !d.startsWith('AW1.') ? readFileSync(path(d), 'utf8') : d; try { return readCode(t); } catch (e) { stop(e.message); } }); if (codes.length === 1) s.duet = codes[0]; else s.team = codes; }
@@ -195,7 +197,7 @@ if (!o['no-video']) {
     const d = join(out, dir); if (existsSync(d) && lstatSync(d).isSymbolicLink()) stop(`${d} is a link to somewhere else, so I left it alone.`);
     mkdirSync(d, { recursive: true, mode: 0o700 }); for (const f of readdirSync(d)) if (/^\d\d-[a-z0-9]+\.png$/.test(f)) rmSync(join(d, f)); // an older set may have other chapters
     if (done.track) console.log(save(`agents-wrapped-${id}-track.wav`, done.track));
-    if (done.video) { console.log(save(`agents-wrapped-${id}.mp4`, done.video)); if (!done.music) say('This browser could not add the music. Chrome and Edge can.'); } else say('This browser could not make the video. Open the page in Chrome or Edge, go to the last chapter and press Save video.');
+    if (done.video) { console.log(save(`agents-wrapped-${id}.mp4`, done.video)); if (!done.music && s.music !== 'none') say('This browser could not add the music. Chrome and Edge can.'); } else say('This browser could not make the video. Open the page in Chrome or Edge, go to the last chapter and press Save video.');
     done.pictures.forEach(([n, png], i) => save(join(dir, `${String(i).padStart(2, '0')}-${n}.png`), png)); console.log(d);
   } else say(`The video and pictures were not made, because ${why}. The page can do it: go to the last chapter and press Save video.`);
 }

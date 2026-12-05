@@ -199,6 +199,7 @@ function pointer(dt, ch) {
 const go = (d) => { if (!started && d > 0) return api.start(); const n = at + d; if (n < 0) return; if (d > 0 && act()) return remind(); if (n >= CHAPTERS.length) did.clear(); show(n >= CHAPTERS.length ? 0 : n); };
 
 $('next').onclick = () => (act() ? perform() : go(1)); $('back').onclick = () => go(-1); $('keep').onclick = saveChapter;
+Sound.style(S.music); if (S.music === 'none') { const b = $('sound'); b.classList.add('off'); b.title = 'Turn the sound on'; b.setAttribute('aria-label', b.title); }
 $('sound').onclick = () => { const on = Sound.toggle(), b = $('sound'); b.classList.toggle('off', !on); b.title = `Turn the sound ${on ? 'off' : 'on'}`; b.setAttribute('aria-label', b.title); };
 const all = $('all');
 $('menu').onclick = () => { all.replaceChildren(h('div', { class: 'top' }, h('h2', null, 'All chapters'), h('button', { type: 'button', class: 'shut', 'aria-label': 'Close', title: 'Close', onclick: () => all.close() }, icon('shut'))), h('ol', null, CHAPTERS.map((c, i) => { const b = h('button', { type: 'button', 'aria-current': i === at ? 'true' : undefined, onclick: () => { all.close(); started = true; document.body.classList.add('going'); Sound.start(); show(i); } }, icon(c.icon), h('span', null, c.title)); b.style.setProperty('--c', rgb(c.bg)); b.classList.toggle('dark', !!c.dark); return h('li', null, b); }))); all.showModal(); };

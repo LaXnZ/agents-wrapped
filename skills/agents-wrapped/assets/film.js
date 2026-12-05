@@ -68,6 +68,7 @@ const Film = (() => {
 
   async function sound(scenes, seconds) {
     const how = { codec: 'mp4a.40.2', sampleRate: RATE, numberOfChannels: 2, bitrate: 160000 };
+    if (S.music === 'none') return null;
     if (!window.AudioEncoder || !(await AudioEncoder.isConfigSupported(how).catch(() => ({}))).supported) return null;
     const b = await Sound.film(scenes, seconds, RATE), samples = [], loud = 1.9 / Math.max(0.1, ...[0, 1].map((c) => b.getChannelData(c).reduce((m, v) => Math.max(m, Math.abs(v)), 0))); // loud enough next to other videos, and rounded off so it never crackles
     let bad; const e = new AudioEncoder({ output: (c) => samples.push(sample(c)), error: (x) => (bad = x) }); e.configure(how);
