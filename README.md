@@ -268,14 +268,14 @@ You decide. Every idea is a GitHub issue: give the ones you want a thumbs up, an
 - **Make it yours:** your colours, hide a chapter before you share, any dates, square and wide shapes, a card for your GitHub profile, year over year, work and play, your music, your language.
 - **New things:** Duet (compare two people from count only codes), the making of a project, team wrap, a poster, a monthly postcard, a time capsule, your year as a track.
 
-**[Vote on the roadmap](https://github.com/LaXnZ/agents-wrapped/issues?q=is%3Aissue+is%3Aopen+label%3Aroadmap+sort%3Areactions-%2B1-desc)** or [suggest your own](https://github.com/LaXnZ/agents-wrapped/issues/new?template=0-idea.yml).
+**[Vote on the roadmap](https://github.com/LaXnZ/agents-wrapped/issues?q=is%3Aissue+is%3Aopen+label%3Aroadmap+sort%3Areactions-%2B1-desc)** or [suggest your own](https://github.com/LaXnZ/agents-wrapped/discussions/new?category=ideas).
 
 ## Help it along
 
 A star helps other people find it. Beyond that:
 
-- **Have an idea?** Post it as [an idea](https://github.com/LaXnZ/agents-wrapped/issues/new?template=0-idea.yml), or give a thumbs up to one on [the roadmap](https://github.com/LaXnZ/agents-wrapped/issues?q=is%3Aissue+is%3Aopen+label%3Aroadmap+sort%3Areactions-%2B1-desc). The most wanted get built first.
-- **Show your year.** Post your card in [Show your year](https://github.com/LaXnZ/agents-wrapped/issues/new?template=4-show-my-year.yml).
+- **Have an idea?** Post it as [an idea](https://github.com/LaXnZ/agents-wrapped/discussions/new?category=ideas), or give a thumbs up to one on [the roadmap](https://github.com/LaXnZ/agents-wrapped/issues?q=is%3Aissue+is%3Aopen+label%3Aroadmap+sort%3Areactions-%2B1-desc). The most wanted get built first.
+- **Show your year.** Post your card in [Show your year](https://github.com/LaXnZ/agents-wrapped/discussions/new?category=show-and-tell).
 - **Agent missing, or a number looks wrong?** [Open an issue](https://github.com/LaXnZ/agents-wrapped/issues/new/choose). There's a form for each.
 - **Want to add an agent or a screen yourself?** See [CONTRIBUTING.md](CONTRIBUTING.md).
 
