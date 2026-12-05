@@ -30,7 +30,7 @@ export function tell(days, { from, to, name = '', label, note = '' }) {
   const s = { v: 1, label, name, note, from: dayKey(from), days: D, round: /^\d{4}$/.test(label) ? (new Date(+label, 1, 29).getMonth() === 1 ? 366 : 365) : D, daily: Array(D).fill(0), dayKind: Array(D).fill(null), prompts: 0, words: 0, images: 0, questions: 0, longest: 0, chats: 0, clock: Array(24).fill(0), active: 0 };
   const kinds = {}, phrases = {}, typos = {}, projects = {}, tools = {}, langs = {}, models = {}, agents = {}, months = {};
   const work = { replies: 0, words: 0, right: 0, helpers: 0, plans: 0, skills: 0, commits: 0, stopped: 0 };
-  let slots = 0, work9 = 0, play = 0, last = -1, rest = [0, 0], stops = [-1, 0], helpers = [-1, 0], run = 0, streak = [0, 0], best = [-1, 0], workFrom = null, workDays = 0, bestHours = null, first = null;
+  let slots = 0, both = [0, 0], work9 = 0, play = 0, last = -1, rest = [0, 0], stops = [-1, 0], helpers = [-1, 0], run = 0, streak = [0, 0], best = [-1, 0], workFrom = null, workDays = 0, bestHours = null, first = null;
   for (let i = 0; i < D; i++) {
     const date = new Date(from.getFullYear(), from.getMonth(), from.getDate() + i), key = dayKey(date), d = days[key];
     const mk = key.slice(0, 7), mo = (months[mk] ||= { prompts: 0, words: 0, hours: Array(24).fill(0), days: 0, kinds: {}, models: {}, agents: {}, best: [0, 0] });
@@ -55,7 +55,7 @@ export function tell(days, { from, to, name = '', label, note = '' }) {
       for (const k in work) work[k] += d.a[k] || 0;
       if ((d.a.stopped || 0) > stops[1]) stops = [i, d.a.stopped]; if ((d.a.helpers || 0) > helpers[1]) helpers = [i, d.a.helpers];
       add(tools, d.a.tools); add(langs, d.a.langs);
-      if (!d.a.partial) { workFrom ??= i; workDays++; }
+      if (!d.a.partial) { workFrom ??= i; workDays++; if (d.p) { both[0] += d.p.words || 0; both[1] += d.a.words || 0; } }
       for (const [m, [r, tok]] of Object.entries(d.a.models || {})) {
         const x = (models[m] ||= { replies: 0, tokens: 0, days: 0, first: i, by: {} });
         x.replies += r; x.tokens += tok; x.days++; x.by[mk] = (x.by[mk] || 0) + r; mo.models[m] = (mo.models[m] || 0) + r;
@@ -63,7 +63,7 @@ export function tell(days, { from, to, name = '', label, note = '' }) {
     }
   }
   s.hours = Math.round(slots / 12); s.first = first;
-  s.streak = { days: streak[0], from: streak[1] }; s.workplay = { work: work9, play }; s.rest = { days: rest[0], from: rest[1] };
+  s.streak = { days: streak[0], from: streak[1] }; s.workplay = { work: work9, play }; s.wordsBoth = { you: both[0], them: both[1] }; s.rest = { days: rest[0], from: rest[1] };
   s.stopBest = { day: stops[0], n: stops[1] }; s.helperBest = { day: helpers[0], n: helpers[1] };
   s.best = { day: best[0], prompts: best[1], hours: bestHours };
   s.kinds = kinds; s.phrases = top(phrases, 8);

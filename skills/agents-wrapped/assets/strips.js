@@ -47,6 +47,27 @@ const A = {
     const k = ease(clamp(q.p)), cx = lerp(b.x + b.w * (mine ? 0.25 : 0.75), b.cx, k), a = -PI / 2 + ((j + 0.5) / half) * TAU, v = clock[h] / most;
     return ray(cx, b.cy, a, R * 0.26, R * (0.3 + 0.7 * v), 2.6 * b.k, 1.4 * b.k, mine ? C.clay : C.sky, mine ? 1 : 0.85);
   },
+  /** Word for word: your short note beside your agents' long scroll, which unrolls as you drag. */
+  scroll(i, b, t, q) {
+    const lines = 60, lh = b.h / lines, mine = Math.max(2, Math.round(lines / (1 + q.r))), per = Math.floor(STRIPS / 2), side = i < per ? 0 : 1, j = side ? i - per : i, row = (j / 3) | 0, col = j % 3;
+    if (row >= lines || (side === 0 && row >= mine)) return gone(b.cx, b.y);
+    const show = side === 0 ? 1 : clamp(q.p * lines - row), x0 = b.x + b.w * (side ? 0.5 : 0.04) + col * b.w * (side ? 0.16 : 0.12), w = b.w * (side ? 0.14 : 0.1) * (0.6 + 0.4 * noise(i));
+    return [x0, b.y + (row + 0.5) * lh, x0 + w, b.y + (row + 0.5) * lh, lh * 0.5, lh * 0.5, side ? C.navy : C.clay, show > 0.02 ? 1 : 0];
+  },
+  /** Your longest message: one tall column of words that unrolls downwards. */
+  long(i, b, t, q) {
+    const per = 4, lines = Math.ceil(STRIPS / per), shown = Math.min(lines, Math.max(4, Math.round(q.n / 8))), row = (i / per) | 0, lh = b.h / Math.max(shown, 24);
+    if (row >= shown) return gone(b.cx, b.y);
+    const x = b.cx - b.w * 0.22 + (i % per) * b.w * 0.115, w = b.w * 0.1 * (0.6 + 0.4 * noise(i)), k = clamp(q.p * shown - row);
+    return [x, b.y + (row + 0.5) * lh, x + w, b.y + (row + 0.5) * lh, lh * 0.55, lh * 0.55, C.ink, k > 0.02 ? 0.85 : 0];
+  },
+  /** Show, don't tell: every picture you sent, as a small photo dropped on the table. */
+  photos(i, b, t, q) {
+    const j = i >> 1, frame = !(i & 1); if (j >= q.n) return gone(b.cx, b.y - 40);
+    const k = ease(clamp(q.p * 1.4 - noise(j + 3) * 0.4)), x = b.x + b.w * (0.06 + 0.8 * noise(j)), y = b.y + b.h * (0.06 + 0.84 * noise(j + 1)), s = Math.min(b.w, b.h) * 0.075, m = frame ? 0 : s * 0.12;
+    const X = lerp(b.cx, x, k), Y = lerp(b.y - 40, y, k);
+    return [X + m, Y + (frame ? 0 : -s * 0.08), X + s * 0.9 - m, Y, frame ? s : s * 0.66, frame ? s : s * 0.66, frame ? C.white : PAPERS[j % 5], k > 0.01 ? 1 : 0, 1];
+  },
   /** Things went wrong: lines of words, and a red line struck through each one as you drag. */
   strike(i, b, t, q) {
     const L = layWords(q, b, 96, 6), lines = Math.ceil(96 / 6);
