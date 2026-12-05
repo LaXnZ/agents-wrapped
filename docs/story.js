@@ -104,6 +104,12 @@ function layWords(q, b, count, per = 7) {
 }
 
 const A = {
+  /** Your languages: one thread per strip, coloured by file type. Loose and wavy until you pull them tight. */
+  weave(i, b, t, q) {
+    let c = 0, at = 0; while (c < q.parts.length - 1 && i >= at + q.parts[c].n) at += q.parts[c++].n;
+    const part = q.parts[c], x = b.x + ((i + 0.5) / STRIPS) * b.w, loose = (1 - ease(clamp(q.p))) * b.w * 0.05, ph = i * 0.7 + t * 0.6, dim = q.on !== null && q.on !== c ? 0.2 : 1;
+    return [x + Math.sin(ph) * loose, b.y + b.h * 0.08, x + Math.sin(ph + 2) * loose, b.y + b.h * 0.92, 1.6 * b.k, 1.6 * b.k, part.c, dim];
+  },
   /** Team: everyone's clock of the day as a ring, you in the middle and each friend further out. */
   team(i, b, t, q) {
     const n = q.clocks.length, per = Math.floor(STRIPS / n), who = Math.min(n - 1, (i / per) | 0), j = i - who * per; if (who === n - 1 && j >= per) return gone(b.cx, b.cy);
@@ -756,6 +762,18 @@ const CHAPTERS = [
     body: () => { const w = S.work, x = [w.commits > 4 && `saved ${s_(w.commits, 'commit')}`, w.helpers > 4 && `called in ${s_(w.helpers, 'helper')}`, w.right > 2 && `told you that you were right ${s_(w.right, 'time')}`].filter(Boolean); return [lead('While you waited, they'), one(S.tools[0][0].toLowerCase(), S.tools[0][0].toLowerCase()), tail(`${s_(S.tools[0][1], 'time')}. ${S.langs.length ? `Mostly in ${list(S.langs.slice(0, 3).map((l) => l[0]))}.` : ''}${x.length ? ` They also ${list(x)}.` : ''}`), COUNTED && small(COUNTED), h('ul', { class: 'hidden' }, S.tools.map(([k, v]) => h('li', null, `${k}: ${fmt(v)}`)))]; },
     act: { icon: 'terminal', label: 'Start the work', axis: 'x', len: 1700, ask: ['While you waited, they', 'got to work', 'Drag across to see what they did.'], step: (api, q, k) => (q.p = k) },
     card: () => ({ lead: 'While I waited, they', big: S.tools[0][0].toLowerCase(), tail: s_(S.tools[0][1], 'time'), q: { p: 1 } }),
+  },
+  {
+    id: 'langs', icon: 'write', title: 'Your languages', bg: C.oat, mood: { root: 2, level: 2 }, when: () => S.langs.length >= 2 && S.langs.reduce((n, l) => n + l[1], 0) >= 20,
+    q: () => ({ p: 0, on: null, parts: (() => { let left = STRIPS; const t = S.langs.reduce((n, l) => n + l[1], 0); return S.langs.map(([name, v], i) => { const n = i === S.langs.length - 1 ? left : Math.max(8, Math.round((v / t) * STRIPS)); left -= n; return { name, n, c: [C.navy, C.clay, C.olive, C.fig][i] }; }); })() }), art: A.weave,
+    body(api, q) {
+      const t = S.langs.reduce((n, l) => n + l[1], 0), about = (i) => `${S.langs[i][0]}: ${pct(S.langs[i][1] / t)} of the files your agents edited.`, first = `Then ${list(S.langs.slice(1).map((l) => l[0]))}. Only the kind of file is counted, never its name. ${COUNTED}`;
+      q.tail = room(tail(first), [first, ...S.langs.map((_, i) => about(i))]);
+      const pick = (i) => { q.on = i; q.tail.textContent = about(i); Sound.count(S.langs[i][1] / S.langs[0][1]); };
+      return [lead('Mostly, you wrote'), one(S.langs[0][0], S.langs[0][0]), q.tail, h('div', { class: 'act' }, choices('Languages', S.langs.map((l) => l[0]), -1, pick))];
+    },
+    act: { icon: 'write', label: 'Pull them tight', axis: 'x', len: 1800, ask: ['What did you write in?', 'Your languages', 'Drag across to pull the threads tight.'], step: (api, q, k) => (q.p = k) },
+    card: () => ({ lead: 'Mostly, I wrote', big: S.langs[0][0], tail: `then ${list(S.langs.slice(1).map((l) => l[0]))}`, q: { p: 1 } }),
   },
   {
     id: 'helpers', icon: 'people', title: 'Your helpers', bg: MINE.pale(1), mood: { root: 2, level: 2 }, when: () => S.work.helpers >= 15, q: () => ({ p: 0, n: Math.min(STRIPS, S.work.helpers) }), art: A.swarm,

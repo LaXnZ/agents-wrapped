@@ -2,6 +2,11 @@
 
 Every release of Agents Wrapped. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/): a new chapter or option is a minor version, a fix is a patch.
 
+## [1.11.0] - 2026-12-05
+
+### Added
+- **Your languages**: threads coloured by the kind of file your agents edited, pulled tight into bands. Only file types, never names.
+
 ## [1.10.0] - 2026-12-05
 
 ### Added
@@ -63,6 +68,7 @@ Every release of Agents Wrapped. The format follows [Keep a Changelog](https://k
 - One run makes three things: the interactive page, a 9:16 video with music, and a picture of every chapter.
 - Installing takes one command, with nothing to clone.
 
+[1.11.0]: https://github.com/LaXnZ/agents-wrapped/compare/v1.10.0...v1.11.0
 [1.10.0]: https://github.com/LaXnZ/agents-wrapped/compare/v1.9.0...v1.10.0
 [1.9.0]: https://github.com/LaXnZ/agents-wrapped/compare/v1.8.0...v1.9.0
 [1.8.0]: https://github.com/LaXnZ/agents-wrapped/compare/v1.7.0...v1.8.0
