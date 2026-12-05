@@ -120,6 +120,11 @@ const quirkChapter = (n) => {
 const TN = S.then && { f: S.then.from, t: S.then.to, F: MONTH[+S.then.from.key.slice(5) - 1], T: MONTH[+S.then.to.key.slice(5) - 1] };
 const ROWS = (() => { const a = dateOf(0), z = dateOf(DAYS - 1); return (z.getFullYear() - a.getFullYear()) * 12 + z.getMonth() - a.getMonth() + 1; })();
 const WX = [{ k: 'sunny', name: 'Sunny', says: '"perfect" or laughed', c: C.kraft }, { k: 'warm', name: 'Warm', says: 'please, thank you or sorry', c: C.clay }, { k: 'stormy', name: 'Stormy', says: '"not working", "try again" or "wait"', c: C.navy }, { k: 'foggy', name: 'Foggy', says: '"are you sure" or "actually"', c: C.ink }, { k: 'breezy', name: 'Breezy', says: '"why"', c: C.sky }];
+/** The seven days in a row with the most messages. Streak and rest has the longest run, so the spark shows this. */
+const week = () => { let n = 0, best = { from: 0, n: 0 }; for (let i = 0; i < DAYS; i++) { n += S.daily[i] || 0; if (i >= 7) n -= S.daily[i - 7] || 0; if (i >= 6 && n > best.n) best = { from: i - 6, n }; } return best; };
+/** The one headline for the weather, shared by the chapter and its picture. */
+const sky = () => { const v = (k) => S.weather[k] || 0, sum = WX.reduce((n, w) => n + v(w.k), 0) || 1, sun = (v('sunny') + v('warm')) / sum, storm = v('stormy') / sum, top = [...WX].sort((a, b) => v(b.k) - v(a.k))[0];
+  return storm > 0.4 && sun > 0.2 ? 'Stormy, with sunny spells' : sun > 0.6 ? 'Mostly sunny' : storm > 0.5 ? 'A stormy year' : `Mostly ${top.name.toLowerCase()}`; };
 /** Two piles of paper, labelled above each one. */
 const pileLabels = (ctx, b, q, fg) => { label(ctx, q.la, b.x + b.w * 0.27, b.y + b.h * 0.07, 13 * b.k, fg); label(ctx, q.lb, b.x + b.w * 0.73, b.y + b.h * 0.07, 13 * b.k, fg); };
 /** A letter that opens: the note from Claude and the time capsule. The writing gets as big as the sheet allows. */
@@ -175,16 +180,16 @@ const CHAPTERS = [
     id: 'year', fit: true, icon: 'spark', title: 'Every single day', bg: C.ink, dark: true, mood: { root: 2, level: 2 }, q: () => ({ pick: -1, range: null }),
     art: (i, b, t, q) => A.spark(i, b, t, q),
     body(api, q) {
-      const st = S.streak, show = (i) => { q.pick = i; q.range = null; q.say.textContent = dayName(i); q.tail.textContent = about(i); };
-      q.show = (i) => { show(i); q.r.value = i; }; q.streak = () => { q.pick = -1; q.range = [st.from, st.from + st.days]; q.say.textContent = `${s_(st.days, 'day')} in a row`; q.tail.textContent = run; };
-      const about = (i) => { const n = S.daily[i]; return n ? `${s_(n, 'message')}${S.dayKind[i] ? `, mostly ${DOING[S.dayKind[i]]}` : ''}.` : 'Nothing. You had a day off.'; }, run = `Your longest run, from ${dayName(st.from)} to ${dayName(st.from + st.days - 1)}.`;
-      q.say = one([YEAR ? 'Every day of it' : 'Every day', `${st.days} days in a row`, ...EVERY.map(dayName)], YEAR ? 'Every day of it' : 'Every day'); q.tail = room(tail('Long strips are busy days. Drag around the spark to read them.'), [run, ...EVERY.map(about)]);
+      const st = week(), show = (i) => { q.pick = i; q.range = null; q.say.textContent = dayName(i); q.tail.textContent = about(i); };
+      q.show = (i) => { show(i); q.r.value = i; }; q.streak = () => { q.pick = -1; q.range = [st.from, st.from + 7]; q.say.textContent = `${fmt(st.n)} in a week`; q.tail.textContent = run; };
+      const about = (i) => { const n = S.daily[i]; return n ? `${s_(n, 'message')}${S.dayKind[i] ? `, mostly ${DOING[S.dayKind[i]]}` : ''}.` : 'Nothing. You had a day off.'; }, run = `Your busiest week, ${dayName(st.from)} to ${dayName(st.from + 6)}: ${s_(st.n, 'message')}.`;
+      q.say = one([YEAR ? 'Every day of it' : 'Every day', `${fmt(st.n)} in a week`, ...EVERY.map(dayName)], YEAR ? 'Every day of it' : 'Every day'); q.tail = room(tail('Long strips are busy days. Drag around the spark to read them.'), [run, ...EVERY.map(about)]);
       q.r = slider('Pick a day', DAYS - 1, 0, show, (i) => `${dayName(i)}, ${s_(S.daily[i], 'message')}`);
       return [q.say, q.tail, h('div', { class: 'act row' }, q.r)];
     },
-    act: { icon: 'flame', label: 'My longest run', run(api, q) { q.streak(); api.did(); } },
+    act: { icon: 'flame', label: 'My busiest week', run(api, q) { q.streak(); api.did(); } },
     drag(q, b, x, y) { const a = (Math.atan2(y - b.cy, x - b.cx) + PI / 2 + TAU) % TAU; q.show(Math.min(DAYS - 1, ((a / TAU) * ROUND) | 0)); },
-    card: () => ({ lead: 'My year as a spark', big: `${s_(S.streak.days, 'day')} in a row`, tail: `was my longest run` }),
+    card: () => ({ lead: 'My busiest week', big: s_(week().n, 'message'), tail: `from ${dayName(week().from)}`, q: { pick: -1, range: [week().from, week().from + 7] } }),
   },
   {
     id: 'words', icon: 'book', touch: 'pick', title: 'Words you wrote', bg: MINE.bold(1), mood: { root: -3, level: 1 }, when: () => S.words > 500,
@@ -260,15 +265,15 @@ const CHAPTERS = [
     id: 'weather', icon: 'sunrise', title: 'Your weather', bg: C.ivory, mood: { root: 2, level: 1 }, when: () => Object.values(S.weather || {}).reduce((a, b) => a + b, 0) >= 30,
     q: () => ({ p: 0, on: null, parts: share(WX.map((w) => ({ k: w.k, v: S.weather[w.k], c: w.c })).filter((x) => x.v), STRIPS) }), art: A.weather,
     body(api, q) {
-      const all = WX.filter((w) => S.weather[w.k]), sum = all.reduce((n, w) => n + S.weather[w.k], 0), top = [...all].sort((a, b) => S.weather[b.k] - S.weather[a.k])[0], sun = (S.weather.sunny + S.weather.warm) / sum, storm = S.weather.stormy / sum;
-      const head = storm > 0.4 && sun > 0.2 ? 'Stormy, with sunny spells' : sun > 0.6 ? 'Mostly sunny' : storm > 0.5 ? 'A stormy year' : `Mostly ${top.name.toLowerCase()}`;
-      const about = (w) => `${w.name}: ${s_(S.weather[w.k], 'time')} you said ${w.says}.`, first = `You said thank you or please ${s_(S.weather.warm, 'time')}, and things went wrong ${s_(S.weather.stormy, 'time')}. Every sky has both.`;
+      const all = WX.filter((w) => S.weather[w.k]), head = sky();
+      // Please and "not working" have their own chapters, so the first line here is about sun and fog.
+      const about = (w) => `${w.name}: ${s_(S.weather[w.k], 'time')} you said ${w.says}.`, first = S.weather.sunny ? `${s_(S.weather.sunny, 'time')} you said “perfect” or laughed${S.weather.foggy ? `, and ${s_(S.weather.foggy, 'time')} you weren't so sure` : ''}. Tap a weather to read it.` : about(all[0]);
       q.say = one(head, head); q.tail = room(tail(first), [first, ...all.map(about)]);
       const pick = (i) => { const w = all[i]; q.on = w.k; q.tail.textContent = about(w); Sound.count(S.weather[w.k] / Math.max(...all.map((x) => S.weather[x.k]))); };
       return [lead('Your weather this year'), q.say, q.tail, h('div', { class: 'act' }, choices('Weather', all.map((w) => w.name), -1, pick))];
     },
     act: { icon: 'sunrise', label: 'Let it in', axis: 'y', len: 2000, ask: ['How did it feel?', 'Your weather', 'Drag up to let the sky in. It comes from a few phrases only, never your words.'], step: (api, q, k) => (q.p = k) },
-    card: () => { const sum = Object.values(S.weather).reduce((a, b) => a + b, 0) || 1; return { lead: 'My weather this year', big: (S.weather.sunny + S.weather.warm) / sum > 0.6 ? 'Mostly sunny' : 'Sun and storms', tail: `${fmt(S.weather.warm)} times please, thank you or sorry`, q: { p: 1 } }; },
+    card: () => ({ lead: 'My weather this year', big: sky(), tail: S.weather.sunny ? `${s_(S.weather.sunny, 'time')} “perfect” or a laugh` : 'from a few phrases only', q: { p: 1 } }),
   },
   {
     id: 'clock', fit: true, icon: 'clock', title: 'Your hour', bg: C.heather, mood: { root: 5, level: 1 }, q: () => ({ hour: S.clock.indexOf(Math.max(...S.clock)), dark: false }), art: A.clock,
