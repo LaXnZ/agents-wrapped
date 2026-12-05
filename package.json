@@ -10,5 +10,5 @@
   "bin": { "agents-wrapped": "skills/agents-wrapped/scripts/wrapped.mjs" },
   "files": ["skills"],
   "engines": { "node": ">=18.3" },
-  "scripts": { "test": "node --test tests/", "site": "node scripts/site.mjs", "shots": "node scripts/shots.mjs", "demo": "node skills/agents-wrapped/scripts/wrapped.mjs --demo" }
+  "scripts": { "test": "node --test tests/wrapped.test.mjs", "site": "node scripts/site.mjs", "shots": "node scripts/shots.mjs", "demo": "node skills/agents-wrapped/scripts/wrapped.mjs --demo" }
 }
