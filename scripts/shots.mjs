@@ -16,11 +16,12 @@ try {
   const files = readdirSync(join(out, 'agents-wrapped-2026-demo-pictures')), by = (id) => files.find((f) => f.endsWith(`-${id}.png`));
   for (const id of ['card', 'squares', 'you', 'workplay', 'yoy', 'oops', 'seasons', 'echo', 'longest', 'pictures']) ff('-i', pic(by(id)), '-vf', 'scale=540:960', '-quality', '82', join(docs, `picture-${id}.webp`));
   ff('-i', pic(by('poster')), '-vf', 'scale=760:1075', '-quality', '82', join(docs, 'picture-poster.webp'));
-  // The README's grid: every chapter, in story order, eight to a row, on the page colour.
-  const grid = files.filter((f) => /^\d\d-[a-z0-9]+\.png$/.test(f) && !/poster/.test(f)).sort(), cols = 8, rows = Math.ceil(grid.length / cols);
-  const ins = grid.flatMap((f) => ['-i', pic(f)]), scaled = grid.map((_, i) => `[${i}]scale=220:391[s${i}]`).join(';');
-  const pad = Array.from({ length: rows * cols - grid.length }, (_, i) => `color=c=0xf0eee6:s=220x391:d=1[e${i}]`).join(';'), tiles = [...grid.map((_, i) => `[s${i}]`), ...Array.from({ length: rows * cols - grid.length }, (_, i) => `[e${i}]`)];
+  // The README's grid: every chapter in story order, eight to a row. The card and poster sum the year up, so they are left out.
+  // The gaps are see-through, so the grid sits on GitHub's light and dark pages alike.
+  const grid = files.filter((f) => /^\d\d-[a-z0-9]+\.png$/.test(f) && !/poster|card/.test(f)).sort(), cols = 8, rows = Math.ceil(grid.length / cols);
+  const ins = grid.flatMap((f) => ['-i', pic(f)]), scaled = grid.map((_, i) => `[${i}]scale=220:391,format=rgba[s${i}]`).join(';');
+  const pad = Array.from({ length: rows * cols - grid.length }, (_, i) => `color=c=0x00000000:s=220x391:d=1,format=rgba[e${i}]`).join(';'), tiles = [...grid.map((_, i) => `[s${i}]`), ...Array.from({ length: rows * cols - grid.length }, (_, i) => `[e${i}]`)];
   const xs = Array.from({ length: cols }, (_, c) => `${c * 228}`), layout = tiles.map((_, i) => `${xs[i % cols]}_${((i / cols) | 0) * 399}`).join('|');
-  ff(...ins, '-filter_complex', `${scaled}${pad ? ';' + pad : ''};${tiles.join('')}xstack=inputs=${tiles.length}:layout=${layout}:fill=0xf0eee6,pad=iw+32:ih+32:16:16:0xf0eee6`, '-frames:v', '1', '-quality', '80', join(docs, 'chapters.webp'));
+  ff(...ins, '-filter_complex', `${scaled}${pad ? ';' + pad : ''};${tiles.join('')}xstack=inputs=${tiles.length}:layout=${layout}:fill=0x00000000`, '-frames:v', '1', '-pix_fmt', 'yuva420p', '-quality', '80', join(docs, 'chapters.webp'));
   console.log('shots: demo.html, demo.mp4, every picture and chapters.webp are fresh');
 } finally { rmSync(out, { recursive: true, force: true }); }

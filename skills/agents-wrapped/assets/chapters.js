@@ -122,6 +122,8 @@ const ROWS = (() => { const a = dateOf(0), z = dateOf(DAYS - 1); return (z.getFu
 const WX = [{ k: 'sunny', name: 'Sunny', says: '"perfect" or laughed', c: C.kraft }, { k: 'warm', name: 'Warm', says: 'please, thank you or sorry', c: C.clay }, { k: 'stormy', name: 'Stormy', says: '"not working", "try again" or "wait"', c: C.navy }, { k: 'foggy', name: 'Foggy', says: '"are you sure" or "actually"', c: C.ink }, { k: 'breezy', name: 'Breezy', says: '"why"', c: C.sky }];
 /** The seven days in a row with the most messages. Streak and rest has the longest run, so the spark shows this. */
 const week = () => { let n = 0, best = { from: 0, n: 0 }; for (let i = 0; i < DAYS; i++) { n += S.daily[i] || 0; if (i >= 7) n -= S.daily[i - 7] || 0; if (i >= 6 && n > best.n) best = { from: i - 6, n }; } return best; };
+/** This year against the last, in a few words. The message count has its own chapter, so this leads with the change. */
+const growth = () => { const L = (S.before || []).at(-1), x = S.prompts / L.prompts; return x >= 1.5 ? `${x >= 10 ? fmt(x) : x.toFixed(1).replace(/\.0$/, '')} times ${L.year}` : x <= 0.67 ? 'A quieter year' : 'About the same'; };
 /** The one headline for the weather, shared by the chapter and its picture. */
 const sky = () => { const v = (k) => S.weather[k] || 0, sum = WX.reduce((n, w) => n + v(w.k), 0) || 1, sun = (v('sunny') + v('warm')) / sum, storm = v('stormy') / sum, top = [...WX].sort((a, b) => v(b.k) - v(a.k))[0];
   return storm > 0.4 && sun > 0.2 ? 'Stormy, with sunny spells' : sun > 0.6 ? 'Mostly sunny' : storm > 0.5 ? 'A stormy year' : `Mostly ${top.name.toLowerCase()}`; };
@@ -466,9 +468,9 @@ const CHAPTERS = [
   {
     id: 'yoy', icon: 'again', title: 'Year over year', bg: C.oat, mood: { root: 5, level: 2 }, when: () => YEAR && !!(S.before || []).at(-1) && (S.before || []).at(-1).prompts >= 20,
     q: () => ({ p: 0, a: S.prompts, b: (S.before || []).at(-1).prompts, ca: C.clay, cb: C.kraft, la: S.label, lb: String((S.before || []).at(-1).year) }), art: A.piles, over: pileLabels,
-    body: () => { const L = (S.before || []).at(-1), x = S.prompts / L.prompts, head = x >= 1.5 ? `${x >= 10 ? fmt(x) : x.toFixed(1).replace(/\.0$/, '')} times ${L.year}` : x <= 0.67 ? `A quieter year` : 'About the same'; return [lead(`${S.label} against ${L.year}`), one(head, head), tail(`${s_(S.prompts, 'message')} on ${s_(S.active, 'day')} this year, and ${s_(L.prompts, 'message')} on ${s_(L.days, 'day')} in ${L.year}.${L.agent ? ` Back then it was mostly ${L.agent}.` : ''}`)]; },
+    body: () => { const L = (S.before || []).at(-1), head = growth(); return [lead(`${S.label} against ${L.year}`), one(head, head), tail(`${s_(S.prompts, 'message')} on ${s_(S.active, 'day')} this year, and ${s_(L.prompts, 'message')} on ${s_(L.days, 'day')} in ${L.year}.${L.agent ? ` Back then it was mostly ${L.agent}.` : ''}`)]; },
     act: { icon: 'again', label: 'Stack them', axis: 'y', len: 1800, ask: ['This year and last', 'Stack them up', 'Drag up to stack this year against last.'], step: (api, q, k) => (q.p = k) },
-    card: () => ({ lead: `My ${S.label} against ${(S.before || []).at(-1).year}`, big: `${fmt(S.prompts)} messages`, tail: `and ${fmt((S.before || []).at(-1).prompts)} the year before`, q: { p: 1 } }),
+    card: () => ({ lead: `My ${S.label} against ${(S.before || []).at(-1).year}`, big: growth(), tail: `${fmt(S.prompts)} messages, ${fmt((S.before || []).at(-1).prompts)} the year before`, q: { p: 1 } }),
   },
   {
     id: 'then', icon: 'again', title: 'Then and now', bg: MINE.pale(2), mood: { root: 2, level: 2 }, when: () => !!TN && Math.abs(TN.f.words - TN.t.words) >= 3, q: () => ({ p: 0, a: TN.f.words, b: TN.t.words }), art: A.words,

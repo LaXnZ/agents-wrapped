@@ -88,6 +88,6 @@ export function person(s, from) {
   const colours = (Object.keys(ROLE).indexOf(persona.kind) * 3 + TIME.findIndex((t) => t[0] === persona.when) * 5 + (q[0] ? q[0].id.length : 0)) % 30;
   // The same fact should never be told twice.
   const pair = bond(s, w), told = { 'Pen pals': 'comeback', 'Weekend friends': 'weekend', 'Good neighbours': 'manners', 'Sparring partners': 'stubborn' }[pair.name];
-  // These facts have their own chapters (Things went wrong, the phrase you said most), so they are never also picked as a quirk.
-  return { persona, quirks: q.filter((x) => x.id !== told && !['stubborn', 'manners'].includes(x.id)).slice(0, 2), bond: pair, colours };
+  // These facts have their own chapters (Things went wrong, the phrase you said most, Juggler), so they are never also picked as a quirk.
+  return { persona, quirks: q.filter((x) => x.id !== told && !['stubborn', 'manners', 'projects'].includes(x.id)).slice(0, 2), bond: pair, colours };
 }

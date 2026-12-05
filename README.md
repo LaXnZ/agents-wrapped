@@ -28,7 +28,7 @@ The same 366 strips become a parcel, a sunrise, a heap, a spark, a shelf of book
 
 **You make it happen.** Every chapter asks for something before the next one opens: pull the bow, drag the sun up, strike out what went wrong, tear the pack open. Do it on the artwork, or press the button, which turns into Next when it is done.
 
-![Every chapter of a made up year, from the share card and the first message to the weather, the seasons, things that went wrong and the personality at the end](docs/chapters.webp)
+![Every chapter of a made up year, from the first message to the weather, the seasons, things that went wrong and the personality at the end](docs/chapters.webp)
 
 <sub>Every chapter of one made up year. Chapters you have no data for skip themselves, and two are chosen only for you, so every story is different.</sub>
 
