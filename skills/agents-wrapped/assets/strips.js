@@ -10,6 +10,7 @@ const mix = (a, b, k) => [lerp(a[0], b[0], k), lerp(a[1], b[1], k), lerp(a[2], b
 const ease = (k) => (k < 0.5 ? 4 * k * k * k : 1 - (-2 * k + 2) ** 3 / 2), out = (k) => 1 - (1 - clamp(k)) ** 3;
 const noise = (i) => { const x = Math.sin(i * 127.1 + 3.3) * 43758.5453; return x - Math.floor(x); };
 const ray = (cx, cy, a, r0, r1, w0, w1, c, o = 1) => [cx + Math.cos(a) * r0, cy + Math.sin(a) * r0, cx + Math.cos(a) * r1, cy + Math.sin(a) * r1, w0, w1, c, o];
+const PAPERS = [C.sky, C.olive, C.fig, C.clay, C.kraft];
 const gone = (x, y, c = C.ivory) => [x, y, x, y, 0, 0, c, 0];
 
 // DAYS have happened so far. ROUND is once around the circle, which for a year is all of it.
@@ -56,7 +57,7 @@ const A = {
   arch(i, b, t, q) {
     const balls = q.n, ball = i % balls, m = Math.ceil(STRIPS / balls), j = (i / balls) | 0, k = ease(clamp(q.p * 1.3 - (ball / balls) * 0.3));
     const a = PI + ((((ball + 0.5) / balls) + t * 0.05) % 1) * PI, cx = b.cx + Math.cos(a) * b.w * 0.4 * k, cy = b.y + b.h * 0.92 + Math.sin(a) * b.h * 0.8 * k, r = Math.min(b.w, b.h) * (balls > 12 ? 0.035 : 0.06);
-    return ray(cx, cy, (j / m) * TAU + t, 0, r, r * 0.5, 0, [C.sky, C.olive, C.fig, C.clay, C.kraft][ball % 5], 1);
+    return ray(cx, cy, (j / m) * TAU + t, 0, r, r * 0.5, 0, PAPERS[ball % 5], 1);
   },
   /** What it co-wrote: one strip for each commit, climbing a branch drawing like a git graph. */
   branch(i, b, t, q) {
@@ -105,7 +106,7 @@ const A = {
   swarm(i, b, t, q) {
     if (i >= q.n) return gone(b.cx, b.cy);
     const k = ease(clamp(q.p * 1.2 - noise(i) * 0.2)), a = noise(i) * TAU + t * 0.04, r = b.r * (0.1 + 0.86 * Math.sqrt(noise(i + 7)) * k + 0.04), x = b.cx + Math.cos(a) * r, y = b.cy + Math.sin(a) * r * 0.9, l = (7 + 9 * noise(i + 3)) * b.k;
-    return [x - Math.cos(a) * l / 2, y - Math.sin(a) * l / 2, x + Math.cos(a) * l / 2, y + Math.sin(a) * l / 2, 4 * b.k, 4 * b.k, [C.sky, C.olive, C.fig, C.clay, C.kraft][i % 5], 1];
+    return [x - Math.cos(a) * l / 2, y - Math.sin(a) * l / 2, x + Math.cos(a) * l / 2, y + Math.sin(a) * l / 2, 4 * b.k, 4 * b.k, PAPERS[i % 5], 1];
   },
   /** A parcel tied with ribbon. */
   parcel(i, b, t, q = {}) {

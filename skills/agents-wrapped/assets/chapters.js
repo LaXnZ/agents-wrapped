@@ -120,6 +120,13 @@ const quirkChapter = (n) => {
 const TN = S.then && { f: S.then.from, t: S.then.to, F: MONTH[+S.then.from.key.slice(5) - 1], T: MONTH[+S.then.to.key.slice(5) - 1] };
 const ROWS = (() => { const a = dateOf(0), z = dateOf(DAYS - 1); return (z.getFullYear() - a.getFullYear()) * 12 + z.getMonth() - a.getMonth() + 1; })();
 const WX = [{ k: 'sunny', name: 'Sunny', says: '"perfect" or laughed', c: C.kraft }, { k: 'warm', name: 'Warm', says: 'please, thank you or sorry', c: C.clay }, { k: 'stormy', name: 'Stormy', says: '"not working", "try again" or "wait"', c: C.navy }, { k: 'foggy', name: 'Foggy', says: '"are you sure" or "actually"', c: C.ink }, { k: 'breezy', name: 'Breezy', says: '"why"', c: C.sky }];
+/** Two piles of paper, labelled above each one. */
+const pileLabels = (ctx, b, q, fg) => { label(ctx, q.la, b.x + b.w * 0.27, b.y + b.h * 0.07, 13 * b.k, fg); label(ctx, q.lb, b.x + b.w * 0.73, b.y + b.h * 0.07, 13 * b.k, fg); };
+/** A letter that opens: the note from Claude and the time capsule. The writing gets as big as the sheet allows. */
+const LETTER = {
+  laid(q) { const e = q.sheet; let z = Math.min(34, W * 0.062); do e.style.setProperty('--z', (z -= 0.5) + 'px'); while (z > 15 && e.scrollHeight > e.clientHeight); },
+  act: { icon: 'letter', label: 'Open it', axis: 'y', len: 1300, step: (api, q, k) => (q.p = k), end: (api, q) => { q.sheet.classList.add('open'); q.sheet.parentNode.classList.add('read'); } },
+};
 const span = (from, n) => `${dayName(from)} to ${dayName(from + n - 1)}`;
 
 const CHAPTERS = [
@@ -216,7 +223,7 @@ const CHAPTERS = [
   },
   {
     id: 'curious', icon: 'chat', title: 'Curious or commanding', bg: MINE.pale(0), mood: { root: 5, level: 1 }, when: () => S.prompts >= 100 && S.questions > 0,
-    q: () => ({ p: 0, a: S.questions, b: S.prompts - S.questions, ca: C.sky, cb: C.clay, la: 'questions', lb: 'instructions' }), art: A.piles, over: (ctx, b, q, fg) => { label(ctx, q.la, b.x + b.w * 0.27, b.y + b.h * 0.07, 13 * b.k, fg); label(ctx, q.lb, b.x + b.w * 0.73, b.y + b.h * 0.07, 13 * b.k, fg); },
+    q: () => ({ p: 0, a: S.questions, b: S.prompts - S.questions, ca: C.sky, cb: C.clay, la: 'questions', lb: 'instructions' }), art: A.piles, over: pileLabels,
     body: () => { const k = S.questions / S.prompts; return [lead(k >= 0.35 ? 'You are curious' : k >= 0.2 ? 'Half curious, half in charge' : 'You are in command'), one(pct(k) + ' questions', pct(k) + ' questions'), tail(`${s_(S.questions, 'question')} and ${s_(S.prompts - S.questions, 'instruction')}. ${k >= 0.35 ? 'You ask why before you ask for things.' : 'You know what you want, and you say it.'}`)]; },
     act: { icon: 'chat', label: 'Drop them in', axis: 'y', len: 1800, ask: ['Curious or commanding?', 'Fill the piles', 'Drag up to drop in your questions and your instructions.'], step: (api, q, k) => (q.p = k) },
     card: () => ({ lead: 'My messages were', big: pct(S.questions / S.prompts) + ' questions', tail: 'and the rest instructions', q: { p: 1 } }),
@@ -363,7 +370,7 @@ const CHAPTERS = [
   },
   {
     id: 'plan', icon: 'plan', title: 'Plan first', bg: C.oat, mood: { root: 2, level: 1 }, when: () => S.coverage.workDays > 5 && S.work.plans >= 3,
-    q: () => ({ p: 0, a: S.work.plans * 20, b: S.prompts, ca: C.olive, cb: C.kraft, la: 'plans, ×20', lb: 'messages' }), art: A.piles, over: (ctx, b, q, fg) => { label(ctx, q.la, b.x + b.w * 0.27, b.y + b.h * 0.07, 13 * b.k, fg); label(ctx, q.lb, b.x + b.w * 0.73, b.y + b.h * 0.07, 13 * b.k, fg); },
+    q: () => ({ p: 0, a: S.work.plans * 20, b: S.prompts, ca: C.olive, cb: C.kraft, la: 'plans, ×20', lb: 'messages' }), art: A.piles, over: pileLabels,
     body: () => { const per = S.prompts / S.work.plans; return [lead(per < 60 ? 'You plan first' : 'You dive straight in'), one(s_(S.work.plans, 'plan'), s_(S.work.plans, 'plan')), tail(`About one plan for every ${fmt(per)} messages. ${per < 60 ? 'You read the plan before anything gets built.' : 'Plans are there when the job is big.'} ${COUNTED}`)]; },
     act: { icon: 'plan', label: 'Weigh it', axis: 'y', len: 1800, ask: ['Planner or diver?', 'Weigh it up', 'Drag up to stack your plans against your messages.'], step: (api, q, k) => (q.p = k) },
     card: () => ({ lead: 'I made', big: s_(S.work.plans, 'plan'), tail: 'before building', q: { p: 1 } }),
@@ -403,14 +410,14 @@ const CHAPTERS = [
   },
   {
     id: 'workplay', icon: 'clock', title: 'Work and play', bg: MINE.pale(1), mood: { root: 2, level: 1 }, when: () => S.workplay && S.workplay.work + S.workplay.play >= 100,
-    q: () => ({ p: 0, a: S.workplay.work, b: S.workplay.play, ca: C.navy, cb: C.fig, la: 'working hours', lb: 'evenings and weekends' }), art: A.piles, over: (ctx, b, q, fg) => { label(ctx, q.la, b.x + b.w * 0.27, b.y + b.h * 0.07, 13 * b.k, fg); label(ctx, q.lb, b.x + b.w * 0.73, b.y + b.h * 0.07, 13 * b.k, fg); },
+    q: () => ({ p: 0, a: S.workplay.work, b: S.workplay.play, ca: C.navy, cb: C.fig, la: 'working hours', lb: 'evenings and weekends' }), art: A.piles, over: pileLabels,
     body: () => { const k = S.workplay.play / (S.workplay.work + S.workplay.play); return [lead(k > 0.5 ? 'Mostly after hours' : 'Mostly in working hours'), one(pct(k) + ' after hours', pct(k) + ' after hours'), tail(`${s_(S.workplay.work, 'message')} on weekdays from 9 to 6, and ${s_(S.workplay.play, 'message')} in the evenings and at weekends. ${k > 0.5 ? 'This is something you choose to do.' : 'It is part of your working day.'}`)]; },
     act: { icon: 'clock', label: 'Sort them', axis: 'y', len: 1800, ask: ['Work or play?', 'Sort your messages', 'Drag up to sort working hours from evenings and weekends.'], step: (api, q, k) => (q.p = k) },
     card: () => ({ lead: 'My messages were', big: pct(S.workplay.play / (S.workplay.work + S.workplay.play)) + ' after hours', tail: 'evenings and weekends', q: { p: 1 } }),
   },
   {
     id: 'yoy', icon: 'again', title: 'Year over year', bg: C.oat, mood: { root: 5, level: 2 }, when: () => YEAR && !!(S.before || []).at(-1) && (S.before || []).at(-1).prompts >= 20,
-    q: () => ({ p: 0, a: S.prompts, b: (S.before || []).at(-1).prompts, ca: C.clay, cb: C.kraft, la: S.label, lb: String((S.before || []).at(-1).year) }), art: A.piles, over: (ctx, b, q, fg) => { label(ctx, q.la, b.x + b.w * 0.27, b.y + b.h * 0.07, 13 * b.k, fg); label(ctx, q.lb, b.x + b.w * 0.73, b.y + b.h * 0.07, 13 * b.k, fg); },
+    q: () => ({ p: 0, a: S.prompts, b: (S.before || []).at(-1).prompts, ca: C.clay, cb: C.kraft, la: S.label, lb: String((S.before || []).at(-1).year) }), art: A.piles, over: pileLabels,
     body: () => { const L = (S.before || []).at(-1), x = S.prompts / L.prompts, head = x >= 1.5 ? `${x >= 10 ? fmt(x) : x.toFixed(1).replace(/\.0$/, '')} times ${L.year}` : x <= 0.67 ? `A quieter year` : 'About the same'; return [lead(`${S.label} against ${L.year}`), one(head, head), tail(`${s_(S.prompts, 'message')} on ${s_(S.active, 'day')} this year, and ${s_(L.prompts, 'message')} on ${s_(L.days, 'day')} in ${L.year}.${L.agent ? ` Back then it was mostly ${L.agent}.` : ''}`)]; },
     act: { icon: 'again', label: 'Stack them', axis: 'y', len: 1800, ask: ['This year and last', 'Stack them up', 'Drag up to stack this year against last.'], step: (api, q, k) => (q.p = k) },
     card: () => ({ lead: `My ${S.label} against ${(S.before || []).at(-1).year}`, big: `${fmt(S.prompts)} messages`, tail: `and ${fmt((S.before || []).at(-1).prompts)} the year before`, q: { p: 1 } }),
@@ -465,8 +472,7 @@ const CHAPTERS = [
       q.sheet = h('div', { class: 'mail' }, h('div', { class: 'from' }, h('p', null, `Your guesses from ${S.capsule.year}`)), h('div', { class: 'note' }, S.capsule.guesses.map((g) => h('p', null, `\u201c${g}\u201d`))), h('p', { class: 'sign' }, `You, in ${S.capsule.year}`));
       return [lead('A year ago you wrote'), one('Your time capsule', 'Your time capsule'), tail(`This year: ${s_(S.prompts, 'message')} on ${s_(S.active, 'day')}, mostly with ${S.agents[0]?.name || 'your agents'}. Were you right? Drag up to open it.`), q.sheet];
     },
-    laid(q) { const e = q.sheet; let z = Math.min(34, W * 0.062); do e.style.setProperty('--z', (z -= 0.5) + 'px'); while (z > 15 && e.scrollHeight > e.clientHeight); },
-    act: { icon: 'letter', label: 'Open it', axis: 'y', len: 1300, step: (api, q, k) => (q.p = k), end: (api, q) => { q.sheet.classList.add('open'); q.sheet.parentNode.classList.add('read'); } },
+    ...LETTER,
     card: () => null,
   },
   {
@@ -479,9 +485,7 @@ const CHAPTERS = [
       q.sheet = h('div', { class: 'mail' }, h('div', { class: 'from' }, h('p', null, 'A note from Claude'), stamp), h('div', { class: 'note' }, S.note.replace(/"([^"\n]+)"/g, '“$1”').split(/\n\s*\n/).map((p) => h('p', null, p))), h('p', { class: 'sign' }, logo('Claude app'), 'Claude'));
       return [lead('One more thing'), one('You have mail', 'You have mail'), tail('Claude looked at your numbers and wrote to you. Drag up to open the envelope.'), q.sheet];
     },
-    /** The writing gets as big as the sheet allows. */
-    laid(q) { const e = q.sheet; let z = Math.min(34, W * 0.062); do e.style.setProperty('--z', (z -= 0.5) + 'px'); while (z > 15 && e.scrollHeight > e.clientHeight); },
-    act: { icon: 'letter', label: 'Open it', axis: 'y', len: 1300, step: (api, q, k) => (q.p = k), end: (api, q) => { q.sheet.classList.add('open'); q.sheet.parentNode.classList.add('read'); } },
+    ...LETTER,
     card: () => null,
   },
   {

@@ -8,7 +8,7 @@ import { isAbsolute, join, relative, resolve } from 'node:path';
 import { spawn } from 'node:child_process';
 import { createHash, randomBytes } from 'node:crypto';
 import { parseArgs } from 'node:util';
-import { Days, joinAgents, mergeDays } from './days.mjs';
+import { Days, joinAgents, mergeDays, dayKey } from './days.mjs';
 import { readChatExport, readGit, readHistory, readSessions, readStatsCache } from './sources.mjs';
 import { AGENTS, readImport } from './agents.mjs';
 import { tell, yearsBefore } from './story.mjs';
@@ -96,8 +96,7 @@ const label = back ? `Last ${back} days` : String(year);
 // Any dates: --from and --to win over --year and --days.
 const day = (x, n) => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(x || ''), d = m && new Date(+m[1], m[2] - 1, +m[3]); if (!d || d.getDate() !== +m[3]) stop(`${n} should be a date like 2026-03-01.`); return d; };
 const mo = o.month && /^(\d{4})-(\d{2})$/.exec(o.month); if (o.month && (!mo || +mo[2] < 1 || +mo[2] > 12)) stop('--month should look like 2026-11.');
-const range = mo ? [new Date(+mo[1], mo[2] - 1, 1), new Date(Math.min(+today, +new Date(+mo[1], +mo[2], 0)))] : o.from || o.to ? [day(o.from || o.to, `--from`), day(o.to || dayKeyOf(today), `--to`)] : null;
-function dayKeyOf(d) { return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
+const range = mo ? [new Date(+mo[1], mo[2] - 1, 1), new Date(Math.min(+today, +new Date(+mo[1], +mo[2], 0)))] : o.from || o.to ? [day(o.from || o.to, `--from`), day(o.to || dayKey(today), `--to`)] : null;
 if (range) { const n = Math.round((range[1] - range[0]) / 864e5) + 1; if (range[0].getFullYear() < 2023 || range[1] > today) stop('--from and --to should be between 2023 and today.'); if (n < 7 || n > 366) stop('--from and --to should be 7 to 366 days apart.'); }
 const FROM = range ? range[0] : from, TO = range ? range[1] : to, LABEL = P ? 'Project' : mo ? `${range[0].toLocaleString('en-GB', { month: 'long' })} ${mo[1]}` : range ? `${Math.round((range[1] - range[0]) / 864e5) + 1} days` : label;
 // Chapters to leave out. The opening and the share card always stay.
@@ -151,7 +150,7 @@ if (o.again) {
 
 // The look: what was found, in a table short enough to read at a glance.
 if (o.look) {
-  const a = dayKeyOf(FROM), inRange = (k) => k >= a && k <= (range ? dayKeyOf(TO) : `${TO.getFullYear()}-12-31`);
+  const a = dayKey(FROM), inRange = (k) => k >= a && k <= (range ? dayKey(TO) : `${TO.getFullYear()}-12-31`);
   const nice = (k) => new Date(k + 'T12:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }), num = (n) => n.toLocaleString('en');
   const rows = Object.entries(byAgent).map(([n, d]) => { const ks = Object.keys(d).filter((k) => d[k].p?.n).sort(), yr = ks.filter(inRange); return { n, all: ks.reduce((t, k) => t + d[k].p.n, 0), yr: yr.reduce((t, k) => t + d[k].p.n, 0), days: yr.length, first: ks[0], last: ks.at(-1) }; }).filter((r) => r.all).sort((x, y) => y.yr - x.yr || y.all - x.all);
   if (!rows.length) stop('I found no history on this computer. Use --chat to add a claude.ai or ChatGPT export, or --import for another agent.');
@@ -184,7 +183,7 @@ if (o.duet.length) { const codes = o.duet.slice(0, 8).map((d) => { const t = exi
 if (!back && !range) s.before = o.demo ? [{ year: year - 1, prompts: 1204, days: 88, agent: 'Cursor', kind: 'fix' }] : yearsBefore(days, year);
 if (s.prompts < 5) stop(`I only found ${s.prompts} messages for ${LABEL}, which isn't enough for a story. Try another --year, or add a claude.ai export with --chat.`);
 
-const id = P ? `project-${createHash('sha256').update(P).digest('hex').slice(0, 6)}` : mo ? o.month : range ? `${dayKeyOf(FROM)}-to-${dayKeyOf(TO)}` : back ? `last-${back}-days` : o.demo ? `${year}-demo` : year;
+const id = P ? `project-${createHash('sha256').update(P).digest('hex').slice(0, 6)}` : mo ? o.month : range ? `${dayKey(FROM)}-to-${dayKey(TO)}` : back ? `last-${back}-days` : o.demo ? `${year}-demo` : year;
 save(`stats-${id}.json`, JSON.stringify(s, null, 1));
 const file = save(`agents-wrapped-${id}.html`, page(s));
 save(`agents-wrapped-card-${id}.svg`, card(s)); say(`A card for your GitHub profile is in agents-wrapped-card-${id}.svg. Put it in your profile repository and add ![My year](agents-wrapped-card-${id}.svg) to its README.`);
