@@ -327,3 +327,14 @@ h1{font-size:clamp(2.5rem,min(11.6vw,7.4svh),4.5rem)}section:not(.flow) h2{font-
 @keyframes type{from{opacity:0}}
 .term-hero .out .ln:nth-child(1){--n:0}.term-hero .out .ln:nth-child(2){--n:1}.term-hero .out .ln:nth-child(3){--n:2}.term-hero .out .ln:nth-child(4){--n:3}.term-hero .out .ln:nth-child(5){--n:4}.term-hero .out .ln:nth-child(6){--n:5}.term-hero .out .ln:nth-child(7){--n:6}.term-hero .out .ln:nth-child(8){--n:7}
 @media (max-width:860px){.term-hero .body{padding:12px 14px 14px}}
+/* Phones: the three things swipe sideways like New lately, commands stay on one line, and the small terminal card shows its first questions. */
+@media (max-width:860px){
+  .three{display:flex;grid-template-columns:none;overflow-x:auto;scroll-snap-type:x mandatory;gap:16px;margin-inline:calc(-1 * var(--pad));padding:8px var(--pad) 16px;scrollbar-width:none}
+  .three::-webkit-scrollbar{display:none}
+  .three li{flex:0 0 74%;scroll-snap-align:start;display:grid;gap:10px;align-content:start}
+  .three .tile{width:100%;height:auto;max-width:none}
+  .ways li{min-width:0;grid-template-columns:minmax(0,1fr)}.cmd{min-width:0;max-width:100%}
+  .cmd code{white-space:nowrap;overflow-x:auto;overflow-wrap:normal;scrollbar-width:none;-webkit-mask:linear-gradient(90deg,#000 85%,transparent);mask:linear-gradient(90deg,#000 85%,transparent);padding-right:18px}
+  .cmd code::-webkit-scrollbar{display:none}
+  .term{font-size:.6875rem;padding:16px 12px}.term span:nth-child(n+7):not(.h){display:none}
+}
