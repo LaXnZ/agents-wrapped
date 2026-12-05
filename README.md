@@ -175,7 +175,7 @@ Claude Code deletes session files after 30 days by default. This doesn't stop th
 - **Other computers.** `--also <folder>` adds a copied `.claude` folder. Nothing is counted twice.
 - **Git.** `--git` counts commits that credit Claude, for as long as the repo exists.
 
-Chapters that need session files, like models and tools, say how many days they cover. It never changes your settings, your sessions or anything else.
+Chapters that need session files, like models and tools, say how many days they cover. It never changes your sessions. It changes a setting only if you say yes: in the terminal it offers to have Claude Code keep sessions for 400 days instead of 30, and that changes one line of your own `settings.json`, after saving a copy.
 
 ## Safe to use
 

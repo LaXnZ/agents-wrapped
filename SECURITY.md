@@ -34,7 +34,7 @@ Pasted blocks, code blocks, links and file paths are removed before anything is 
 - Your story page, and if you want them, a video and pictures, in `~/agents-wrapped` (or `--out`).
 - A small diary of daily numbers (`diary.json`), so next year still has this year after agents delete old sessions. `--no-diary` turns it off.
 
-Every file is readable only by you (permission 600). It refuses to save inside any agent's folder, refuses to write through a link, and never changes, moves or deletes a history file. Databases are opened in SQLite's immutable mode, which doesn't even create a lock file.
+Every file is readable only by you (permission 600). It refuses to save inside any agent's folder, refuses to write through a link, and never changes, moves or deletes a history file. The one setting it can change is how long Claude Code keeps sessions (`cleanupPeriodDays` in your own `~/.claude/settings.json`), and only when you say yes in the terminal or pass `--keep-sessions`. It saves a copy of the file first and leaves every other setting as it was. The plugin's diary hook, if you switch it on, only reads and saves numbers. Databases are opened in SQLite's immutable mode, which doesn't even create a lock file.
 
 ## No network
 
