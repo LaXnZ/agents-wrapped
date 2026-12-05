@@ -14,11 +14,12 @@ try {
   copyFileSync(join(out, 'agents-wrapped-card-2026-demo.svg'), join(docs, 'profile-card.svg'));
   // The site's pictures: one per chapter it shows, 540 by 960.
   const files = readdirSync(join(out, 'agents-wrapped-2026-demo-pictures')), by = (id) => files.find((f) => f.endsWith(`-${id}.png`));
-  for (const id of ['card', 'squares', 'you', 'weather', 'then', 'rest', 'helpers', 'stop', 'curious', 'plan', 'juggler', 'cowrote']) ff('-i', pic(by(id)), '-vf', 'scale=540:960', '-quality', '82', join(docs, `picture-${id}.webp`));
+  for (const id of ['card', 'squares', 'you', 'weather', 'then', 'rest', 'helpers', 'stop', 'curious', 'plan', 'juggler', 'cowrote', 'workplay', 'yoy']) ff('-i', pic(by(id)), '-vf', 'scale=540:960', '-quality', '82', join(docs, `picture-${id}.webp`));
+  ff('-i', pic(by('poster')), '-vf', 'scale=760:1075', '-quality', '82', join(docs, 'picture-poster.webp'));
   // The README's grid: twelve chapters in two rows on the page colour.
   const grid = ['count', 'year', 'words', 'squares', 'clock', 'weather', 'rest', 'helpers', 'then', 'models', 'crew', 'you'];
   const ins = grid.flatMap((id) => ['-i', pic(by(id))]), scaled = grid.map((_, i) => `[${i}]scale=300:533[s${i}]`).join(';');
   const rows = [0, 6].map((a, r) => `${grid.slice(a, a + 6).map((_, i) => `[s${a + i}]`).join('')}hstack=6[r${r}]`).join(';');
   ff(...ins, '-filter_complex', `${scaled};${rows};[r0][r1]vstack,pad=iw+32:ih+32:16:16:0xf0eee6`, '-frames:v', '1', join(docs, 'chapters.png'));
-  console.log('shots: demo.html, demo.mp4, 12 pictures and chapters.png are fresh');
+  console.log('shots: demo.html, demo.mp4, 15 pictures and chapters.png are fresh');
 } finally { rmSync(out, { recursive: true, force: true }); }

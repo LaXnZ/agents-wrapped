@@ -2,6 +2,16 @@
 
 Every release of Agents Wrapped. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/): a new chapter or option is a minor version, a fix is a patch.
 
+## [1.10.0] - 2026-12-05
+
+### Added
+- **A poster to print**: `01-poster.png`, your spark big on cream paper, A4 at print quality.
+- **A card for your GitHub profile**: plain SVG with your spark, personality and three numbers. No script, no links.
+- **Team wrap**: give `--duet` up to 8 times, and everyone's day becomes rings around yours.
+- **Monthly postcard**: `--month 2026-11` for one month's story and card, from the diary too.
+- Two chapters: **Work and play** and **Year over year**.
+- `--colours 0` to `29` to pick your story's colours yourself.
+
 ## [1.9.0] - 2026-12-05
 
 ### Added
@@ -53,6 +63,7 @@ Every release of Agents Wrapped. The format follows [Keep a Changelog](https://k
 - One run makes three things: the interactive page, a 9:16 video with music, and a picture of every chapter.
 - Installing takes one command, with nothing to clone.
 
+[1.10.0]: https://github.com/LaXnZ/agents-wrapped/compare/v1.9.0...v1.10.0
 [1.9.0]: https://github.com/LaXnZ/agents-wrapped/compare/v1.8.0...v1.9.0
 [1.8.0]: https://github.com/LaXnZ/agents-wrapped/compare/v1.7.0...v1.8.0
 [1.7.0]: https://github.com/LaXnZ/agents-wrapped/compare/v1.6.0...v1.7.0

@@ -212,6 +212,9 @@ body.dark .tone[aria-pressed=true] .i{stroke:var(--ink)}
 .duo-card code{flex:none;font-size:.8125rem;background:rgb(240 238 230/.12);border-radius:4px;padding:6px 8px}
 .dots{position:absolute;top:22%;left:50%;translate:-50% 0;display:flex}.dots i{width:92px;height:92px;border-radius:50%;border:10px dotted #d97757}.dots i+i{border-color:#6a9bcc;margin-left:-34px}
 #new .lead code{font-size:.9em;background:rgb(20 20 19/.08);padding:1px 5px;border-radius:4px}
+.fresh img.poster{aspect-ratio:9/16;object-fit:contain;background:#f0eee6}
+.pc{aspect-ratio:9/16;display:grid;place-items:center;background:var(--ink);border-radius:8px;padding:10px;box-shadow:0 0 0 1px rgb(20 20 19/.15),0 12px 30px rgb(20 20 19/.18)}.pc img{box-shadow:none!important;rotate:none!important;border-radius:6px}
+.fresh p code{font-size:.85em;background:rgb(20 20 19/.08);padding:1px 4px;border-radius:4px}
 /* Moving between sections. The page settles on the start of a section when you stop near one, and each
    block of a section slides up out of a slot, like paper pulled from a printer, as it comes into view.
    Both are off while a link glides the page, and under reduced motion. */
