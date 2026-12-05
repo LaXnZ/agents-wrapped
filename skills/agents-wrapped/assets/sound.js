@@ -23,11 +23,14 @@ const Sound = (() => {
   const wire = (end) => { const lim = ac.createDynamicsCompressor(), fb = ac.createGain(); bus = ac.createGain(); echo = ac.createDelay(1); echo.delayTime.value = BEAT * 0.75; fb.gain.value = 0.33; echo.connect(fb).connect(echo); echo.connect(bus); bus.connect(lim).connect(end); };
   const land = (at) => [0, 4, 7, 12].forEach((n, i) => voice(hz(n + 12 + mood.root), at + i * 0.06, 0.9, { gain: 0.06, wet: 0.6 }));
   return {
-    /** Your year as a track: every day is one note. Busy days are higher, louder and brighter, days off are rests. */
+    /** Your year as a track: every day is one note. Busy days are higher, louder and brighter, days off are rests.
+     *  A short rising chord opens it, and the day of your first message rings out longer than any other. */
     track(daily, rate) {
-      const live = [ac, bus, echo], per = 0.16, seconds = daily.length * per + 3, off = new window.OfflineAudioContext(2, Math.ceil(seconds * rate), rate); ac = off;
+      const live = [ac, bus, echo], per = 0.16, intro = 1.3, seconds = intro + daily.length * per + 3, off = new window.OfflineAudioContext(2, Math.ceil(seconds * rate), rate); ac = off;
       const end = ac.createGain(); end.connect(ac.destination); wire(end); bus.gain.value = 0.8; const most = Math.max(1, ...daily), SCALE = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24];
-      daily.forEach((n, i) => { const at = 0.4 + i * per; if (i % 7 === 0) voice(hz(CHORDS[((i / 28) | 0) % 4][0] - 12), at, per * 6.5, { gain: 0.07, cut: 500, wet: 0 }); if (!n) return; const k = Math.sqrt(n / most); voice(hz(SCALE[Math.round(k * 10)] + CHORDS[((i / 28) | 0) % 4][0]), at, 0.4 + k * 0.7, { type: 'triangle', gain: 0.03 + 0.09 * k, wet: 0.35, cut: 1200 + 2600 * k }); });
+      const root = CHORDS[0][0], first = daily.findIndex(Boolean);
+      [0, 4, 7, 12].forEach((x, n) => voice(hz(root + x), 0.2 + n * 0.22, 1.4 - n * 0.2, { type: 'triangle', gain: 0.06, wet: 0.5, cut: 2400 }));
+      daily.forEach((n, i) => { const at = intro + 0.4 + i * per; if (i === first) { voice(hz(root + 12), at, 1.8, { type: 'triangle', gain: 0.13, wet: 0.6, cut: 3600 }); voice(hz(root + 19), at + 0.05, 1.5, { type: 'triangle', gain: 0.06, wet: 0.6, cut: 3600 }); return; } if (i % 7 === 0) voice(hz(CHORDS[((i / 28) | 0) % 4][0] - 12), at, per * 6.5, { gain: 0.07, cut: 500, wet: 0 }); if (!n) return; const k = Math.sqrt(n / most); voice(hz(SCALE[Math.round(k * 10)] + CHORDS[((i / 28) | 0) % 4][0]), at, 0.4 + k * 0.7, { type: 'triangle', gain: 0.03 + 0.09 * k, wet: 0.35, cut: 1200 + 2600 * k }); });
       [ac, bus, echo] = live; return off.startRendering();
     },
     /** The same music for the video, made all at once instead of while you watch. */
