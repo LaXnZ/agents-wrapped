@@ -418,6 +418,21 @@ const CHAPTERS = [
     card: () => { const m = [...S.months].sort((a, b) => b.prompts - a.prompts)[0]; return { lead: 'My busiest month', big: MONTH[+m.key.slice(5) - 1], tail: `${s_(m.prompts, 'message')} on ${s_(m.days, 'day')}`, q: { month: monthOf(m.key) } }; },
   },
   {
+    id: 'seasons', icon: 'calendar', title: 'Seasons', bg: C.oat, mood: { root: 2, level: 2 }, when: () => YEAR && S.months.filter((m) => m.prompts).length >= 6,
+    q() { const Q = [0, 1, 2, 3].map((i) => ({ k: i, v: S.months.filter((m) => ((+m.key.slice(5) - 1) / 3 | 0) === i).reduce((a, m) => a + m.prompts, 0), c: [C.sky, C.olive, C.kraft, C.fig][i] })); return { cols: share(Q, STRIPS), on: 0 }; }, art: A.stacks,
+    over: (ctx, b, q, fg) => q.cols.forEach((c, i) => { const w = b.w / 4; label(ctx, ['Jan to Mar', 'Apr to Jun', 'Jul to Sep', 'Oct to Dec'][i], b.x + w * (i + 0.5), b.y + b.h - 10 * b.k, Math.min(14 * b.k, w * 0.2), fg); }),
+    body(api, q) {
+      const NAME = ['January to March', 'April to June', 'July to September', 'October to December'], t = q.cols.reduce((a, c) => a + c.v, 0) || 1, loud = q.cols.reduce((a, c) => (c.v > a.v ? c : a)), quiet = q.cols.reduce((a, c) => (c.v < a.v ? c : a));
+      const about = (c) => `${s_(c.v, 'message')}, ${pct(c.v / t)} of your year.${c === loud ? ' Your loudest season.' : c === quiet ? ' Your quietest, and that is fine.' : ''}`;
+      q.say = one(NAME, NAME[loud.k]); q.tail = room(tail(about(loud)), q.cols.map(about));
+      const set = (i) => { const c = q.cols[i]; q.on = i; q.lead.textContent = c === loud ? 'Your loudest season was' : 'Then came'; q.say.textContent = NAME[i]; q.tail.textContent = about(c); }; q.set = set;
+      setTimeout(() => set(loud.k)); return [q.lead = lead('Your loudest season was'), q.say, q.tail, h('div', { class: 'act' }, q.pick = choices('Seasons', ['Jan to Mar', 'Apr to Jun', 'Jul to Sep', 'Oct to Dec'], loud.k, set))];
+    },
+    act: { icon: 'calendar', label: 'Next season', run: (api, q) => another(q.pick) },
+    drag(q, b, x) { const i = clamp(((x - b.x) / b.w) * 4, 0, 3) | 0; if (i !== q.on) q.pick.children[i].click(); },
+    card: () => { const Q = [0, 1, 2, 3].map((i) => S.months.filter((m) => ((+m.key.slice(5) - 1) / 3 | 0) === i).reduce((a, m) => a + m.prompts, 0)), i = Q.indexOf(Math.max(...Q)); return { lead: 'My loudest season', big: ['January to March', 'April to June', 'July to September', 'October to December'][i], tail: `${fmt(Q[i])} messages` }; },
+  },
+  {
     id: 'workplay', icon: 'clock', title: 'Work and play', bg: MINE.pale(1), mood: { root: 2, level: 1 }, when: () => S.workplay && S.workplay.work + S.workplay.play >= 100,
     q: () => ({ p: 0, a: S.workplay.work, b: S.workplay.play, ca: C.navy, cb: C.fig, la: 'working hours', lb: 'evenings and weekends' }), art: A.piles, over: pileLabels,
     body: () => { const k = S.workplay.play / (S.workplay.work + S.workplay.play); return [lead(k > 0.5 ? 'Mostly after hours' : 'Mostly in working hours'), one(pct(k) + ' after hours', pct(k) + ' after hours'), tail(`${s_(S.workplay.work, 'message')} on weekdays from 9 to 6, and ${s_(S.workplay.play, 'message')} in the evenings and at weekends. ${k > 0.5 ? 'This is something you choose to do.' : 'It is part of your working day.'}`)]; },
