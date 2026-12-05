@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, symlinkSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync, statSync, symlinkSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -92,6 +92,23 @@ test('the profile card is plain SVG that loads nothing', () => {
   const s = tell(demoDays(2026), { from: new Date(2026, 0, 1), to: new Date(2026, 11, 31), name: '<script>x</script>', label: '2026' }), svg = card(s);
   assert.ok(!/<script|href=|url\(|@import|https?:\/\/(?!www\.w3\.org\/2000\/svg)/i.test(svg), 'the card must not load or run anything');
   assert.ok(!svg.includes('<script>x'), 'a name is escaped'); assert.match(svg, /6,500/); assert.equal((svg.match(/<path /g) || []).length, 365);
+});
+
+test('a project, a month from the diary, and a time capsule opened a year later', () => {
+  const h = makeHome(), o = join(h, 'agents-wrapped'), page = (f) => readFileSync(join(o, f), 'utf8');
+  // A guess sealed in 2024 opens in the 2025 story.
+  mkdirSync(o, { recursive: true }); writeFileSync(join(o, 'capsule.json'), JSON.stringify({ about: 'x', 2024: ['More than 5 messages'] }));
+  const y = run(h, '--year', '2025'); assert.equal(y.status, 0, y.stderr);
+  assert.match(page('agents-wrapped-2025.html'), /"capsule":\{"year":2024,"guesses":\["More than 5 messages"\]/);
+  // One month, built from the diary alone.
+  const m = run(h, '--again', '--month', '2025-03'); assert.equal(m.status, 0, m.stderr); assert.match(page('agents-wrapped-2025-03.html'), /"label":"March 2025"/);
+  // One project: labelled Project, its name nowhere, and the all-projects diary left alone.
+  const before = readFileSync(join(o, 'diary.json'), 'utf8'), dir = mkdtempSync(join(tmpdir(), 'wrapped-project-'));
+  const p = run(h, '--project', '/Users/ZEBRA/project', '--year', '2025', '--out', dir); assert.equal(p.status, 0, p.stderr);
+  const f = readdirSync(dir).find((x) => /^agents-wrapped-project-[0-9a-f]{6}\.html$/.test(x)); assert.ok(f, readdirSync(dir).join());
+  const html = readFileSync(join(dir, f), 'utf8'); assert.match(html, /"label":"Project"/); assert.ok(!/zebra/i.test(html + p.stdout + p.stderr), 'the project name got out');
+  assert.ok(!existsSync(join(dir, 'diary.json')), 'a project story must not write the diary'); assert.equal(readFileSync(join(o, 'diary.json'), 'utf8'), before);
+  rmSync(dir, { recursive: true, force: true }); rmSync(h, { recursive: true, force: true });
 });
 
 test('the story adds up', () => {
@@ -186,11 +203,12 @@ test('different people get different stories, and the same person always gets th
 // GitHub's Windows machines have no graphics card, so drawing the video there takes longer than the run allows.
 // Every other test runs on Windows; the video is checked on macOS and Linux.
 test('it makes a video with music, a track and a picture of every chapter', { skip: (!browsers().length && 'no browser here') || (process.platform === 'win32' && process.env.CI && 'video is checked on macOS and Linux in CI') }, () => {
-  const h = mkdtempSync(join(tmpdir(), 'film-')), r = spawnSync(process.execPath, [CLI, '--no-open', '--demo', '--year', '2025', '--name', 'Nilu'], { env: { ...process.env, ...env(h), CHROME_PATH: browsers()[0] }, encoding: 'utf8', timeout: 8 * 60000 }); assert.equal(r.status, 0, r.stderr);
+  const h = mkdtempSync(join(tmpdir(), 'film-')), r = spawnSync(process.execPath, [CLI, '--no-open', '--demo', '--year', '2025', '--name', 'Nilu', '--shapes'], { env: { ...process.env, ...env(h), CHROME_PATH: browsers()[0] }, encoding: 'utf8', timeout: 8 * 60000 }); assert.equal(r.status, 0, r.stderr);
   const o = join(h, 'agents-wrapped'), v = readFileSync(join(o, 'agents-wrapped-2025-demo.mp4')), pics = readdirSync(join(o, 'agents-wrapped-2025-demo-pictures'));
   assert.equal(v.toString('latin1', 4, 8), 'ftyp'); for (const t of ['avcC', 'stss', 'mdat']) assert.ok(v.includes(t), t); assert.ok(v.length > 2e6);
   const w = readFileSync(join(o, 'agents-wrapped-2025-demo-track.wav')); assert.equal(w.toString('latin1', 0, 4) + w.toString('latin1', 8, 12), 'RIFFWAVE'); assert.ok(w.length > 1e6, 'the track has a year of notes');
-  assert.ok(pics.length > 10, pics.join()); for (const p of pics) { const b = readFileSync(join(o, 'agents-wrapped-2025-demo-pictures', p)); assert.deepEqual([b.readUInt32BE(16), b.readUInt32BE(20)], /poster/.test(p) ? [2480, 3508] : [1080, 1920], p); }
+  assert.ok(pics.length > 10, pics.join()); for (const p of pics) { const b = readFileSync(join(o, 'agents-wrapped-2025-demo-pictures', p)); assert.deepEqual([b.readUInt32BE(16), b.readUInt32BE(20)], /poster/.test(p) ? [2480, 3508] : /-square\.png$/.test(p) ? [1080, 1080] : /-wide\.png$/.test(p) ? [1920, 1080] : [1080, 1920], p); }
+  assert.ok(pics.some((p) => p.endsWith('-square.png')) && pics.some((p) => p.endsWith('-wide.png')), 'square and wide pictures');
   if (process.platform !== 'win32') for (const f of files(o)) assert.equal(statSync(f).mode & 0o077, 0, f);
   rmSync(h, { recursive: true });
 });
