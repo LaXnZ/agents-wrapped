@@ -36,8 +36,9 @@ const saw = (b, q) => {
 };
 /** The book's frame: a 2 by 3 cover with a narrow spine to its left, in the story's own colour. As it opens it moves right and shrinks a little, so the open spread fits. */
 const tome = (b, q) => { const e = ease(clamp(q?.p || 0)), h0 = Math.min(b.h * 0.94, b.w * 1.2), w0 = h0 / 1.5, k = lerp(1, Math.min(1, (b.w * 0.94) / (2 * w0 * 1.07)), e), w = w0 * k, h = h0 * k; return { w, h, x: lerp(b.cx - w / 2 + w * 0.03, b.cx + w * 0.035, e), y: b.cy - h / 2, sp: w * 0.07, cloth: MINE.deep }; };
-/** The receipt's paper: 24 rows down the middle, of which the drag has printed some. Shared with the words drawn on it. */
-const till = (b, q) => { const rows = 24, lh = b.h / rows, w = Math.min(b.w * 0.86, b.h * 0.62); return { rows, lh, w, x: b.cx - w / 2, shown: Math.max(9, Math.round(clamp(q.p) * rows)) }; };
+/** The receipt: till paper fed out of a slot at the top, as many rows long as its lines plus a barcode. The words are drawn over it. */
+const till = (b, q) => { const rows = q.rows || 24, slot = b.h * 0.035, lh = Math.min((b.h * 0.96 - slot) / rows, b.w * 0.052), w = Math.min(b.w * 0.88, lh * 21);
+  return { rows, lh, w, x: b.cx - w / 2, top: b.y + slot, slot, len: lh * Math.max(6, Math.round(clamp(q.p) * rows)) }; };
 const A = {
   /** Your languages: one thread per strip, coloured by file type. Loose and wavy until you pull them tight. */
   weave(i, b, t, q) {
@@ -92,11 +93,12 @@ const A = {
     if (i < page + cover + spine) { const x = g.x - g.sp + (g.sp * (i - page - cover + 0.5)) / spine; return [x, g.y, x, g.y + g.h, g.sp / spine + 0.6, g.sp / spine + 0.6, mix(g.cloth, C.ink, 0.35), 1]; }
     return gone(b.cx, b.cy);
   },
-  /** Your receipt: a strip of till paper that prints downwards as you drag. The words are drawn over it. */
+  /** Your receipt: a strip of till paper that feeds out of the slot as you drag. The words are drawn over it. */
   receipt(i, b, t, q) {
-    const g = till(b, q); if (i >= g.rows) return gone(b.cx, b.y);
-    const y = b.y + (i + 0.5) * g.lh, torn = i === g.shown - 1 ? 0.92 + 0.08 * noise(i) : 1;
-    return [g.x, y, g.x + g.w * torn, y, g.lh * 1.08, g.lh * 1.08, C.white, i < g.shown ? 1 : 0];
+    // Upright strips side by side, so the sides are straight and the bottom tears unevenly, like a real till roll.
+    const g = till(b, q), n = 72; if (i >= n) return gone(b.cx, b.y);
+    const x = g.x + ((i + 0.5) / n) * g.w, w = (g.w / n) * 1.3, end = g.top + g.len * (0.985 + 0.025 * noise(i + 7)) + (i % 2 ? g.lh * 0.12 : 0);
+    return [x, g.top - g.lh * 0.4, x, end, w, w, C.white, 1];
   },
   /** Show, don't tell: every picture you sent, as a small photo dropped on the table. */
   photos(i, b, t, q) {

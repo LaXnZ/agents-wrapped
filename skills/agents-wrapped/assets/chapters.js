@@ -432,11 +432,18 @@ const CHAPTERS = [
     card: () => ({ lead: 'My year as a book', big: bookTitle(), tail: `by ${S.name || 'me'} and my agents`, q: { p: 0 } }),
   },
   {
-    id: 'receipt', icon: 'file', title: 'Your receipt', bg: C.kraft, mood: { root: 4, level: 1 }, when: () => S.bill && S.bill.usd >= 1, q: () => ({ p: 0 }), art: A.receipt,
+    id: 'receipt', icon: 'file', title: 'Your receipt', bg: C.kraft, mood: { root: 4, level: 1 }, when: () => S.bill && S.bill.usd >= 1, q: () => ({ p: 0, rows: receipt().length + 5 }), art: A.receipt,
     over(ctx, b, q, fg) {
-      const g = till(b, q), L = receipt(), sz = g.lh * 0.6, ink = rgb(C.ink), pad = g.w * 0.07;
-      ctx.save(); ctx.font = `600 ${sz}px ui-monospace,"SF Mono",Menlo,monospace`; ctx.textBaseline = 'middle'; ctx.fillStyle = ink;
-      L.forEach(([a, z, c], r) => { if (r + 1 >= g.shown) return; const y = b.y + (r + 1.5) * g.lh; if (c) { ctx.textAlign = 'center'; ctx.fillText(a, b.cx, y); } else { ctx.textAlign = 'left'; ctx.fillText(a, g.x + pad, y); ctx.textAlign = 'right'; ctx.fillText(z, g.x + g.w - pad, y); } });
+      const g = till(b, q), L = receipt(), sz = g.lh * 0.62, pad = g.w * 0.08, x0 = g.x + pad, x1 = g.x + g.w - pad, shown = g.len / g.lh, mono = (wt, z) => `${wt} ${z}px ui-monospace,"SF Mono",Menlo,monospace`;
+      ctx.save(); ctx.textBaseline = 'middle'; ctx.fillStyle = rgb(C.ink);
+      L.forEach(([a, z, c], r) => { if (r + 1 > shown) return; const y = g.top + (r + 0.75) * g.lh, total = a === 'Total'; ctx.font = mono(total ? 700 : 500, total ? sz * 1.3 : sz);
+        if (c) { ctx.textAlign = 'center'; ctx.fillText(a, b.cx, y); } else { ctx.textAlign = 'left'; ctx.fillText(a, x0, y); ctx.textAlign = 'right'; ctx.fillText(z, x1, y); } });
+      // The barcode at the foot: one thin line for every day of the year, darker on busier days.
+      const br = L.length + 0.5; if (shown >= br + 3) { const y = g.top + br * g.lh, hgt = g.lh * 2.2, bw = Math.max(0.8, ((x1 - x0) / DAYS) * 0.7);
+        for (let d = 0; d < DAYS; d++) { const n = S.daily[d] || 0; ctx.globalAlpha = n ? 0.3 + 0.7 * Math.sqrt(Math.min(1, n / BUSY)) : 0.07; ctx.fillRect(x0 + (d / DAYS) * (x1 - x0), y, bw, hgt); }
+        ctx.globalAlpha = 0.7; ctx.font = mono(500, sz * 0.8); ctx.textAlign = 'center'; ctx.fillText(`every day of ${S.label}`, b.cx, y + hgt + g.lh * 0.7); ctx.globalAlpha = 1; }
+      // The slot the paper comes out of.
+      ctx.fillStyle = rgb(C.ink); ctx.beginPath(); ctx.roundRect(g.x - g.w * 0.06, b.y, g.w * 1.12, g.slot, g.slot / 2); ctx.fill();
       ctx.restore();
     },
     body: () => [lead('At list prices, your year would have cost'), one(usd(S.bill.usd), usd(S.bill.usd)), tail(`${tok(S.bill.tokens)} tokens, ${Math.round((S.bill.cr / S.bill.tokens) * 100)}% of them context read back from the cache. Claude models only, at Anthropic’s published prices.${S.bill.other ? ' Other models are counted, not priced.' : ''} What you really paid depends on your plan.`)],
