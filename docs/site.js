@@ -88,7 +88,7 @@ box_.addEventListener('close', () => { show_.removeAttribute('src'); if (history
 const film = $('video'), hear = $('#hear'); new IntersectionObserver(([e]) => (e.isIntersecting && !calm.matches ? film.play().catch(() => {}) : film.pause()), { threshold: 0.3 }).observe(film);
 hear.onclick = () => { film.muted = !film.muted; film.play(); hear.replaceChildren(icon(film.muted ? 'loud' : 'quiet'), h('span', null, film.muted ? 'Turn the sound on' : 'Turn the sound off')); };
 for (const b of document.querySelectorAll('.cmd .copy')) b.addEventListener('click', async () => {
-  const say_ = b.querySelector('span'), code = b.parentNode.querySelector('code');
+  const say_ = b.querySelector('span'), code = b.closest('.cmd').querySelector('code');
   try { await navigator.clipboard.writeText(code.textContent.trim()); say_.textContent = 'Copied'; } catch { getSelection().selectAllChildren(code); say_.textContent = 'Selected'; }
   setTimeout(() => (say_.textContent = 'Copy'), 1800);
 });
