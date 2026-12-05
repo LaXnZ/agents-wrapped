@@ -337,6 +337,18 @@ const CHAPTERS = [
     card: () => ({ lead: 'While I waited, they', big: S.tools[0][0].toLowerCase(), tail: s_(S.tools[0][1], 'time'), q: { p: 1 } }),
   },
   {
+    id: 'langs', icon: 'write', title: 'Your languages', bg: C.oat, mood: { root: 2, level: 2 }, when: () => S.langs.length >= 2 && S.langs.reduce((n, l) => n + l[1], 0) >= 20,
+    q: () => ({ p: 0, on: null, parts: (() => { let left = STRIPS; const t = S.langs.reduce((n, l) => n + l[1], 0); return S.langs.map(([name, v], i) => { const n = i === S.langs.length - 1 ? left : Math.max(8, Math.round((v / t) * STRIPS)); left -= n; return { name, n, c: [C.navy, C.clay, C.olive, C.fig][i] }; }); })() }), art: A.weave,
+    body(api, q) {
+      const t = S.langs.reduce((n, l) => n + l[1], 0), about = (i) => `${S.langs[i][0]}: ${pct(S.langs[i][1] / t)} of the files your agents edited.`, first = `Then ${list(S.langs.slice(1).map((l) => l[0]))}. Only the kind of file is counted, never its name. ${COUNTED}`;
+      q.tail = room(tail(first), [first, ...S.langs.map((_, i) => about(i))]);
+      const pick = (i) => { q.on = i; q.tail.textContent = about(i); Sound.count(S.langs[i][1] / S.langs[0][1]); };
+      return [lead('Mostly, you wrote'), one(S.langs[0][0], S.langs[0][0]), q.tail, h('div', { class: 'act' }, choices('Languages', S.langs.map((l) => l[0]), -1, pick))];
+    },
+    act: { icon: 'write', label: 'Pull them tight', axis: 'x', len: 1800, ask: ['What did you write in?', 'Your languages', 'Drag across to pull the threads tight.'], step: (api, q, k) => (q.p = k) },
+    card: () => ({ lead: 'Mostly, I wrote', big: S.langs[0][0], tail: `then ${list(S.langs.slice(1).map((l) => l[0]))}`, q: { p: 1 } }),
+  },
+  {
     id: 'helpers', icon: 'people', title: 'Your helpers', bg: MINE.pale(1), mood: { root: 2, level: 2 }, when: () => S.work.helpers >= 15, q: () => ({ p: 0, n: Math.min(STRIPS, S.work.helpers) }), art: A.swarm,
     over: (ctx, b, q, fg) => { ctx.fillStyle = fg; ctx.beginPath(); ctx.arc(b.cx, b.cy, 7 * b.k, 0, TAU); ctx.fill(); label(ctx, 'you', b.cx, b.cy + 20 * b.k, 12 * b.k, fg); },
     body: () => [lead('You sent out'), one(s_(S.work.helpers, 'helper'), s_(S.work.helpers, 'helper')), tail(`Sub agents that went off to read, search and check, then came back with one answer.${S.helperBest.n > 1 ? ` The most in one day was ${fmt(S.helperBest.n)}, on ${dayName(S.helperBest.day)}.` : ''} ${COUNTED}`)],

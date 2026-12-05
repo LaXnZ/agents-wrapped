@@ -28,6 +28,12 @@ function layWords(q, b, count, per = 7) {
 }
 
 const A = {
+  /** Your languages: one thread per strip, coloured by file type. Loose and wavy until you pull them tight. */
+  weave(i, b, t, q) {
+    let c = 0, at = 0; while (c < q.parts.length - 1 && i >= at + q.parts[c].n) at += q.parts[c++].n;
+    const part = q.parts[c], x = b.x + ((i + 0.5) / STRIPS) * b.w, loose = (1 - ease(clamp(q.p))) * b.w * 0.05, ph = i * 0.7 + t * 0.6, dim = q.on !== null && q.on !== c ? 0.2 : 1;
+    return [x + Math.sin(ph) * loose, b.y + b.h * 0.08, x + Math.sin(ph + 2) * loose, b.y + b.h * 0.92, 1.6 * b.k, 1.6 * b.k, part.c, dim];
+  },
   /** Team: everyone's clock of the day as a ring, you in the middle and each friend further out. */
   team(i, b, t, q) {
     const n = q.clocks.length, per = Math.floor(STRIPS / n), who = Math.min(n - 1, (i / per) | 0), j = i - who * per; if (who === n - 1 && j >= per) return gone(b.cx, b.cy);
