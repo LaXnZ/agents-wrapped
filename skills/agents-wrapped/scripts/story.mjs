@@ -71,7 +71,8 @@ export function tell(days, { from, to, name = '', label, note = '' }) {
   // Things went wrong: only phrases from the fixed list, and how often agents said you were right.
   s.oops = { broke: phrases['not working'] || 0, again: phrases['try again'] || 0, sorry: phrases.sorry || 0 };
   s.weather = Object.fromEntries(Object.entries(MOOD).map(([k, ws]) => [k, ws.reduce((n, w) => n + (phrases[w] || 0), 0)])); s.typos = { total: total(typos), top: top(typos, 6) };
-  s.projects = { count: Object.keys(projects).length, share: total(projects) ? (top(projects, 1)[0]?.[1] || 0) / total(projects) : 0 };
+  // Shares of the biggest projects, for the juggler's ball sizes. Only numbers: projects are never named or kept.
+  s.projects = { count: Object.keys(projects).length, share: total(projects) ? (top(projects, 1)[0]?.[1] || 0) / total(projects) : 0, shares: total(projects) ? top(projects, 12).map(([, n]) => Math.round((n / total(projects)) * 1000) / 1000) : [] };
   s.agents = Object.entries(agents).filter(([, a]) => a.prompts).sort((a, b) => b[1].prompts - a[1].prompts).map(([n, a]) => ({ name: n, ...a }));
   const replies = Object.values(models).reduce((n, m) => n + m.replies, 0) || 1;
   s.models = Object.entries(models).filter(([, m]) => m.replies).sort((a, b) => b[1].replies - a[1].replies).slice(0, 5).map(([n, m]) => ({ name: n, replies: m.replies, share: m.replies / replies, days: m.days, first: m.first, month: top(m.by, 1)[0]?.[0] }));

@@ -43,6 +43,11 @@ const till = (b, q) => { const rows = q.rows || 24, slot = b.h * 0.035, lh = Mat
 const WARP = 300;
 const loom = (b, q) => { const gap = b.w * 0.035, x0 = b.x + b.w * 0.02, x1 = b.x + b.w * 0.98, room = x1 - x0 - gap * (q.parts.length - 1); let x = x0;
   const groups = q.parts.map((p) => { const w = (room * p.n) / WARP, g = { x, w, th: Math.min((w / p.n) * 0.62, 3.2 * b.k) }; x += w + gap; return g; }); return { x0, x1, top: b.y + b.h * 0.15, groups }; };
+/** Where each juggled ball is now. Throws rise with the drag; before it, the balls wait in the two hands. Shared with the label over the biggest. */
+const juggle = (b, q, t) => { const sh = (q.shares || []).length ? q.shares : [1], n = Math.min(12, Math.max(3, q.n || sh.length)), top = Math.max(...sh), k = ease(clamp(q.p)), R = Math.min(b.w, b.h);
+  const hl = b.x + b.w * 0.2, hr = b.x + b.w * 0.8, base = b.y + b.h * 0.86, H = b.h * 0.72 * (0.12 + 0.88 * k);
+  return { hl, hr, base, balls: Array.from({ length: n }, (_, i) => { const s = sh[i] ?? sh.at(-1) * 0.6, r = R * (0.025 + 0.05 * Math.sqrt(s / top)), u = (t * 0.35 + i / n) % 1, back = u >= 0.5, v = back ? (u - 0.5) * 2 : u * 2;
+    const x = back ? lerp(hr, hl, v) : lerp(hl, hr, v), y = base - H * (back ? 0.82 : 1) * 4 * v * (1 - v) - (i % 2) * R * 0.01; return { x, y, r, s }; }) }; };
 const A = {
   /** Your languages: one thread per strip, coloured by file type. Loose and wavy until you pull them tight. */
   weave(i, b, t, q) {
@@ -130,9 +135,10 @@ const A = {
   },
   /** Juggler: one paper ball for each project, thrown up and around. */
   arch(i, b, t, q) {
-    const balls = q.n, ball = i % balls, m = Math.ceil(STRIPS / balls), j = (i / balls) | 0, k = ease(clamp(q.p * 1.3 - (ball / balls) * 0.3));
-    const a = PI + ((((ball + 0.5) / balls) + t * 0.05) % 1) * PI, cx = b.cx + Math.cos(a) * b.w * 0.4 * k, cy = b.y + b.h * 0.92 + Math.sin(a) * b.h * 0.8 * k, r = Math.min(b.w, b.h) * (balls > 12 ? 0.035 : 0.06);
-    return ray(cx, cy, (j / m) * TAU + t, 0, r, r * 0.5, 0, PAPERS[ball % 5], 1);
+    // A juggling cascade: each ball flies from one hand to the other and back on two arcs, sized by its project's share.
+    if (!i) q.at = t; // the label over the biggest ball uses the same moment
+    const J = juggle(b, q, t), n = J.balls.length, per = Math.floor(STRIPS / n), ball = Math.min(n - 1, (i / per) | 0), j = i - ball * per; if (ball === n - 1 && j >= per) return gone(b.cx, b.cy);
+    const B = J.balls[ball]; return ray(B.x, B.y, (j / per) * TAU + t * 0.6, 0, B.r, B.r * 0.5, 0, PAPERS[ball % 5], 1);
   },
   /** What it co-wrote: one strip for each commit, climbing a branch drawing like a git graph. */
   branch(i, b, t, q) {

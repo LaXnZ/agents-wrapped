@@ -485,7 +485,9 @@ const CHAPTERS = [
     card: () => ({ lead: 'I made', big: s_(S.work.plans, 'plan'), tail: 'before building', q: { p: 1 } }),
   },
   {
-    id: 'juggler', icon: 'shuffle', title: 'Juggler', bg: MINE.pale(2), mood: { root: 7, level: 2 }, when: () => S.projects.count >= 3, q: () => ({ p: 0, n: Math.min(40, S.projects.count) }), art: A.arch,
+    id: 'juggler', icon: 'shuffle', title: 'Juggler', bg: MINE.pale(2), mood: { root: 7, level: 2 }, when: () => S.projects.count >= 3, q: () => ({ p: 0, n: Math.min(12, S.projects.count), shares: S.projects.shares || [] }), art: A.arch,
+    over(ctx, b, q, fg) { const J = juggle(b, q, q.at ?? 4), big = J.balls[0]; ctx.lineWidth = 3 * b.k; ctx.strokeStyle = fg; ctx.lineCap = 'round'; for (const x of [J.hl, J.hr]) { ctx.beginPath(); ctx.arc(x, J.base + b.h * 0.03, b.w * 0.07, 0.15 * PI, 0.85 * PI); ctx.stroke(); }
+      if (q.p > 0.3) label(ctx, pct(S.projects.share), big.x, big.y - big.r - 12 * b.k, 13 * b.k, fg); },
     body: () => [lead('You kept juggling'), one(s_(S.projects.count, 'project'), s_(S.projects.count, 'project')), tail(`Your biggest had ${pct(S.projects.share)} of your messages. Only the number is kept, never a name or a folder.`)],
     act: { icon: 'shuffle', label: 'Throw them up', axis: 'y', len: 1600, ask: ['How many at once?', 'Throw them up', 'Drag up to keep every project in the air.'], step: (api, q, k) => (q.p = k) },
     card: () => ({ lead: 'I juggled', big: s_(S.projects.count, 'project'), tail: 'this year', q: { p: 1 } }),
