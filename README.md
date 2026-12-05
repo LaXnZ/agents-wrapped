@@ -235,11 +235,29 @@ The note from Claude near the end is the only text written about you. Claude wri
 
 ```
 skills/agents-wrapped/
-  SKILL.md           what Claude does, step by step
-  scripts/           reading every agent, turning prompts into counts, the story, the page, the video
-  assets/            the strips and every picture they make, the chapters, music, fonts and icons
-docs/                the website and the demo
-tests/               npm test
+  SKILL.md             what Claude does, step by step
+  references/          the import format for other agents
+  scripts/
+    wrapped.mjs        the command: the setup, reading, the page, the video, where files go
+    ui.mjs             how it looks in a terminal: questions, bars, your year drawn in colour
+    keep.mjs           how long Claude Code keeps sessions, and keeping them longer if you say yes
+    sources.mjs        Claude Code, git and chat exports
+    agents.mjs         every other agent
+    text.mjs           turns a prompt into counts
+    days.mjs           numbers per day, joining them, and the diary
+    story.mjs          totals, records, and the receipt's list prices
+    person.mjs         what makes someone different: personality, own chapters, colours
+    page.mjs           puts it all into one safe HTML file
+    export.mjs         makes the video, pictures and track with a browser already there
+    card.mjs, duet.mjs, icon.mjs, demo.mjs   the profile card, duet codes, the tab icon, the made up year
+  assets/              the strips and every picture they make, the chapters, music, fonts and icons
+hooks/hooks.json       the plugin's diary hook, which does nothing unless you switch it on
+docs/                  the website and the demo
+scripts/site.mjs       rebuilds the website's live numbers (npm run site)
+scripts/shots.mjs      remakes the demo, its video and every picture here (npm run shots)
+tests/
+  wrapped.test.mjs     safety, every agent, every option (npm test)
+  terminal.test.mjs    the setup, answered at a real terminal in a made up home (needs python3)
 ```
 
 No build step and no dependencies. Run `npm test` after a change. To add an agent, write a reader in `agents.mjs` (most are 10 to 30 lines) and add a sample to `tests/home.mjs`. [CONTRIBUTING.md](CONTRIBUTING.md) has the rest.

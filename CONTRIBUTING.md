@@ -34,8 +34,17 @@ Chapters live in `skills/agents-wrapped/assets/chapters.js`. A screen:
 - works with reduced motion, and on a phone,
 - can be finished with the keyboard alone (the main button does the action, then turns into Next), and has no accessibility errors in a checker like axe,
 - hides itself when the person has no data for it, and says how many days it covers when it needs session files.
+- shows only what the numbers can answer. If a claim can't be checked (like a guess about late nights with no earlier year), leave it out rather than guess.
 
 Try it with `npm run demo`, which plays a made up year.
+
+## The terminal setup
+
+When a person runs it in a terminal, `scripts/wrapped.mjs` asks its questions with the helpers in `scripts/ui.mjs` (`text`, `select`, `pick`). Every question needs a default, because without a terminal (an agent, a script, CI) it takes the default and asks nothing.
+
+If you add or move a question, update `tests/terminal.test.mjs`. It answers the setup with real key presses at a pseudo terminal, in a made up home, through `tests/drive.py`. It needs `python3` and skips on Windows.
+
+Anything that changes a setting must ask first, default to no, keep every other setting, and save a copy first, like `scripts/keep.mjs`. The tests check that only that file writes there.
 
 ## Words
 

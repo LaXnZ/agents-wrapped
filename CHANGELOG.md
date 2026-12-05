@@ -2,6 +2,24 @@
 
 Every release of Agents Wrapped. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/): a new chapter or option is a minor version, a fix is a patch.
 
+## [1.17.0] - 2026-12-05
+
+### Added
+- **A setup in the terminal.** Run by a person, it asks before making anything: your first name (from git, editable), older history to add, the music, which part of your history (only years with messages), which agents to include, and where to save. It draws your real year in the terminal, then asks Make my wrap or Stop here. Bars fill in place, and it ends with a list of what was made. Run by an agent, it asks nothing, as before.
+- **Keep sessions longer, if you say yes.** Claude Code deletes sessions after 30 days. The setup offers 400 days instead (`--keep-sessions` does it without asking). It changes only `cleanupPeriodDays` in your own settings.json, keeps every other setting and saves a copy first.
+- **Older history in the setup:** commits made with Claude, a claude.ai or ChatGPT export, or a .claude folder from a backup or another computer.
+- **A diary that fills itself in** after each Claude Code session, for plugin users who switch it on. Numbers only, at most once a day. `--no-auto-diary` switches it off.
+- Your wrap is saved to a folder on your Desktop by default. The diary stays in ~/agents-wrapped.
+
+### Changed
+- **Your year as a book:** the open book fits, with an inside cover and a contents page whose page numbers are real message counts.
+- **Your receipt:** till paper from a slot, straight sides, a torn edge, a bold total, and a barcode of every day of the year.
+- **Your languages:** a loom with one labelled bundle per language and its share.
+- **Juggler:** a real cascade between two hands, balls sized by the shares of your biggest projects.
+- **Then and now:** both months on screen, labelled.
+- **Time capsule:** each guess is checked against the year only when the numbers can answer it, with what really happened below.
+- README, SKILL.md, SECURITY.md and the website say plainly the one setting it can change, and only with a yes.
+
 ## [1.16.1] - 2026-12-05
 
 ### Fixed
@@ -139,6 +157,7 @@ Every release of Agents Wrapped. The format follows [Keep a Changelog](https://k
 - One run makes three things: the interactive page, a 9:16 video with music, and a picture of every chapter.
 - Installing takes one command, with nothing to clone.
 
+[1.17.0]: https://github.com/LaXnZ/agents-wrapped/compare/v1.16.1...v1.17.0
 [1.16.1]: https://github.com/LaXnZ/agents-wrapped/compare/v1.16.0...v1.16.1
 [1.16.0]: https://github.com/LaXnZ/agents-wrapped/compare/v1.15.0...v1.16.0
 [1.15.0]: https://github.com/LaXnZ/agents-wrapped/compare/v1.14.0...v1.15.0
