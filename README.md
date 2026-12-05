@@ -254,6 +254,8 @@ If someone's device asks for less motion, the pouring and the springs are switch
 
 **Which browser do I need?** Any recent one for the story. The video and the pictures need Chrome, Edge, Brave or Chromium somewhere on the computer.
 
+**Can I play it without a mouse?** Yes. Tab to the big button and press Enter: it does each chapter's action, then turns into Next. Every chapter is checked for accessibility on phones and computers, and it respects a device that asks for less motion.
+
 **Can I send the page to someone?** Yes. It is one file with numbers in it, and it has your first name if you gave one. The note near the end is in there too, so read it first.
 
 **How do I update?** In Claude Code, `/plugin marketplace update laxnz`. With skills, `npx skills update`. Your diary stays.

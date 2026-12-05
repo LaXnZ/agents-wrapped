@@ -32,6 +32,7 @@ Chapters live in `skills/agents-wrapped/assets/chapters.js`. A screen:
 - uses only counts from the per day numbers (`scripts/days.mjs`), never words, names or paths,
 - asks the person to do something with their hands before Next appears (drag, hold, tear, brush), with a button that does the same for keyboards,
 - works with reduced motion, and on a phone,
+- can be finished with the keyboard alone (the main button does the action, then turns into Next), and has no accessibility errors in a checker like axe,
 - hides itself when the person has no data for it, and says how many days it covers when it needs session files.
 
 Try it with `npm run demo`, which plays a made up year.
