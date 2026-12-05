@@ -19,7 +19,7 @@ export function readCode(text) {
   const t = String(text || '').trim();
   if (!/^AW1\.[A-Za-z0-9_-]{20,2000}$/.test(t)) throw new Error('That is not a duet code. It starts with AW1.');
   let b; try { b = JSON.parse(Buffer.from(t.slice(4), 'base64url').toString('utf8')); } catch { throw new Error('That duet code is broken. Ask for it again.'); }
-  const out = { name: typeof b.n === 'string' && NAME.test(b.n) ? b.n : '', label: typeof b.l === 'string' && /^(\d{4}|Last \d{1,3} days|\d{1,3} days)$/.test(b.l) ? b.l : '' };
+  const out = { name: typeof b.n === 'string' && NAME.test(b.n) ? b.n : '', label: typeof b.l === 'string' && /^(\d{4}|Last \d{1,3} days|\d{1,3} days|[A-Z][a-z]{2,8} \d{4})$/.test(b.l) ? b.l : '' };
   for (const [k, f] of [['p', 'prompts'], ['d', 'active'], ['h', 'hours'], ['w', 'words'], ['q', 'questions'], ['x', 'stopped'], ['t', 'streak']]) { out[f] = n(b[k]); if (out[f] === null) throw new Error('That duet code has a number that does not make sense.'); }
   if (!Array.isArray(b.c) || b.c.length !== 24 || b.c.some((x) => n(x) === null)) throw new Error('That duet code has no clock in it.');
   out.clock = b.c.map(n); out.kind = KINDS.includes(b.k) ? b.k : null; out.persona = typeof b.y === 'string' && PERSONA.test(b.y) ? b.y : '';

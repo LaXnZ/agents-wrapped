@@ -26,6 +26,7 @@ const HELP = `Agents Wrapped: your year with your coding agents, as an interacti
 
   --year 2026          The year to show. The default is this year, or last year in January.
   --days 90            Show the last 90 days instead of a year.
+  --month 2026-11      One month's story, a postcard of it. Works from the diary too.
   --from 2026-03-01 --to 2026-05-31
                        Show any dates instead, up to a year. A sprint, a quarter, a launch.
   --name "Nilu"        Your first name, for the cover and the share card.
@@ -52,7 +53,7 @@ const HELP = `Agents Wrapped: your year with your coding agents, as an interacti
 const list = { type: 'string', multiple: true, default: [] };
 let o;
 try {
-  o = parseArgs({ options: { year: { type: 'string' }, days: { type: 'string' }, from: { type: 'string' }, to: { type: 'string' }, hide: { type: 'string' }, duet: list, colours: { type: 'string' }, name: { type: 'string', default: '' }, only: { type: 'string' }, skip: { type: 'string' }, chat: list, import: list, also: list, git: { type: 'boolean' }, note: { type: 'string' }, again: { type: 'boolean' }, look: { type: 'boolean' }, out: { type: 'string' }, 'no-diary': { type: 'boolean' }, 'no-open': { type: 'boolean' }, 'no-video': { type: 'boolean' }, demo: { type: 'boolean' }, help: { type: 'boolean', short: 'h' } } }).values;
+  o = parseArgs({ options: { year: { type: 'string' }, days: { type: 'string' }, from: { type: 'string' }, to: { type: 'string' }, month: { type: 'string' }, hide: { type: 'string' }, duet: list, colours: { type: 'string' }, name: { type: 'string', default: '' }, only: { type: 'string' }, skip: { type: 'string' }, chat: list, import: list, also: list, git: { type: 'boolean' }, note: { type: 'string' }, again: { type: 'boolean' }, look: { type: 'boolean' }, out: { type: 'string' }, 'no-diary': { type: 'boolean' }, 'no-open': { type: 'boolean' }, 'no-video': { type: 'boolean' }, demo: { type: 'boolean' }, help: { type: 'boolean', short: 'h' } } }).values;
 } catch (e) { stop(`${e.message}\n\n${HELP}`); }
 if (o.help) { console.log(HELP); process.exit(0); }
 
@@ -86,10 +87,11 @@ const from = back ? new Date(today.getFullYear(), today.getMonth(), today.getDat
 const label = back ? `Last ${back} days` : String(year);
 // Any dates: --from and --to win over --year and --days.
 const day = (x, n) => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(x || ''), d = m && new Date(+m[1], m[2] - 1, +m[3]); if (!d || d.getDate() !== +m[3]) stop(`${n} should be a date like 2026-03-01.`); return d; };
-const range = o.from || o.to ? [day(o.from || o.to, `--from`), day(o.to || dayKeyOf(today), `--to`)] : null;
+const mo = o.month && /^(\d{4})-(\d{2})$/.exec(o.month); if (o.month && (!mo || +mo[2] < 1 || +mo[2] > 12)) stop('--month should look like 2026-11.');
+const range = mo ? [new Date(+mo[1], mo[2] - 1, 1), new Date(Math.min(+today, +new Date(+mo[1], +mo[2], 0)))] : o.from || o.to ? [day(o.from || o.to, `--from`), day(o.to || dayKeyOf(today), `--to`)] : null;
 function dayKeyOf(d) { return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
 if (range) { const n = Math.round((range[1] - range[0]) / 864e5) + 1; if (range[0].getFullYear() < 2023 || range[1] > today) stop('--from and --to should be between 2023 and today.'); if (n < 7 || n > 366) stop('--from and --to should be 7 to 366 days apart.'); }
-const FROM = range ? range[0] : from, TO = range ? range[1] : to, LABEL = range ? `${Math.round((range[1] - range[0]) / 864e5) + 1} days` : label;
+const FROM = range ? range[0] : from, TO = range ? range[1] : to, LABEL = mo ? `${range[0].toLocaleString('en-GB', { month: 'long' })} ${mo[1]}` : range ? `${Math.round((range[1] - range[0]) / 864e5) + 1} days` : label;
 // Chapters to leave out. The opening and the share card always stay.
 const hide = [...new Set((o.hide || '').split(',').map((x) => x.trim().toLowerCase()).filter((x) => x && x !== 'open'))];
 
@@ -167,7 +169,7 @@ if (o.duet.length) { const codes = o.duet.slice(0, 8).map((d) => { const t = exi
 if (!back && !range) s.before = o.demo ? [{ year: year - 1, prompts: 1204, days: 88, agent: 'Cursor', kind: 'fix' }] : yearsBefore(days, year);
 if (s.prompts < 5) stop(`I only found ${s.prompts} messages for ${LABEL}, which isn't enough for a story. Try another --year, or add a claude.ai export with --chat.`);
 
-const id = range ? `${dayKeyOf(FROM)}-to-${dayKeyOf(TO)}` : back ? `last-${back}-days` : o.demo ? `${year}-demo` : year;
+const id = mo ? o.month : range ? `${dayKeyOf(FROM)}-to-${dayKeyOf(TO)}` : back ? `last-${back}-days` : o.demo ? `${year}-demo` : year;
 save(`stats-${id}.json`, JSON.stringify(s, null, 1));
 const file = save(`agents-wrapped-${id}.html`, page(s));
 save(`agents-wrapped-card-${id}.svg`, card(s)); say(`A card for your GitHub profile is in agents-wrapped-card-${id}.svg. Put it in your profile repository and add ![My year](agents-wrapped-card-${id}.svg) to its README.`);

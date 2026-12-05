@@ -97,6 +97,7 @@ npx github:LaXnZ/agents-wrapped --look                  # see what was found, ma
 npx github:LaXnZ/agents-wrapped --again --name Nilu     # make everything from it
 npx github:LaXnZ/agents-wrapped --again --no-video      # the page only, in a second
 npx github:LaXnZ/agents-wrapped --demo                  # a made up year
+npx github:LaXnZ/agents-wrapped --month 2026-11                  # one month, a postcard of it
 npx github:LaXnZ/agents-wrapped --from 2026-03-01 --to 2026-05-31   # any dates: a sprint, a quarter, a launch
 npx github:LaXnZ/agents-wrapped --again --hide note,typos # leave chapters out before you share
 npx github:LaXnZ/agents-wrapped --help                  # everything else

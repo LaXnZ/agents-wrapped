@@ -131,7 +131,7 @@ const CHAPTERS = [
     tick(q, b, m, dt) { if (!q.from) q.pull *= Math.exp(-dt * 10); q.lean += (m.on * clamp((m.x - b.cx) / b.r, -1, 1) - q.lean) * (1 - Math.exp(-dt * 7)); },
     body: (api) => [
       lead('Agents Wrapped'),
-      h('h1', { class: 'big' }, S.name ? `${S.name}, this was your ${PERIOD}` : YEAR ? `This was your ${PERIOD}` : `These were your ${PERIOD}`),
+      h('h1', { class: 'big' }, S.name ? `${S.name}, this was your ${PERIOD}` : YEAR || /^[A-Z][a-z]+ \d{4}$/.test(S.label) ? `This was your ${PERIOD}` : `These were your ${PERIOD}`),
       tail(S.agents.length > 1 ? `You and ${s_(S.agents.length, 'agent')}. Every day together is one strip of paper. Pull the bow to open it.` : 'Every day you and Claude worked together is one strip of paper.'),
       h('div', { class: 'act' }, h('button', { class: 'main', type: 'button', onclick: api.start }, icon('gift'), 'Unwrap it'), h('p', { class: 'small safe' }, icon('lock'), 'With music. It all stays on this computer.')),
     ],
