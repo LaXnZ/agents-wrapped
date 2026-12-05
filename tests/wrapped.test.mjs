@@ -252,3 +252,12 @@ test('keeping sessions longer changes one setting, keeps the rest, and only when
   writeFileSync(join(root, 'settings.json'), '{ broken'); assert.throws(() => keep(root), /left it alone/); assert.equal(readFileSync(join(root, 'settings.json'), 'utf8'), '{ broken');
   rmSync(root, { recursive: true });
 });
+
+test('the plugin hook keeps the diary only when switched on, and can be switched off', () => {
+  const h = makeHome(), out = join(h, 'agents-wrapped');
+  assert.equal(run(h, '--diary-only', '--if-enabled').status, 0); assert.ok(!existsSync(join(out, 'diary.json')), 'nothing is written unless switched on');
+  mkdirSync(out, { recursive: true }); writeFileSync(join(out, 'choices.json'), JSON.stringify({ diary: 'auto' }));
+  const r = run(h, '--diary-only', '--if-enabled'); assert.equal(r.status, 0, r.stderr); assert.ok(existsSync(join(out, 'diary.json')));
+  assert.ok(!readdirSync(out).some((f) => f.endsWith('.html')), 'the hook makes no page');
+  assert.equal(run(h, '--no-auto-diary').status, 0); assert.equal(JSON.parse(readFileSync(join(out, 'choices.json'), 'utf8')).diary, undefined);
+});

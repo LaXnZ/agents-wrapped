@@ -3,7 +3,7 @@
 // It opens history for reading only, makes no network requests, and writes only to the output folders.
 // The one exception: if you say yes, it sets how long Claude Code keeps its sessions (scripts/keep.mjs), after a backup.
 // It never opens your code, .env files or keys. Every file it writes is readable only by you. See SECURITY.md.
-import { chmodSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, lstatSync, statSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
 import { isAbsolute, join, relative, resolve } from 'node:path';
 import { execFileSync, spawn } from 'node:child_process';
@@ -52,6 +52,8 @@ const HELP = `Agents Wrapped: your year with your coding agents, as an interacti
                        weather clock squares rest kinds crew models hands book receipt langs helpers stop
                        plan juggler cowrote peak travel seasons workplay yoy then age bond you duet team
                        capsule note next
+  --keep-sessions      Have Claude Code keep its sessions for 400 days instead of 30. Changes that one setting, after a copy.
+  --no-auto-diary      Stop the plugin from filling the diary in after each Claude Code session.
   --out <folder>       Where to save. The default is ~/agents-wrapped.
   --no-diary           Don't keep the diary of daily numbers.
   --no-video           Make the page only, without the video and the pictures.
@@ -63,7 +65,7 @@ const HELP = `Agents Wrapped: your year with your coding agents, as an interacti
 const list = { type: 'string', multiple: true, default: [] };
 let o;
 try {
-  o = parseArgs({ options: { year: { type: 'string' }, days: { type: 'string' }, from: { type: 'string' }, to: { type: 'string' }, month: { type: 'string' }, hide: { type: 'string' }, duet: list, colours: { type: 'string' }, music: { type: 'string' }, capsule: { type: 'string' }, shapes: { type: 'boolean' }, project: { type: 'string' }, name: { type: 'string', default: '' }, only: { type: 'string' }, skip: { type: 'string' }, chat: list, import: list, also: list, git: { type: 'boolean' }, note: { type: 'string' }, again: { type: 'boolean' }, look: { type: 'boolean' }, out: { type: 'string' }, 'keep-sessions': { type: 'boolean' }, 'no-diary': { type: 'boolean' }, 'no-open': { type: 'boolean' }, 'no-video': { type: 'boolean' }, demo: { type: 'boolean' }, help: { type: 'boolean', short: 'h' } } }).values;
+  o = parseArgs({ options: { year: { type: 'string' }, days: { type: 'string' }, from: { type: 'string' }, to: { type: 'string' }, month: { type: 'string' }, hide: { type: 'string' }, duet: list, colours: { type: 'string' }, music: { type: 'string' }, capsule: { type: 'string' }, shapes: { type: 'boolean' }, project: { type: 'string' }, name: { type: 'string', default: '' }, only: { type: 'string' }, skip: { type: 'string' }, chat: list, import: list, also: list, git: { type: 'boolean' }, note: { type: 'string' }, again: { type: 'boolean' }, look: { type: 'boolean' }, out: { type: 'string' }, 'keep-sessions': { type: 'boolean' }, 'diary-only': { type: 'boolean' }, 'no-auto-diary': { type: 'boolean' }, 'if-enabled': { type: 'boolean' }, 'no-diary': { type: 'boolean' }, 'no-open': { type: 'boolean' }, 'no-video': { type: 'boolean' }, demo: { type: 'boolean' }, help: { type: 'boolean', short: 'h' } } }).values;
 } catch (e) { stop(`${e.message}\n\n${HELP}`); }
 if (o.help) { console.log(HELP); process.exit(0); }
 
@@ -93,11 +95,20 @@ function save(name, text, where = out) {
 const load = (name) => { try { return JSON.parse(readFileSync(join(out, name), 'utf8')); } catch { return null; } };
 
 // Setting it up, when a person is at the terminal. Each answer starts from the flags, so a flag skips its question.
-const setup = live() && !o.look && !o.demo && !P;
-banner();
+// The plugin's hook: after a Claude Code session, keep the diary of numbers up to date. Only if the person said yes, at most once a day.
+if (o['no-auto-diary']) { const c = load('choices.json') || {}; delete c.diary; save('choices.json', JSON.stringify(c)); say('The diary no longer fills itself in. Run this now and then to keep it going.'); process.exit(0); }
+if (o['if-enabled']) { const c = load('choices.json'); let fresh = false; try { fresh = Date.now() - statSync(join(out, 'diary.json')).mtimeMs < 20 * 36e5; } catch {} if (c?.diary !== 'auto' || fresh) process.exit(0); }
+const setup = live() && !o.look && !o.demo && !P && !o['diary-only'];
+if (!o['diary-only']) banner();
 if (setup) {
   let guess = o.name; if (!guess) try { guess = execFileSync('git', ['config', '--get', 'user.name'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim().split(/\s+/)[0] || ''; } catch {}
   o.name = (await text('Your first name, for the cover', guess)).slice(0, 24);
+  // Older history, from places only the person can point to. Nothing is ticked unless they tick it.
+  const more = await pick('Add older history?', [{ label: 'Commits made with Claude', hint: 'from your git projects, as far back as they go', on: !!o.git }, { label: 'A claude.ai or ChatGPT export', hint: 'the zip from Settings, Privacy, Export data', on: false }, { label: 'A .claude folder from a backup or another computer', hint: 'nothing is counted twice', on: false }], { none: true });
+  if (more[0]) o.git = true;
+  const where = async (q) => { for (;;) { const p = await text(q, ''); if (!p) return null; if (existsSync(path(p))) return p; info(`I can't find ${p}. Try again, or press Enter to skip it.`); } };
+  if (more[1]) { const p = await where('Where is the export? (a zip, a folder or conversations.json)'); if (p) o.chat.push(p); }
+  if (more[2]) { const p = await where('Where is the copied .claude folder?'); if (p) o.also.push(p); }
   if (o.music === undefined) o.music = ['bright', 'calm', 'none'][await select('Music', [{ label: 'Bright', hint: 'the default' }, { label: 'Calm', hint: 'slower and softer' }, { label: 'None', hint: 'a quiet page and a silent video' }])];
 }
 
@@ -146,8 +157,10 @@ if (o.again) {
   // The diary remembers days whose sessions have been deleted since the last run. It holds numbers only.
   for (const n of Object.keys(was)) if (use(n)) byAgent[n] = mergeDays(was[n], byAgent[n] || {});
   for (const n of Object.keys(byAgent)) if (!Object.keys(byAgent[n]).length) delete byAgent[n];
-  if (!P && !o['no-diary'] && Object.keys(byAgent).length) save('diary.json', JSON.stringify({ about: 'Numbers per day, kept by Agents Wrapped. No prompts, names or paths. Delete it any time.', v: 1, salt, agents: { ...was, ...byAgent } }));
+  if (!P && (!o['no-diary'] || o['diary-only']) && Object.keys(byAgent).length) save('diary.json', JSON.stringify({ about: 'Numbers per day, kept by Agents Wrapped. No prompts, names or paths. Delete it any time.', v: 1, salt, agents: { ...was, ...byAgent } }));
 }
+
+if (o['diary-only']) process.exit(0);
 
 // Which part of your history: asked after reading, so it only offers years that have messages in them.
 if (setup && !o.year && !o.days && !o.month && !o.from && !o.to) {
@@ -221,6 +234,9 @@ if (o.look) {
   process.exit(0);
 }
 
+// The plugin can fill the diary in by itself after each Claude Code session. Asked only when the plugin is installed.
+if (setup && !(load('choices.json') || {}).diary) { let plugin = false; try { plugin = readFileSync(join(root, 'plugins', 'installed_plugins.json'), 'utf8').includes('"agents-wrapped@'); } catch {}
+  if (plugin && (await select('Keep your diary filled in by itself?', [{ label: "No, I'll run it now and then" }, { label: 'Yes, after each Claude Code session', hint: 'numbers only, at most once a day, turn it off any time with --no-auto-diary' }])) === 1) { save('choices.json', JSON.stringify({ ...(load('choices.json') || {}), diary: 'auto' })); ok('The diary now fills itself in after your Claude Code sessions.'); } }
 if (setup && !o.out) files = path(await text('Where should your wrap go?', files.replace(home, '~'), { allowEmpty: false }));
 if (setup) {
   info(`${o.name ? `${o.name}'s ` : ''}${LABEL}, with ${chosen.join(', ')}, ${o.music || 'bright'} music. Saved in ${(o.out ? files : join(files, SHELF)).replace(home, '~')}`);

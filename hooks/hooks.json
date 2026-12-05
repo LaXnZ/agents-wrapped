@@ -1,0 +1,16 @@
+{
+  "description": "Keeps the Agents Wrapped diary of daily numbers up to date when a Claude Code session ends, so next year's story still has days whose sessions Claude Code has deleted. It does nothing unless you said yes to it in the setup, runs at most once a day, reads only, and saves numbers, never words.",
+  "hooks": {
+    "SessionEnd": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/skills/agents-wrapped/scripts/wrapped.mjs\" --diary-only --if-enabled",
+            "timeout": 60
+          }
+        ]
+      }
+    ]
+  }
+}

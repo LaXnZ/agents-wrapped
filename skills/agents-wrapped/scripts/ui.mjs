@@ -74,14 +74,14 @@ export function select(title, options, start = 0) {
   });
 }
 
-/** Several of a list, ticked with the space bar. At least one stays ticked. */
-export function pick(title, options) {
+/** Several of a list, ticked with the space bar. At least one stays ticked, unless none is allowed. */
+export function pick(title, options, { none = false } = {}) {
   const on = options.map((o) => o.on !== false);
   if (!live()) return Promise.resolve(on);
   let at = 0;
-  return prompt(title, (end) => (end ? `${line} ${dim(options.filter((_, n) => on[n]).map((o) => o.label).join(', '))}\n${line}\n` : options.map((o, n) => `${line} ${n === at ? clay('›') : ' '} ${on[n] ? olive('■') : dim('□')} ${on[n] ? o.label : dim(o.label)}${o.hint ? dim(`  ${o.hint}`) : ''}`).join('\n') + `\n${dim('└ space to tick, a for all, Enter when done')}\n`), (str, k) => {
+  return prompt(title, (end) => (end ? `${line} ${dim(options.filter((_, n) => on[n]).map((o) => o.label).join(', ') || 'none')}\n${line}\n` : options.map((o, n) => `${line} ${n === at ? clay('›') : ' '} ${on[n] ? olive('■') : dim('□')} ${on[n] ? o.label : dim(o.label)}${o.hint ? dim(`  ${o.hint}`) : ''}`).join('\n') + `\n${dim('└ space to tick, a for all, Enter when done')}\n`), (str, k) => {
     if (k.name === 'up') at = (at + options.length - 1) % options.length; else if (k.name === 'down') at = (at + 1) % options.length;
-    else if (k.name === 'space') { on[at] = !on[at]; if (!on.some(Boolean)) on[at] = true; } else if (str === 'a') on.fill(true); else if ((k.name === 'return' || k.name === 'enter')) return [...on];
+    else if (k.name === 'space') { on[at] = !on[at]; if (!none && !on.some(Boolean)) on[at] = true; } else if (str === 'a') on.fill(true); else if ((k.name === 'return' || k.name === 'enter')) return [...on];
   });
 }
 
