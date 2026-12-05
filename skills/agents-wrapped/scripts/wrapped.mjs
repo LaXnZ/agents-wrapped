@@ -38,6 +38,7 @@ const HELP = `Agents Wrapped: your year with your coding agents, as an interacti
   --note <file>        A short note to show near the end (plain text).
   --duet <code>        Compare your year with a friend's. Swap the duet code saved next to your page.
                        Give it up to 8 times for a team: everyone's clocks in one picture.
+  --capsule "a | b"    Seal up to three guesses for next year. Next year's story opens them.
   --music calm         Your music: bright (the default), calm, or none.
   --colours 7          Pick your story's colours, 0 to 29. The default comes from who you are.
   --hide note,typos    Leave chapters out of the page, video and pictures before you share.
@@ -54,7 +55,7 @@ const HELP = `Agents Wrapped: your year with your coding agents, as an interacti
 const list = { type: 'string', multiple: true, default: [] };
 let o;
 try {
-  o = parseArgs({ options: { year: { type: 'string' }, days: { type: 'string' }, from: { type: 'string' }, to: { type: 'string' }, month: { type: 'string' }, hide: { type: 'string' }, duet: list, colours: { type: 'string' }, music: { type: 'string' }, name: { type: 'string', default: '' }, only: { type: 'string' }, skip: { type: 'string' }, chat: list, import: list, also: list, git: { type: 'boolean' }, note: { type: 'string' }, again: { type: 'boolean' }, look: { type: 'boolean' }, out: { type: 'string' }, 'no-diary': { type: 'boolean' }, 'no-open': { type: 'boolean' }, 'no-video': { type: 'boolean' }, demo: { type: 'boolean' }, help: { type: 'boolean', short: 'h' } } }).values;
+  o = parseArgs({ options: { year: { type: 'string' }, days: { type: 'string' }, from: { type: 'string' }, to: { type: 'string' }, month: { type: 'string' }, hide: { type: 'string' }, duet: list, colours: { type: 'string' }, music: { type: 'string' }, capsule: { type: 'string' }, name: { type: 'string', default: '' }, only: { type: 'string' }, skip: { type: 'string' }, chat: list, import: list, also: list, git: { type: 'boolean' }, note: { type: 'string' }, again: { type: 'boolean' }, look: { type: 'boolean' }, out: { type: 'string' }, 'no-diary': { type: 'boolean' }, 'no-open': { type: 'boolean' }, 'no-video': { type: 'boolean' }, demo: { type: 'boolean' }, help: { type: 'boolean', short: 'h' } } }).values;
 } catch (e) { stop(`${e.message}\n\n${HELP}`); }
 if (o.help) { console.log(HELP); process.exit(0); }
 
@@ -164,6 +165,11 @@ if (o.look) {
 const days = o.demo ? demoDays(year) : joinAgents(byAgent);
 const note = o.note ? readFileSync(path(o.note), 'utf8').trim().slice(0, 900) : '';
 const s = tell(days, { from: FROM, to: TO, name: o.name.trim().slice(0, 24), label: LABEL, note }); s.hide = hide;
+// Time capsule: your own guesses, kept in capsule.json next to your page and opened by next year's story.
+const sealed = load('capsule.json') || {}, Y = /^\d{4}$/.test(LABEL) ? +LABEL : null;
+if (o.capsule && Y) { const g = o.capsule.split('|').map((x) => x.replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, 90)).filter(Boolean).slice(0, 3); if (!g.length) stop('Write a guess after --capsule, like --capsule "More than 5,000 messages | Fewer late nights".'); if (!o.demo) { sealed[Y] = g; save('capsule.json', JSON.stringify({ about: 'Your guesses for next year, written by you. Only your own page reads them. Delete it any time.', ...sealed }, null, 1)); say(`Sealed ${g.length === 1 ? 'one guess' : `${g.length} guesses`} for next year. Next year's story opens them.`); } }
+const opened = o.demo ? ['I will use three agents', 'More than 5,000 messages', 'Fewer late nights'] : Y && Array.isArray(sealed[Y - 1]) ? sealed[Y - 1].filter((x) => typeof x === 'string').map((x) => x.slice(0, 90)).slice(0, 3) : null;
+if (opened?.length) s.capsule = { year: Y - 1, guesses: opened };
 if (o.music !== undefined) { if (!['bright', 'calm', 'none'].includes(o.music)) stop('--music should be bright, calm or none.'); s.music = o.music; }
 if (o.colours !== undefined) { const c = Number(o.colours); if (!Number.isInteger(c) || c < 0 || c > 29) stop('--colours should be a number from 0 to 29.'); s.colours = c; }
 // Duet: a friend's code, read as plain counts. Your own code is saved next to the page for them.

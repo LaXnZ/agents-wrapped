@@ -111,6 +111,16 @@ The pictures folder also has `01-poster.png`: your spark big on cream paper, wit
 
 Next to the video there is `agents-wrapped-2026-track.wav`: about a minute of music where every day is one note. Busy days ring higher and louder, days off are rests, and a soft bass marks each week. Your year, as something to listen to.
 
+### A time capsule
+
+At the end of the year, seal up to three guesses for the next one:
+
+```bash
+npx github:LaXnZ/agents-wrapped --again --capsule "More than 5,000 messages | Fewer late nights | I'll try Codex"
+```
+
+They are kept in `capsule.json` next to your page, on your computer only. Next year's story opens with an envelope from your past self, beside what really happened.
+
 ### A card for your GitHub profile
 
 Every run also saves `agents-wrapped-card-2026.svg`: your spark, your personality and three numbers. Put it in your profile repository (the one named after you) and add `![My year](agents-wrapped-card-2026.svg)` to its README. It is plain SVG with no script and no links, and it loads nothing.

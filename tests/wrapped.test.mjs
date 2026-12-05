@@ -65,7 +65,10 @@ test('any dates, and chapters left out before sharing', () => {
   assert.match(readFileSync(join(dir, 'agents-wrapped-2026-11.html'), 'utf8'), /"label":"November 2026"/); assert.equal(run(home, '--demo', '--out', dir, '--month', '2026-13').status, 1);
   for (const bad of [['--from', '2026-02-30'], ['--from', '2026-03-01', '--to', '2026-03-03'], ['--from', '2022-01-01', '--to', '2022-06-01']]) assert.equal(run(home, '--demo', '--out', dir, ...bad).status, 1, bad.join(' '));
   assert.equal(run(home, '--demo', '--out', dir, '--colours', '40').status, 1);
-  assert.equal(run(home, '--demo', '--out', dir, '--music', 'loud').status, 1); assert.equal(run(home, '--demo', '--out', dir, '--no-video', '--music', 'calm').status, 0); assert.match(readFileSync(join(dir, 'agents-wrapped-2026-demo.html'), 'utf8'), /"music":"calm"/);
+  assert.equal(run(home, '--demo', '--out', dir, '--music', 'loud').status, 1);
+  const capHome = makeHome(), capOut = join(capHome, 'agents-wrapped'), sealed = run(capHome, '--year', '2025', '--no-video', '--capsule', 'More than 50 messages | <b>bold</b> | three | four');
+  assert.equal(sealed.status, 0, sealed.stderr); assert.deepEqual(JSON.parse(readFileSync(join(capOut, 'capsule.json'), 'utf8'))['2025'], ['More than 50 messages', '<b>bold</b>', 'three']);
+  assert.equal(run(home, '--demo', '--out', dir, '--no-video', '--music', 'calm').status, 0); assert.match(readFileSync(join(dir, 'agents-wrapped-2026-demo.html'), 'utf8'), /"capsule":\{"year":2025/); assert.match(readFileSync(join(dir, 'agents-wrapped-2026-demo.html'), 'utf8'), /"music":"calm"/);
   assert.equal(run(home, '--demo', '--out', dir, '--no-video', '--colours', '12').status, 0); assert.match(readFileSync(join(dir, 'agents-wrapped-2026-demo.html'), 'utf8'), /"colours":12/);
   rmSync(dir, { recursive: true, force: true });
 });

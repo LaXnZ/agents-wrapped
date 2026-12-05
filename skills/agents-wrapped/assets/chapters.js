@@ -459,6 +459,17 @@ const CHAPTERS = [
     card: () => ({ lead: `${S.name || 'Me'} and ${S.duet.name || 'my friend'}`, big: `${fmt(S.prompts + S.duet.prompts)} messages`, tail: 'together this year', q: { p: 1 } }),
   },
   {
+    id: 'capsule', icon: 'letter', title: 'Time capsule', bg: MINE.pale(0), mood: { root: 2, level: 0 }, when: () => !!S.capsule, q: () => ({ p: 0 }), art: A.envelope,
+    over(ctx, b, q) { const e = post(b, q.p); ctx.globalAlpha *= 1 - clamp(q.p * 2); ctx.font = `600 ${e.w * 0.07}px "Wrapped Serif",Georgia,serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = rgb(C.ink); ctx.fillText(`Sealed in ${S.capsule.year}`, b.cx, e.y + e.h * 0.83); ctx.globalAlpha = 1; },
+    body(api, q) {
+      q.sheet = h('div', { class: 'mail' }, h('div', { class: 'from' }, h('p', null, `Your guesses from ${S.capsule.year}`)), h('div', { class: 'note' }, S.capsule.guesses.map((g) => h('p', null, `\u201c${g}\u201d`))), h('p', { class: 'sign' }, `You, in ${S.capsule.year}`));
+      return [lead('A year ago you wrote'), one('Your time capsule', 'Your time capsule'), tail(`This year: ${s_(S.prompts, 'message')} on ${s_(S.active, 'day')}, mostly with ${S.agents[0]?.name || 'your agents'}. Were you right? Drag up to open it.`), q.sheet];
+    },
+    laid(q) { const e = q.sheet; let z = Math.min(34, W * 0.062); do e.style.setProperty('--z', (z -= 0.5) + 'px'); while (z > 15 && e.scrollHeight > e.clientHeight); },
+    act: { icon: 'letter', label: 'Open it', axis: 'y', len: 1300, step: (api, q, k) => (q.p = k), end: (api, q) => { q.sheet.classList.add('open'); q.sheet.parentNode.classList.add('read'); } },
+    card: () => null,
+  },
+  {
     id: 'note', icon: 'letter', title: 'A note from Claude', bg: MINE.bold(0), mood: { root: 0, level: 0 }, when: () => S.note, q: () => ({ p: 0 }), art: A.envelope,
     over(ctx, b, q, fg) { const e = post(b, q.p); ctx.globalAlpha *= 1 - clamp(q.p * 2); ctx.font = `600 ${e.w * 0.07}px "Wrapped Serif",Georgia,serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = rgb(C.ink); ctx.fillText(S.name ? `For ${S.name}` : 'For you', b.cx, e.y + e.h * 0.83); ctx.globalAlpha = 1; },
     body(api, q) {
