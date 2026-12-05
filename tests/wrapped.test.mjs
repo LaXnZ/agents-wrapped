@@ -77,6 +77,8 @@ test('a duet code holds only counts, and a changed one cannot put anything on th
   const dir = mkdtempSync(join(tmpdir(), 'wrapped-duet-')), out = run(home, '--demo', '--out', dir, '--name', 'Sam', '--duet', code);
   assert.equal(out.status, 0, out.stderr); assert.match(readFileSync(join(dir, 'agents-wrapped-2026-demo.html'), 'utf8'), /"duet":\{"name":"Nilu"/);
   assert.match(readFileSync(join(dir, 'duet-code-2026-demo.txt'), 'utf8'), /^AW1\./);
+  const team = run(home, '--demo', '--out', dir, '--no-video', '--duet', code, '--duet', code);
+  assert.equal(team.status, 0, team.stderr); assert.match(readFileSync(join(dir, 'agents-wrapped-2026-demo.html'), 'utf8'), /"team":\[\{"name":"Nilu"/);
   rmSync(dir, { recursive: true, force: true });
 });
 

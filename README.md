@@ -120,7 +120,7 @@ Every run saves a small duet code next to your page, in `duet-code-2026.txt`. It
 npx github:LaXnZ/agents-wrapped --again --name Nilu --duet AW1.eyJu...
 ```
 
-Your story gets a Duet chapter: your two clocks of the day slide together, with who is the night owl, who interrupts more and how much you sent together. A code from someone else is checked field by field, so a changed one can't put anything else on your page.
+Your story gets a Duet chapter: your two clocks of the day slide together, with who is the night owl, who interrupts more and how much you sent together. Give `--duet` up to 8 times for a **team wrap**: everyone's clock of the day as rings around yours, who starts the day and who closes it, and the team's busiest hour. Each person's history stays on their own computer. A code from someone else is checked field by field, so a changed one can't put anything else on your page.
 
 `--colours 0` to `--colours 29` picks your story's colours yourself; by default they come from who you are. `--hide` leaves chapters out of the page, the video and the pictures, so what you share has only what you chose. `--help` lists every chapter name.
 
