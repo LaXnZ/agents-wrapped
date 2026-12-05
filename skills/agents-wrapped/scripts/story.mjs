@@ -68,6 +68,8 @@ export function tell(days, { from, to, name = '', label, note = '' }) {
   s.best = { day: best[0], prompts: best[1], hours: bestHours };
   s.kinds = kinds; s.phrases = top(phrases, 8);
   // Your weather: moods read only from phrases on the fixed list in text.mjs, never from your own words.
+  // Things went wrong: only phrases from the fixed list, and how often agents said you were right.
+  s.oops = { broke: phrases['not working'] || 0, again: phrases['try again'] || 0, sorry: phrases.sorry || 0 };
   s.weather = Object.fromEntries(Object.entries(MOOD).map(([k, ws]) => [k, ws.reduce((n, w) => n + (phrases[w] || 0), 0)])); s.typos = { total: total(typos), top: top(typos, 6) };
   s.projects = { count: Object.keys(projects).length, share: total(projects) ? (top(projects, 1)[0]?.[1] || 0) / total(projects) : 0 };
   s.agents = Object.entries(agents).filter(([, a]) => a.prompts).sort((a, b) => b[1].prompts - a[1].prompts).map(([n, a]) => ({ name: n, ...a }));

@@ -18,9 +18,9 @@ Every day of your year is one strip of paper. The same 366 strips become a parce
 
 ![Twelve chapters: messages, every day as a spark, words, a year in squares, the busiest hour, your weather, streak and rest, your helpers, then and now, top models, agents and a personality](docs/chapters.png)
 
-**New in 1.8.** Five more chapters, each with something to do with your hands. See the [changelog](CHANGELOG.md).
+**New lately.** Things went wrong, Curious or commanding, Juggler, Your languages, Then and now, and more. Every change is in the [changelog](CHANGELOG.md).
 
-<table><tr><td align="center" width="20%"><img src="docs/picture-weather.webp" width="150" alt="Your weather"><br><sub><b>Your weather</b></sub></td><td align="center" width="20%"><img src="docs/picture-then.webp" width="150" alt="Then and now"><br><sub><b>Then and now</b></sub></td><td align="center" width="20%"><img src="docs/picture-rest.webp" width="150" alt="Streak and rest"><br><sub><b>Streak and rest</b></sub></td><td align="center" width="20%"><img src="docs/picture-helpers.webp" width="150" alt="Your helpers"><br><sub><b>Your helpers</b></sub></td><td align="center" width="20%"><img src="docs/picture-stop.webp" width="150" alt="The interrupter"><br><sub><b>The interrupter</b></sub></td></tr></table>
+<table><tr><td align="center" width="20%"><img src="docs/picture-oops.webp" width="150" alt="Things went wrong"><br><sub><b>Things went wrong</b></sub></td><td align="center" width="20%"><img src="docs/picture-curious.webp" width="150" alt="Curious or commanding"><br><sub><b>Curious or commanding</b></sub></td><td align="center" width="20%"><img src="docs/picture-juggler.webp" width="150" alt="Juggler"><br><sub><b>Juggler</b></sub></td><td align="center" width="20%"><img src="docs/picture-langs.webp" width="150" alt="Your languages"><br><sub><b>Your languages</b></sub></td><td align="center" width="20%"><img src="docs/picture-then.webp" width="150" alt="Then and now"><br><sub><b>Then and now</b></sub></td></tr></table>
 
 ## What you get
 

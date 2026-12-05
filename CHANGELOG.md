@@ -2,6 +2,17 @@
 
 Every release of Agents Wrapped. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/): a new chapter or option is a minor version, a fix is a patch.
 
+## [1.14.0] - 2026-12-05
+
+### Added
+- **Things went wrong**: how often you said "not working" or "try again", and how often your agents said "you're absolutely right". Drag across to strike out the mistakes.
+- Every test now runs on each push, on macOS, Windows and Linux with Node 18 and 22.
+- Tests for a project story, a month from the diary, a time capsule opened a year later, and square and wide pictures.
+
+### Fixed
+- `--project` on Windows: folders are now compared the same way on both sides, ignoring letter case.
+- `npm test` works on Node 22.
+
 ## [1.13.0] - 2026-12-05
 
 ### Added
@@ -84,6 +95,7 @@ Every release of Agents Wrapped. The format follows [Keep a Changelog](https://k
 - One run makes three things: the interactive page, a 9:16 video with music, and a picture of every chapter.
 - Installing takes one command, with nothing to clone.
 
+[1.14.0]: https://github.com/LaXnZ/agents-wrapped/compare/v1.13.0...v1.14.0
 [1.13.0]: https://github.com/LaXnZ/agents-wrapped/compare/v1.12.0...v1.13.0
 [1.12.0]: https://github.com/LaXnZ/agents-wrapped/compare/v1.11.0...v1.12.0
 [1.11.0]: https://github.com/LaXnZ/agents-wrapped/compare/v1.10.0...v1.11.0

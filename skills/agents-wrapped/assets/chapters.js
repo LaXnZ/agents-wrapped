@@ -229,6 +229,15 @@ const CHAPTERS = [
     card: () => ({ lead: 'My messages were', big: pct(S.questions / S.prompts) + ' questions', tail: 'and the rest instructions', q: { p: 1 } }),
   },
   {
+    id: 'oops', icon: 'fix', title: 'Things went wrong', bg: C.ivory, mood: { root: -3, level: 1 }, when: () => S.oops && S.oops.broke + S.oops.again + S.work.right >= 10, q: () => ({ p: 0 }), art: A.strike,
+    body: () => {
+      const o = S.oops, n = o.broke + o.again, said = [[o.broke, '“not working”'], [o.again, '“try again”']].filter((x) => x[0]).map(([k, w]) => `${w} ${s_(k, 'time')}`), bits = [said.length && `You said ${list(said)}.`, S.work.right > 2 && `Your agents said “you’re absolutely right” ${s_(S.work.right, 'time')}.`, o.sorry > 2 && `You said sorry ${s_(o.sorry, 'time')}, which is kind.`].filter(Boolean);
+      return [lead('Things went wrong'), one(n ? s_(n, 'time') : s_(S.work.right, 'time'), n ? s_(n, 'time') : s_(S.work.right, 'time')), tail(`${bits.join(' ')} Nobody gets it right the first time.`)];
+    },
+    act: { icon: 'fix', label: 'Cross them out', axis: 'x', len: 1800, ask: ['Nobody gets it right first time', 'Cross it out', 'Drag across to strike out the mistakes.'], step: (api, q, k) => (q.p = k) },
+    card: () => ({ lead: 'Things went wrong', big: s_(S.oops.broke + S.oops.again || S.work.right, 'time'), tail: S.work.right > 2 ? `and my agents said “you’re absolutely right” ${s_(S.work.right, 'time')}` : 'and we fixed them', q: { p: 1 } }),
+  },
+  {
     id: 'weather', icon: 'sunrise', title: 'Your weather', bg: C.ivory, mood: { root: 2, level: 1 }, when: () => Object.values(S.weather || {}).reduce((a, b) => a + b, 0) >= 30,
     q: () => ({ p: 0, on: null, parts: share(WX.map((w) => ({ k: w.k, v: S.weather[w.k], c: w.c })).filter((x) => x.v), STRIPS) }), art: A.weather,
     body(api, q) {

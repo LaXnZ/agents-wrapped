@@ -47,6 +47,14 @@ const A = {
     const k = ease(clamp(q.p)), cx = lerp(b.x + b.w * (mine ? 0.25 : 0.75), b.cx, k), a = -PI / 2 + ((j + 0.5) / half) * TAU, v = clock[h] / most;
     return ray(cx, b.cy, a, R * 0.26, R * (0.3 + 0.7 * v), 2.6 * b.k, 1.4 * b.k, mine ? C.clay : C.sky, mine ? 1 : 0.85);
   },
+  /** Things went wrong: lines of words, and a red line struck through each one as you drag. */
+  strike(i, b, t, q) {
+    const L = layWords(q, b, 96, 6), lines = Math.ceil(96 / 6);
+    if (i < 96) { const s = L.at[i], gone_ = ease(clamp(q.p * lines - ((i / 6) | 0))); return [s[0], s[1], s[2], s[1], L.lh * 0.36, L.lh * 0.36, C.ink, 0.85 - gone_ * 0.55]; }
+    const l = i - 96; if (l >= lines) return gone(b.cx, b.cy);
+    const row = L.at.slice(l * 6, l * 6 + 6), x0 = row[0][0] - 6 * b.k, x1 = row.at(-1)[2] + 6 * b.k, y = row[0][1], k = ease(clamp(q.p * lines - l));
+    return [x0, y + (noise(l) - 0.5) * L.lh * 0.3, lerp(x0, x1, k), y + (noise(l + 9) - 0.5) * L.lh * 0.5, L.lh * 0.26, L.lh * 0.2, C.clay, k > 0.01 ? 1 : 0];
+  },
   /** Two piles of paper side by side, dropped in plank by plank. Curious or commanding, plan first. */
   piles(i, b, t, q) {
     const nL = Math.max(1, Math.round(STRIPS * q.a / (q.a + q.b))), left = i < nL, j = left ? i : i - nL, n = left ? nL : STRIPS - nL, rh = Math.min((b.h * 0.8) / Math.max(nL, STRIPS - nL), 7 * b.k);
