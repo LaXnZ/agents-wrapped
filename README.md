@@ -16,11 +16,9 @@ Every day of your year is one strip of paper. The same 366 strips become a parce
 
 **You make it happen.** Every chapter asks you for something before the next one opens: pull the bow, drag the sun up out of the night, brush a sheet of paper until a picture appears, tear the pack open. Do it with your hand on the artwork, or press the button, which turns into Next when it is done.
 
-![Twelve chapters: messages, every day as a spark, words, a year in squares, the busiest hour, your weather, streak and rest, your helpers, then and now, top models, agents and a personality](docs/chapters.png)
+![Every chapter of a made up year, from the share card and the first message to the weather, the seasons, things that went wrong and the personality at the end](docs/chapters.webp)
 
-**New lately.** Things went wrong, Curious or commanding, Juggler, Your languages, Then and now, and more. Every change is in the [changelog](CHANGELOG.md).
-
-<table><tr><td align="center" width="20%"><img src="docs/picture-oops.webp" width="150" alt="Things went wrong"><br><sub><b>Things went wrong</b></sub></td><td align="center" width="20%"><img src="docs/picture-curious.webp" width="150" alt="Curious or commanding"><br><sub><b>Curious or commanding</b></sub></td><td align="center" width="20%"><img src="docs/picture-juggler.webp" width="150" alt="Juggler"><br><sub><b>Juggler</b></sub></td><td align="center" width="20%"><img src="docs/picture-langs.webp" width="150" alt="Your languages"><br><sub><b>Your languages</b></sub></td><td align="center" width="20%"><img src="docs/picture-then.webp" width="150" alt="Then and now"><br><sub><b>Then and now</b></sub></td></tr></table>
+Chapters you have no data for skip themselves, so every story is a little different. Every change is in the [changelog](CHANGELOG.md).
 
 ## What you get
 
