@@ -1,6 +1,6 @@
 # Agents Wrapped
 
-[![Latest release](https://img.shields.io/github/v/release/LaXnZ/agents-wrapped?label=release&color=d97757)](https://github.com/LaXnZ/agents-wrapped/releases) [![MIT licence](https://img.shields.io/badge/licence-MIT-788c5d)](LICENSE) [![Node 18 or newer](https://img.shields.io/badge/node-%E2%89%A518-6a9bcc)](#install) [![Nothing leaves your computer](https://img.shields.io/badge/nothing%20leaves-your%20computer-c46686)](SECURITY.md)
+[![Tests](https://github.com/LaXnZ/agents-wrapped/actions/workflows/test.yml/badge.svg)](https://github.com/LaXnZ/agents-wrapped/actions/workflows/test.yml) [![Latest release](https://img.shields.io/github/v/release/LaXnZ/agents-wrapped?label=release&color=d97757)](https://github.com/LaXnZ/agents-wrapped/releases) [![MIT licence](https://img.shields.io/badge/licence-MIT-788c5d)](LICENSE) [![Node 18 or newer](https://img.shields.io/badge/node-%E2%89%A518-6a9bcc)](#install) [![Nothing leaves your computer](https://img.shields.io/badge/nothing%20leaves-your%20computer-c46686)](SECURITY.md)
 
 **Your year with Claude Code, Codex, Cursor, Copilot and other coding agents, as an interactive story, a video and pictures.** Like Spotify Wrapped, but for the year you spent talking to AI. It is free, it runs on your computer, and nothing is sent anywhere.
 
