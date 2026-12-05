@@ -28,6 +28,12 @@ function layWords(q, b, count, per = 7) {
 }
 
 const A = {
+  /** Team: everyone's clock of the day as a ring, you in the middle and each friend further out. */
+  team(i, b, t, q) {
+    const n = q.clocks.length, per = Math.floor(STRIPS / n), who = Math.min(n - 1, (i / per) | 0), j = i - who * per; if (who === n - 1 && j >= per) return gone(b.cx, b.cy);
+    const clock = q.clocks[who], most = Math.max(1, ...clock), h = Math.min(23, ((j / per) * 24) | 0), R = Math.min(b.w, b.h) * 0.48, band = (R * 0.8) / n, r0 = R * 0.18 + who * band, k = ease(clamp(q.p * 1.3 - who * 0.08));
+    return ray(b.cx, b.cy, -PI / 2 + ((j + 0.5) / per) * TAU + (1 - k) * (who % 2 ? 1 : -1), r0, r0 + band * (0.12 + 0.83 * (clock[h] / most) * k), 2 * b.k, 1.4 * b.k, q.colours[who % q.colours.length], 1);
+  },
   /** Duet: two clocks of the day, yours and theirs, that slide together. */
   duet(i, b, t, q) {
     const half = STRIPS / 2, mine = i < half, j = mine ? i : i - half, clock = mine ? q.a : q.b, most = Math.max(1, ...clock), h = Math.min(23, ((j / half) * 24) | 0), R = Math.min(b.w * 0.24, b.h * 0.46);

@@ -425,6 +425,17 @@ const CHAPTERS = [
     card: () => ({ lead: 'I am', big: S.persona.name, tail: S.persona.line, q: { p: 1 } }),
   },
   {
+    id: 'team', icon: 'people', title: 'Your team', bg: C.ink, dark: true, mood: { root: 5, level: 3 }, when: () => (S.team || []).length > 1,
+    q: () => ({ p: 0, clocks: [S.clock, ...S.team.map((m) => m.clock)], colours: [C.clay, C.sky, C.olive, C.fig, C.kraft, C.heather, C.cactus, C.coral, C.ivory] }), art: A.team,
+    body: () => {
+      const all = [{ name: S.name || 'You', clock: S.clock, prompts: S.prompts }, ...S.team.map((m, i) => ({ name: m.name || `Friend ${i + 1}`, clock: m.clock, prompts: m.prompts }))], peak = (c) => c.indexOf(Math.max(...c));
+      const sum = Array.from({ length: 24 }, (_, h) => all.reduce((n, m) => n + m.clock[h], 0)), early = [...all].sort((a, b) => ((peak(a.clock) + 19) % 24) - ((peak(b.clock) + 19) % 24)), total = all.reduce((n, m) => n + m.prompts, 0);
+      return [lead(`A team of ${all.length}`), one(`Busiest at ${hourName(peak(sum))}`, `Busiest at ${hourName(peak(sum))}`), tail(`${early[0].name} starts the day and ${early.at(-1).name} closes it. Together you sent ${fmt(total)} messages. Each ring is one person's day, you in the middle.`)];
+    },
+    act: { icon: 'people', label: 'Bring everyone in', axis: 'y', len: 2000, ask: ['Everyone at once', 'Your team', 'Drag up to bring everyone in.'], step: (api, q, k) => (q.p = k) },
+    card: () => ({ lead: `A team of ${S.team.length + 1}`, big: `${fmt(S.prompts + S.team.reduce((n, m) => n + m.prompts, 0))} messages`, tail: 'together this year', q: { p: 1 } }),
+  },
+  {
     id: 'duet', icon: 'heart', title: 'Duet', bg: C.ink, dark: true, mood: { root: 5, level: 2 }, when: () => !!S.duet, q: () => ({ p: 0, a: S.clock, b: S.duet.clock }), art: A.duet,
     over: (ctx, b, q, fg) => q.p < 0.5 && [[0.26, S.name || 'you'], [0.74, S.duet.name || 'them']].forEach(([x, n]) => label(ctx, n, b.x + b.w * x, b.y + b.h - 10 * b.k, 13 * b.k, fg)),
     body: () => {

@@ -36,6 +36,7 @@ const HELP = `Agents Wrapped: your year with your coding agents, as an interacti
   --git                Count commits that credit Claude, in folders where you used it.
   --note <file>        A short note to show near the end (plain text).
   --duet <code>        Compare your year with a friend's. Swap the duet code saved next to your page.
+                       Give it up to 8 times for a team: everyone's clocks in one picture.
   --colours 7          Pick your story's colours, 0 to 29. The default comes from who you are.
   --hide note,typos    Leave chapters out of the page, video and pictures before you share.
                        Names: first count guess year words typos talk weather curious clock squares rest
@@ -51,7 +52,7 @@ const HELP = `Agents Wrapped: your year with your coding agents, as an interacti
 const list = { type: 'string', multiple: true, default: [] };
 let o;
 try {
-  o = parseArgs({ options: { year: { type: 'string' }, days: { type: 'string' }, from: { type: 'string' }, to: { type: 'string' }, hide: { type: 'string' }, duet: { type: 'string' }, colours: { type: 'string' }, name: { type: 'string', default: '' }, only: { type: 'string' }, skip: { type: 'string' }, chat: list, import: list, also: list, git: { type: 'boolean' }, note: { type: 'string' }, again: { type: 'boolean' }, look: { type: 'boolean' }, out: { type: 'string' }, 'no-diary': { type: 'boolean' }, 'no-open': { type: 'boolean' }, 'no-video': { type: 'boolean' }, demo: { type: 'boolean' }, help: { type: 'boolean', short: 'h' } } }).values;
+  o = parseArgs({ options: { year: { type: 'string' }, days: { type: 'string' }, from: { type: 'string' }, to: { type: 'string' }, hide: { type: 'string' }, duet: list, colours: { type: 'string' }, name: { type: 'string', default: '' }, only: { type: 'string' }, skip: { type: 'string' }, chat: list, import: list, also: list, git: { type: 'boolean' }, note: { type: 'string' }, again: { type: 'boolean' }, look: { type: 'boolean' }, out: { type: 'string' }, 'no-diary': { type: 'boolean' }, 'no-open': { type: 'boolean' }, 'no-video': { type: 'boolean' }, demo: { type: 'boolean' }, help: { type: 'boolean', short: 'h' } } }).values;
 } catch (e) { stop(`${e.message}\n\n${HELP}`); }
 if (o.help) { console.log(HELP); process.exit(0); }
 
@@ -162,7 +163,7 @@ const note = o.note ? readFileSync(path(o.note), 'utf8').trim().slice(0, 900) : 
 const s = tell(days, { from: FROM, to: TO, name: o.name.trim().slice(0, 24), label: LABEL, note }); s.hide = hide;
 if (o.colours !== undefined) { const c = Number(o.colours); if (!Number.isInteger(c) || c < 0 || c > 29) stop('--colours should be a number from 0 to 29.'); s.colours = c; }
 // Duet: a friend's code, read as plain counts. Your own code is saved next to the page for them.
-if (o.duet) { const t = existsSync(path(o.duet)) && !o.duet.startsWith('AW1.') ? readFileSync(path(o.duet), 'utf8') : o.duet; try { s.duet = readCode(t); } catch (e) { stop(e.message); } }
+if (o.duet.length) { const codes = o.duet.slice(0, 8).map((d) => { const t = existsSync(path(d)) && !d.startsWith('AW1.') ? readFileSync(path(d), 'utf8') : d; try { return readCode(t); } catch (e) { stop(e.message); } }); if (codes.length === 1) s.duet = codes[0]; else s.team = codes; }
 if (!back && !range) s.before = o.demo ? [{ year: year - 1, prompts: 1204, days: 88, agent: 'Cursor', kind: 'fix' }] : yearsBefore(days, year);
 if (s.prompts < 5) stop(`I only found ${s.prompts} messages for ${LABEL}, which isn't enough for a story. Try another --year, or add a claude.ai export with --chat.`);
 
