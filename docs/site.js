@@ -99,9 +99,16 @@ for (const a of document.querySelectorAll('a[href^="#"]:not(.skip)')) a.addEvent
 // No two are the same: shuffle through the 28 personalities.
 const who = $('.who'), shuffle = $('#shuffle'); let pi = PERSONAS.findIndex(([n]) => n === 'The Evening Explorer');
 shuffle.onclick = () => { pi = (pi + 1 + Math.floor(Math.random() * (PERSONAS.length - 1))) % PERSONAS.length; const [n, line] = PERSONAS[pi]; who.querySelector('b').textContent = n; who.querySelector('span').textContent = line; };
+// The star button: the star fills toward the next milestone, and the count ticks up once. Both come from the real count.
+const gh = $('.gh'), cnt = gh.querySelector('.count'), stars = Number(cnt.textContent.replace(/,/g, '')) || 0, STEPS = [10, 25, 50, 100, 250, 500, 1000, 2500, 5000, 10000];
+const goal = STEPS.find((x) => x > stars) || stars + 1, from = [0, ...STEPS].filter((x) => x <= stars).pop() || 0, star = gh.querySelector('.star');
+const about = `${s_(stars, 'star')} on GitHub. ${s_(goal - stars, 'more star', 'more stars')} to reach ${goal.toLocaleString('en')}. Thank you!`;
+gh.title = about; gh.append(h('span', { class: 'vh' }, ` stars. Star Agents Wrapped on GitHub. ${goal - stars} more to reach ${goal.toLocaleString('en')}.`));
+star.style.setProperty('--fill', '0%'); requestAnimationFrame(() => requestAnimationFrame(() => star.style.setProperty('--fill', `${Math.max(12, Math.round(((stars - from) / (goal - from)) * 100))}%`)));
+if (!calm.matches && stars > 1) { const t0 = performance.now(), tick = (ms) => { const k = Math.min(1, (ms - t0) / 900); cnt.textContent = Math.round(stars * (1 - (1 - k) ** 3)).toLocaleString('en'); if (k < 1) requestAnimationFrame(tick); }; requestAnimationFrame(tick); }
 // On phones the links fold into a menu.
 const menu = $('.menu-btn'), links = $('#links');
-menu.onclick = () => { const open = menu.getAttribute('aria-expanded') !== 'true'; menu.setAttribute('aria-expanded', open); links.toggleAttribute('data-open', open); };
+menu.onclick = () => { const open = menu.getAttribute('aria-expanded') !== 'true'; menu.setAttribute('aria-expanded', open); links.toggleAttribute('data-open', open); document.body.classList.toggle('menu-open', open); menu.textContent = open ? 'Close' : 'Menu'; if (open) links.querySelector('a').focus({ preventScroll: true }); };
 links.addEventListener('click', (e) => e.target.closest('a') && menu.getAttribute('aria-expanded') === 'true' && menu.click());
 addEventListener('keydown', (e) => e.key === 'Escape' && menu.getAttribute('aria-expanded') === 'true' && (menu.click(), menu.focus()));
 // What's next: filter the ideas, and let the votes fill in once the board is in view.
