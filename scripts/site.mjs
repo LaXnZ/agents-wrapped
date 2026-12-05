@@ -71,5 +71,11 @@ for (const f of ['site.css', 'site.js', 'story.js']) html = html.replace(new Reg
 // The version comes from package.json, so the page and the plugin never drift apart.
 html = html.replace(/"softwareVersion": "[^"]*"/, `"softwareVersion": "${JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')).version}"`);
 writeFileSync(doc('index.html'), html);
+// The published demo story gets what a shared link and a crawler need. Only this copy: people's own pages stay as they are.
+const demo = readFileSync(doc('demo.html'), 'utf8');
+if (!demo.includes('rel="canonical"')) {
+  const D = 'https://laxnz.github.io/agents-wrapped/', head = `<link rel="canonical" href="${D}demo.html">\n<meta property="og:title" content="A made up year in Agents Wrapped">\n<meta property="og:description" content="Play a year with coding agents, told as a story of paper strips. Nothing here is real.">\n<meta property="og:image" content="${D}social.png">\n<meta property="og:url" content="${D}demo.html">\n<meta name="twitter:card" content="summary_large_image">`;
+  writeFileSync(doc('demo.html'), demo.replace('<meta name="robots" content="noindex">', `<meta name="robots" content="noindex">\n${head}`).replace('<body>', `<body>\n<noscript><h1>A made up year in Agents Wrapped</h1><p>This is a story you play, so it needs JavaScript. <a href="./">Go back to the website</a>.</p></noscript>`));
+}
 writeFileSync(doc('sitemap.xml'), readFileSync(doc('sitemap.xml'), 'utf8').replace(/<lastmod>[^<]*<\/lastmod>/, `<lastmod>${new Date().toISOString().slice(0, 10)}</lastmod>`));
 console.log(`site: ${repo ? plural(repo.stargazers_count, 'star') : 'stars kept'}, ${issues ? plural(issues.length, 'idea') : 'roadmap kept'}, ${rel ? plural(rel.length, 'release') : 'news kept'}, ${people ? plural(people.length, 'person') : 'people kept'}`);
