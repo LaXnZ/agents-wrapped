@@ -129,12 +129,12 @@ const top1 = (o) => Object.entries(o || {}).sort((a, b) => b[1] - a[1])[0]?.[0];
 const ACT = { fix: 'Fixing Things', build: 'Building Things', explore: 'Finding Out', design: 'Drawing It Up', write: 'Words for Machines', ship: 'Shipping It', plan: 'Plans and Other Promises' }, WHEN = { Midnight: 'After Midnight', Early: 'Before Breakfast', Daylight: 'In Broad Daylight', Evening: 'After Dinner' };
 const bookTitle = () => `${ACT[top1(S.kinds)] || 'Things We Made'} ${WHEN[S.persona.when] || ''}`.trim();
 /** The contents: each quarter with messages in it, named for the work it was mostly about. */
-const quarters = () => { const Q = ['January to March', 'April to June', 'July to September', 'October to December'], by = [{}, {}, {}, {}];
-  for (const m of S.months || []) { const q = (+m.key.slice(5, 7) - 1) / 3 | 0; for (const [k, n] of Object.entries(m.kinds || {})) by[q][k] = (by[q][k] || 0) + n; }
+const quarters = () => { const Q = ['January to March', 'April to June', 'July to September', 'October to December'], by = [{}, {}, {}, {}], said = [0, 0, 0, 0];
+  for (const m of S.months || []) { const q = (+m.key.slice(5, 7) - 1) / 3 | 0; for (const [k, n] of Object.entries(m.kinds || {})) by[q][k] = (by[q][k] || 0) + n; said[q] += m.prompts || 0; }
   // Each part is named for the work that stood out that quarter against the whole year, so the parts differ when the year had a shape.
   const year = Object.values(S.kinds || {}).reduce((a, b) => a + b, 0) || 1, used = new Set(), lift = (o) => { const t = Object.values(o).reduce((a, b) => a + b, 0); if (!t) return null;
     const ranked = Object.entries(o).filter(([, n]) => n / t >= 0.08).sort((a, b) => b[1] / t / (S.kinds[b[0]] / year) - a[1] / t / (S.kinds[a[0]] / year)).map(([k]) => k), k = ranked.find((x) => !used.has(x)) || ranked[0]; used.add(k); return k; };
-  return by.map((o, n) => ({ k: lift(o), when: Q[n] })).filter((c) => c.k).map((c) => ({ title: ACT[c.k], when: c.when })); };
+  return by.map((o, n) => ({ k: lift(o), when: Q[n], n: said[n] })).filter((c) => c.k).map((c) => ({ title: ACT[c.k], when: c.when, n: c.n })); };
 /** Coding age, from habits that come with practice. Each is a share of your messages, capped, so no one habit decides it. */
 const AGE = () => { const n = S.prompts || 1, w = S.work || {}, k = (x, at) => clamp(x / n / at);
   return [[k(w.plans, 0.05), 0.22, 'planning first'], [k(w.helpers, 0.1), 0.18, 'sending helpers'], [k(w.stopped, 0.05), 0.16, 'stopping a reply to steer it'], [k(w.skills, 0.05), 0.14, 'using skills'], [k(S.images, 0.1), 0.1, 'showing instead of telling'], [clamp(S.active / ROUND / 0.6), 0.2, 'turning up steadily']]; };
@@ -406,21 +406,28 @@ const CHAPTERS = [
   {
     id: 'book', icon: 'book', title: 'Your year as a book', bg: MINE.pale(0), mood: { root: 3, level: 1 }, when: () => !!S.persona?.when && !!top1(S.kinds) && quarters().length >= 2, q: () => ({ p: 0 }), art: A.book,
     over(ctx, b, q, fg) {
-      const g = tome(b), k = Math.cos(clamp(q.p) * PI), [title, by] = [bookTitle(), `by ${S.name || 'me'} and my agents`];
+      const g = tome(b, q), k = Math.cos(clamp(q.p) * PI), [title, by] = [bookTitle(), `by ${S.name || 'me'} and my agents`];
       ctx.save(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       if (k > 0.35) { // The jacket, readable until the cover is half open.
         ctx.globalAlpha = (k - 0.35) / 0.65; ctx.fillStyle = rgb(C.white); const cx = g.x + (g.w * k) / 2, words = title.split(' '), lines = [], max = g.w * k * 0.8; let size = g.w * 0.13;
         do { lines.length = 0; ctx.font = `600 ${size}px "Wrapped Serif",Georgia,serif`; let line = ''; for (const w of words) { const t = line ? line + ' ' + w : w; if (ctx.measureText(t).width > max && line) { lines.push(line); line = w; } else line = t; } lines.push(line); size *= 0.92; } while (lines.length > 4 && size > 10);
         lines.forEach((l, n) => ctx.fillText(l, cx, g.y + g.h * 0.3 + n * size * 1.18));
         ctx.font = `500 ${g.w * 0.05}px "Wrapped Sans",system-ui,sans-serif`; ctx.fillText(by, cx, g.y + g.h * 0.86);
-      } else if (k < -0.2) { // The contents page, once the cover has turned.
-        ctx.globalAlpha = Math.min(1, (-k - 0.2) / 0.5); ctx.fillStyle = rgb(C.ink); ctx.font = `600 ${g.w * 0.08}px "Wrapped Serif",Georgia,serif`; ctx.fillText('Contents', g.x + g.w / 2, g.y + g.h * 0.14);
-        quarters().forEach((c, n) => { const y = g.y + g.h * (0.3 + n * 0.15); ctx.textAlign = 'left'; ctx.font = `600 ${g.w * 0.062}px "Wrapped Serif",Georgia,serif`; ctx.fillText(`${['I', 'II', 'III', 'IV'][n]}. ${c.title}`, g.x + g.w * 0.1, y);
-          ctx.font = `500 ${g.w * 0.042}px "Wrapped Sans",system-ui,sans-serif`; ctx.fillText(c.when, g.x + g.w * 0.1, y + g.w * 0.07); });
+      } else if (k < -0.2) { // Once the cover has turned: the inside cover on the left, the contents on the right.
+        ctx.globalAlpha = Math.min(1, (-k - 0.2) / 0.5); ctx.fillStyle = rgb(C.ink); const L = g.x - g.w * 0.5, ser = (z) => `600 ${z}px "Wrapped Serif",Georgia,serif`, sans = (z) => `500 ${z}px "Wrapped Sans",system-ui,sans-serif`;
+        ctx.font = sans(g.w * 0.04); ctx.globalAlpha *= 0.7; ctx.fillText('This book belongs to', L, g.y + g.h * 0.42); ctx.globalAlpha /= 0.7;
+        ctx.font = ser(g.w * 0.085); ctx.fillText(S.name || 'me', L, g.y + g.h * 0.5); ctx.font = sans(g.w * 0.038); ctx.fillText(S.label, L, g.y + g.h * 0.57);
+        ctx.font = ser(g.w * 0.08); ctx.fillText('Contents', g.x + g.w / 2, g.y + g.h * 0.14);
+        const x0 = g.x + g.w * 0.1, x1 = g.x + g.w * 0.9;
+        quarters().forEach((c, n) => { const y = g.y + g.h * (0.3 + n * 0.15), num = c.n.toLocaleString('en'); ctx.textAlign = 'left'; ctx.font = ser(g.w * 0.06); const label = `${['I', 'II', 'III', 'IV'][n]}. ${c.title}`, lw = ctx.measureText(label).width; ctx.fillText(label, x0, y);
+          ctx.textAlign = 'right'; ctx.font = sans(g.w * 0.045); const nw = ctx.measureText(num).width; ctx.fillText(num, x1, y);
+          ctx.globalAlpha *= 0.45; ctx.textAlign = 'left'; ctx.font = sans(g.w * 0.04); for (let x = x0 + lw + g.w * 0.03; x < x1 - nw - g.w * 0.03; x += g.w * 0.028) ctx.fillText('.', x, y); ctx.globalAlpha /= 0.45;
+          ctx.font = sans(g.w * 0.04); ctx.fillText(c.when, x0, y + g.w * 0.07); });
+        ctx.textAlign = 'right'; ctx.font = sans(g.w * 0.032); ctx.globalAlpha *= 0.6; ctx.fillText('messages', x1, g.y + g.h * 0.23); ctx.globalAlpha /= 0.6; ctx.textAlign = 'center';
       }
       ctx.restore();
     },
-    body: () => [lead('If your year were a book, it would be called'), one(bookTitle(), bookTitle()), tail(`${quarters().length} parts, one for each season you worked, each named for what stood out in it. Open it to read them.`)],
+    body: () => [lead('If your year were a book, it would be called'), one(bookTitle(), bookTitle()), tail(`${quarters().length} parts, one for each season you worked, each named for what stood out in it, and as long as the messages you sent. Open it to read them.`)],
     act: { icon: 'book', label: 'Open it', axis: 'x', len: 1600, ask: ['A book of your year', 'Judge it by its cover', 'Drag across to open the cover.'], step: (api, q, k) => (q.p = k) },
     card: () => ({ lead: 'My year as a book', big: bookTitle(), tail: `by ${S.name || 'me'} and my agents`, q: { p: 0 } }),
   },

@@ -34,8 +34,8 @@ const saw = (b, q) => {
   const a = 0.2 * clamp((q.p * theirs - mine) / theirs, -0.25, 1), py = y0 - ph, sin = Math.sin(a), cos = Math.cos(a);
   return { mine, theirs, rows, cx, y0, ph, pw: b.w * 0.16, L, T, cw, lh, at: (s, h) => [cx + s * cos + h * sin, py + s * sin - h * cos] };
 };
-/** The book's frame: a 2 by 3 cover centred in the art, with a narrow spine to its left. The cloth is the story's own colour. */
-const tome = (b) => { const h = Math.min(b.h * 0.94, b.w * 1.2), w = h / 1.5; return { w, h, x: b.cx - w / 2 + w * 0.03, y: b.cy - h / 2, sp: w * 0.07, cloth: MINE.deep }; };
+/** The book's frame: a 2 by 3 cover with a narrow spine to its left, in the story's own colour. As it opens it moves right and shrinks a little, so the open spread fits. */
+const tome = (b, q) => { const e = ease(clamp(q?.p || 0)), h0 = Math.min(b.h * 0.94, b.w * 1.2), w0 = h0 / 1.5, k = lerp(1, Math.min(1, (b.w * 0.94) / (2 * w0 * 1.07)), e), w = w0 * k, h = h0 * k; return { w, h, x: lerp(b.cx - w / 2 + w * 0.03, b.cx + w * 0.035, e), y: b.cy - h / 2, sp: w * 0.07, cloth: MINE.deep }; };
 /** The receipt's paper: 24 rows down the middle, of which the drag has printed some. Shared with the words drawn on it. */
 const till = (b, q) => { const rows = 24, lh = b.h / rows, w = Math.min(b.w * 0.86, b.h * 0.62); return { rows, lh, w, x: b.cx - w / 2, shown: Math.max(9, Math.round(clamp(q.p) * rows)) }; };
 const A = {
@@ -85,7 +85,7 @@ const A = {
   },
   /** Your year as a book: a cloth cover of strips on a spine, over a page. Dragging folds the cover open over the spine. */
   book(i, b, t, q) {
-    const g = tome(b), page = 110, cover = 130, spine = 14, k = Math.cos(clamp(q.p) * PI);
+    const g = tome(b, q), page = 110, cover = 130, spine = 14, k = Math.cos(clamp(q.p) * PI);
     if (i < page) { const x = g.x + (g.w * (i + 0.5)) / page; return [x, g.y + g.h * 0.012, x, g.y + g.h * 0.988, g.w / page + 0.6, g.w / page + 0.6, C.white, 1]; }
     if (i < page + cover) { const j = i - page, u = (j + 0.5) / cover, x = g.x + (g.w * u) * k, inside = k < 0, w = (g.w / cover) * Math.max(0.15, Math.abs(k)) + 0.6;
       return [x, g.y, x, g.y + g.h, w, w, inside ? mix(C.oat, C.white, 0.4) : mix(g.cloth, C.ink, 0.12 * noise(j)), 1]; }
