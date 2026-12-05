@@ -135,6 +135,12 @@ const quarters = () => { const Q = ['January to March', 'April to June', 'July t
   const year = Object.values(S.kinds || {}).reduce((a, b) => a + b, 0) || 1, used = new Set(), lift = (o) => { const t = Object.values(o).reduce((a, b) => a + b, 0); if (!t) return null;
     const ranked = Object.entries(o).filter(([, n]) => n / t >= 0.08).sort((a, b) => b[1] / t / (S.kinds[b[0]] / year) - a[1] / t / (S.kinds[a[0]] / year)).map(([k]) => k), k = ranked.find((x) => !used.has(x)) || ranked[0]; used.add(k); return k; };
   return by.map((o, n) => ({ k: lift(o), when: Q[n] })).filter((c) => c.k).map((c) => ({ title: ACT[c.k], when: c.when })); };
+/** Coding age, from habits that come with practice. Each is a share of your messages, capped, so no one habit decides it. */
+const AGE = () => { const n = S.prompts || 1, w = S.work || {}, k = (x, at) => clamp(x / n / at);
+  return [[k(w.plans, 0.05), 0.22, 'planning first'], [k(w.helpers, 0.1), 0.18, 'sending helpers'], [k(w.stopped, 0.05), 0.16, 'stopping a reply to steer it'], [k(w.skills, 0.05), 0.14, 'using skills'], [k(S.images, 0.1), 0.1, 'showing instead of telling'], [clamp(S.active / ROUND / 0.6), 0.2, 'turning up steadily']]; };
+const ageScore = () => AGE().reduce((a, [v, wt]) => a + v * wt, 0), ageRings = () => Math.max(1, Math.min(10, Math.round(1 + ageScore() * 9))), ageStage = () => Math.min(4, (ageScore() * 5) | 0);
+const STAGE = [['New', 'You are still getting to know each other.'], ['Learning', 'You have found a rhythm, and you are still finding out what they can do.'], ['Regular', 'You know how to get good work out of them.'], ['Old hand', 'You work like someone who has done this for years.'], ['Veteran', 'You run them like a team.']];
+const habits = () => { const h = AGE().filter(([v]) => v >= 0.6).sort((a, b) => b[0] * b[1] - a[0] * a[1]).slice(0, 3).map((x) => x[2]); return h.length ? `It shows in ${list(h)}.` : 'Plan first and send a helper or two, and next year has more rings.'; };
 /** Money and token counts, short enough for a receipt line. */
 const usd = (n) => '$' + (n < 10 ? n.toFixed(2) : fmt(n)), tok = (n) => (n >= 1e9 ? `${(n / 1e9).toFixed(n >= 1e10 ? 0 : 2)} billion` : n >= 1e6 ? `${(n / 1e6).toFixed(n >= 1e7 ? 0 : 1)} million` : fmt(n));
 const short = (n) => (n >= 1e9 ? `${(n / 1e9).toFixed(1)}B` : n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? `${Math.round(n / 1e3)}K` : fmt(n));
@@ -532,6 +538,17 @@ const CHAPTERS = [
     },
     act: { icon: 'again', label: 'Bring it to now', axis: 'x', len: 2200, ask: TN && [`In ${TN.F}, your messages were`, `${fmt(TN.f.words)} words`, `Drag across to bring it to ${TN.T}.`], step: (api, q, k) => (q.p = k) },
     card: () => ({ lead: 'My messages went from', big: `${fmt(TN.f.words)} to ${fmt(TN.t.words)} words`, tail: `${TN.F} to ${TN.T}`, q: { p: 1 } }),
+  },
+  {
+    id: 'age', icon: 'person', title: 'Your coding age', bg: C.oat, mood: { root: 5, level: 1 }, when: () => S.prompts >= 100 && !!S.work, q: () => ({ p: 0, n: ageRings(), max: 10, guess: -1, done: false }), art: A.log,
+    body(api, q) {
+      q.say = big('How long have you been doing this?'); q.tail = tail('Count the rings: how you work with agents, from habits that come with time. Pick a guess first.');
+      q.reveal = () => { if (q.done) return; q.done = true; const st = STAGE[ageStage()];
+        api.run(2200, (k) => (q.p = k), 2200).then((done) => { if (!done) return; api.head(q.say, st[0]); q.pick.remove(); q.tail.textContent = `${q.guess === ageStage() ? 'You guessed it. ' : q.guess >= 0 ? `You said ${STAGE[q.guess][0].toLowerCase()}. ` : ''}${st[1]} ${habits()}`; api.did(); }); };
+      q.pick = h('div', { class: 'act' }, choices('Your guess', STAGE.map((x) => x[0]), -1, (i) => (q.guess = i))); return [q.say, q.tail, q.pick];
+    },
+    act: { icon: 'person', label: 'Count the rings', run: (api, q) => q.reveal() },
+    card: () => ({ lead: 'My coding age', big: STAGE[ageStage()][0], tail: `${s_(ageRings(), 'ring')} out of 10`, q: { p: 1, n: ageRings(), max: 10 } }),
   },
   {
     id: 'bond', icon: 'heart', title: 'You and your agents', bg: C.oat, mood: { root: 2, level: 2 }, q: () => ({ p: 0, close: S.bond.close }), art: A.rings,

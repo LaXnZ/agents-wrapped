@@ -77,6 +77,12 @@ const A = {
     const at = (v) => { const a = Math.sqrt(clamp(v)) * th, r = r0 + ((R - r0) * a) / th; return [b.cx + Math.cos(a) * r, b.cy + Math.sin(a) * r]; }, [x0, y0] = at(u - 0.32 / shown), [x1, y1] = at(u + 0.32 / shown);
     return [x0, y0, x1, y1, R * 0.024, R * 0.024, i % 13 === 5 ? C.clay : C.ink, 0.9];
   },
+  /** Coding age: the cross-section of a log. Each ring is one stage of working with agents, grown outwards as they are counted. */
+  log(i, b, t, q) {
+    const per = 36, j = (i / per) | 0, seg = i % per, R = Math.min(b.w, b.h) * 0.47; if (j >= q.max) return gone(b.cx, b.cy);
+    const r = R * (0.12 + (0.88 * (j + 1)) / q.max) * (1 + 0.025 * Math.sin(seg * 0.7 + j)), a0 = (seg / per) * TAU, a1 = a0 + TAU / per, show = j < Math.max(1, q.p * q.n), bark = j === q.max - 1;
+    return [b.cx + Math.cos(a0) * r, b.cy + Math.sin(a0) * r, b.cx + Math.cos(a1) * r, b.cy + Math.sin(a1) * r, bark ? R * 0.06 : R * 0.03, bark ? R * 0.06 : R * 0.03, bark ? C.plum : j < q.n ? (j % 2 ? C.rust : C.kraft) : C.white, bark || show ? 1 : j < q.n ? 0 : 0.5];
+  },
   /** Your year as a book: a cloth cover of strips on a spine, over a page. Dragging folds the cover open over the spine. */
   book(i, b, t, q) {
     const g = tome(b), page = 110, cover = 130, spine = 14, k = Math.cos(clamp(q.p) * PI);
