@@ -149,6 +149,13 @@ const receipt = () => { const B = S.bill, rule = ['- - - - - - - - - - - - - - -
   return [['Agents Wrapped', '', true], [S.name ? `${S.name}’s ${S.label}` : `My ${S.label}`, '', true], rule, ...B.lines.map((l) => [l.name, usd(l.usd)]), rule,
     ['Input', short(B.in)], ['Output', short(B.out)], ['Cache reads', short(B.cr)], ['Cache writes', short(B.cw)], ...(B.other ? [['Other models', short(B.other)]] : []), rule,
     ['Total', usd(B.usd)], rule, ['At Anthropic list prices', '', true], ['Thanks for building', '', true]]; };
+/** Checks a time capsule guess against this year's numbers. Returns null when the numbers can't answer it, so nothing is made up. */
+const verdict = (g) => { const n = (x) => ({ one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8 })[x.toLowerCase()] ?? +x.replace(/,/g, ''); let m;
+  if ((m = /\b(more than|over|at least)\s+([\d,]+)\s+(messages|prompts)/i.exec(g))) return { ok: S.prompts >= n(m[2]), fact: `You sent ${fmt(S.prompts)}` };
+  if ((m = /\b(fewer than|less than|under)\s+([\d,]+)\s+(messages|prompts)/i.exec(g))) return { ok: S.prompts < n(m[2]), fact: `You sent ${fmt(S.prompts)}` };
+  if ((m = /\b(\d+|one|two|three|four|five|six|seven|eight)\s+agents?\b/i.exec(g))) return { ok: S.agents.length >= n(m[1]), fact: `You used ${S.agents.length}` };
+  const used = S.agents.find((a) => new RegExp(`\\b${a.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i').test(g)); if (used && /\b(try|use|switch)/i.test(g)) return { ok: true, fact: `${used.name} was in your year` };
+  return null; };
 /** The one headline for the weather, shared by the chapter and its picture. */
 const sky = () => { const v = (k) => S.weather[k] || 0, sum = WX.reduce((n, w) => n + v(w.k), 0) || 1, sun = (v('sunny') + v('warm')) / sum, storm = v('stormy') / sum, top = [...WX].sort((a, b) => v(b.k) - v(a.k))[0];
   return storm > 0.4 && sun > 0.2 ? 'Stormy, with sunny spells' : sun > 0.6 ? 'Mostly sunny' : storm > 0.5 ? 'A stormy year' : `Mostly ${top.name.toLowerCase()}`; };
@@ -607,7 +614,11 @@ const CHAPTERS = [
     id: 'capsule', icon: 'letter', title: 'Time capsule', bg: MINE.pale(0), mood: { root: 2, level: 0 }, when: () => !!S.capsule, q: () => ({ p: 0 }), art: A.envelope,
     over(ctx, b, q) { const e = post(b, q.p); ctx.globalAlpha *= 1 - clamp(q.p * 2); ctx.font = `600 ${e.w * 0.07}px "Wrapped Serif",Georgia,serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = rgb(C.ink); ctx.fillText(`Sealed in ${S.capsule.year}`, b.cx, e.y + e.h * 0.83); ctx.globalAlpha = 1; },
     body(api, q) {
-      q.sheet = h('div', { class: 'mail' }, h('div', { class: 'from' }, h('p', null, `Your guesses from ${S.capsule.year}`)), h('div', { class: 'note' }, S.capsule.guesses.map((g) => h('p', null, `\u201c${g}\u201d`))), h('p', { class: 'sign' }, `You, in ${S.capsule.year}`));
+      // Each guess gets a tick or a cross only when this year's numbers can answer it. Anything else is left unmarked.
+      const late = (S.clock || []).slice(0, 5).reduce((n, x) => n + x, 0), mark = (g) => { const v = verdict(g); return v ? [h('span', { class: v.ok ? 'yes' : 'no', 'aria-label': v.ok ? 'Right' : 'Not quite' }, v.ok ? '✓ ' : '✗ '), `\u201c${g}\u201d`, h('span', { class: 'v' }, v.fact)] : [`\u201c${g}\u201d`]; };
+      q.sheet = h('div', { class: 'mail' }, h('div', { class: 'from' }, h('p', null, `Your guesses from ${S.capsule.year}`)), h('div', { class: 'note' }, S.capsule.guesses.map((g) => h('p', null, ...mark(g)))),
+        h('div', { class: 'truth' }, h('p', { class: 'from' }, `What really happened in ${S.label}`), h('ul', null, h('li', null, s_(S.prompts, 'message')), h('li', null, `${s_(S.active, 'day')} together`), h('li', null, `${s_(S.agents.length, 'agent')}, mostly ${S.agents[0]?.name || 'one'}`), h('li', null, `${s_(late, 'message')} between midnight and 5 am`))),
+        h('p', { class: 'sign' }, `You, in ${S.capsule.year}`));
       return [lead('A year ago you wrote'), one('Your time capsule', 'Your time capsule'), tail(`This year: ${s_(S.prompts, 'message')} on ${s_(S.active, 'day')}, mostly with ${S.agents[0]?.name || 'your agents'}. Were you right? Drag up to open it.`), q.sheet];
     },
     ...LETTER,

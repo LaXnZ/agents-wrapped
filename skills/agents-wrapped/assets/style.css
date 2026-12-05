@@ -116,6 +116,8 @@ input:disabled{opacity:.35;cursor:default}
 .stamp{width:clamp(124px,36cqw,220px);height:auto;flex:none;margin:-4px -6px 0 0}
 .mail .note{flex:1;display:block;max-width:none;font:400 var(--z)/var(--l) var(--serif);background:repeating-linear-gradient(transparent 0 calc(var(--l) - 1.5px),rgb(20 20 19/.13) calc(var(--l) - 1.5px) var(--l))}
 .mail .note p+p{margin-top:var(--l)}
+.mail .note .yes{color:#5f7148;font-family:var(--sans)}.mail .note .no{color:#b85a3c;font-family:var(--sans)}.mail .note .v{display:block;font:500 calc(var(--z)*.62)/1.4 var(--sans);opacity:.7;margin:-.2em 0 .2em}
+.truth{margin-top:calc(var(--l)*.6);padding-top:calc(var(--l)*.4);border-top:1.5px dashed rgb(20 20 19/.25)}.truth ul{list-style:none;margin:0;padding:0;display:grid;gap:.25em;font:500 calc(var(--z)*.78)/1.35 var(--sans)}
 .sign{display:flex;align-items:center;gap:.35em;margin-top:calc(var(--l)*.55);font:600 calc(var(--z)*1.35)/1.1 var(--serif);letter-spacing:-.02em}.sign .i{width:1.05em;height:1.05em;color:#d97757}
 .logo{fill:currentColor;stroke:none}.rank{display:flex;justify-content:space-between;align-items:flex-end}.rank .i{width:calc(var(--h)*.085);height:calc(var(--h)*.085)}
 
